@@ -1,14 +1,14 @@
 # From the first draft to a working spec
 
-The spec in [USER_GUIDE.md §3.5](../../USER_GUIDE.md#35-example) is a **first draft**: a
+The spec in [USER_GUIDE.md §3.5](USER_GUIDE.md#_35-example) is a **first draft**: a
 reasonable description of a grocery point-of-sale system that still breaks several of the
-platform's rules. [functionality.txt](functionality.txt) in this folder is the **same product
+platform's rules. [functionality.txt](examples/stores/functionality.txt ':ignore') in this folder is the **same product
 after review**. This page walks through every difference, says which rule caused it, and ends
 with the lessons that apply to any spec.
 
 Read it with both files open. The review itself is recorded in
-[SESSION_RECORD.md](SESSION_RECORD.md) §4, and what was built from the result is in
-[BUILD_PLAN.md](BUILD_PLAN.md).
+[SESSION_RECORD.md](examples/stores/SESSION_RECORD.md) §4, and what was built from the result is in
+[BUILD_PLAN.md](examples/stores/BUILD_PLAN.md).
 
 ## 1. The header
 
@@ -28,13 +28,13 @@ The draft had five roles, with one `Staff` role for everyone in a store. The fin
 | `Owner · 5 · brand` | `Owner · 6 · corporate` | Ranks moved up to make room. `corporate` is a **class**: the roles that see every store. |
 | `Executive · 4 · brand` | `Executive · 5 · corporate` | Same. |
 | `Manager · 3 · store` | `Manager · 4 · manager` | Its own class: it runs one store and administers that store's users. |
-| `Staff · 2 · store · relay yes` | three roles at rank 2: `Cashier · cashier`, `Stock associate · stock`, `Driver · driver` | One role for three jobs gives every person all three jobs' rights. Rights add up by rank ([users-and-roles](../../../knowledge/users-and-roles.md)), so peers at the same rank must be told apart by **class**, and each surface is gated by class. |
+| `Staff · 2 · store · relay yes` | three roles at rank 2: `Cashier · cashier`, `Stock associate · stock`, `Driver · driver` | One role for three jobs gives every person all three jobs' rights. Rights add up by rank (users-and-roles), so peers at the same rank must be told apart by **class**, and each surface is gated by class. |
 | (none) | `Driver` | The draft had delivery in its features but nobody to drive. Every feature needs a role that does it. |
 | `Auditor · 1 · brand` | `Auditor · 1 · corporate` | Unchanged apart from the class: read-only, every store. |
 | `users: add Staff …` | `users: add Cashier, Stock associate, Driver …` | User administration names real roles. |
 
 **Relay.** The draft gave Staff the relay (`relay: yes`). The relay sends a message about a
-record assigned to someone ([assist-button](../../../knowledge/assist-button.md)), but the record
+record assigned to someone (assist-button), but the record
 here has `assigned: no`, so there is nothing to relay about. The cashier's real need, "send
 someone to this register", became a **Call stock help** action: an urgent notification to the
 on-shift stock associates of that store, escalating to the manager. So `relay` is `no` for every
@@ -44,7 +44,7 @@ role.
 not in the feature list. Each role now lands on a page that exists or is planned: corporate
 roles on the **brand dashboard**, the manager on the **store dashboard**, the cashier on the
 **POS**, the stock associate on the **stocking scheduler**, the driver on the **delivery
-schedule** ([dashboard](../../../knowledge/dashboard.md)).
+schedule** (dashboard).
 
 ## 3. The dashboard
 
@@ -61,8 +61,8 @@ schedule** ([dashboard](../../../knowledge/dashboard.md)).
 Unchanged: one entry is a **shelf item** (an item at one store). The review did settle what is
 *not* a record. Sales, shifts, stocking jobs and deliveries are not things people search for:
 they are reached from the dashboard and the schedulers. So search holds shelf items only, and
-the product states that as a deviation from [search-kindex](../../../knowledge/search-kindex.md)
-in its `CLAUDE.md` (see [BUILD_PLAN.md](BUILD_PLAN.md) §3.3).
+the product states that as a deviation from search-kindex
+in its `CLAUDE.md` (see [BUILD_PLAN.md](examples/stores/BUILD_PLAN.md) §3.3).
 
 ## 5. Tenant settings
 
@@ -81,7 +81,7 @@ Unchanged. The draft already had the right shape: `receipts` and `tax` set by th
 ## 7. What a spec can't settle on its own
 
 Some questions needed the owner, not the spec. Each became a decision in
-[BUILD_PLAN.md](BUILD_PLAN.md) §3:
+[BUILD_PLAN.md](examples/stores/BUILD_PLAN.md) §3:
 
 - **Scope below the tenant.** A store role sees only its own store, so every query is
   scoped twice: by brand and by store.

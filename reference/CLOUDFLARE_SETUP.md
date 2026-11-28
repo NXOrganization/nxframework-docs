@@ -1,8 +1,8 @@
 # Cloudflare + registrar setup: the platform mail domain (nxframework.com)
 
 A click-by-click checklist for the dashboards, for the **single platform domain**. What is needed and in which order is in
-[2.7 Domain, Cloudflare and email](../USER_GUIDE.md#27-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
-[`DESIGN_SEND_DRIVERS.md`](../../mail/_my_stuff/documentation/DESIGN_SEND_DRIVERS.md) §4 (the bridge) and [`ORANGE_INBOX_RUN.md`](../../mail/_my_stuff/documentation/ORANGE_INBOX_RUN.md) (the Inbox), both in `mail/_my_stuff/documentation/`; they use this checklist's steps.
+[2.7 Domain, Cloudflare and email](USER_GUIDE.md#_27-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
+`DESIGN_SEND_DRIVERS.md` §4 (the bridge) and `ORANGE_INBOX_RUN.md` (the Inbox), both in `mail/_my_stuff/documentation/`; they use this checklist's steps.
 
 **Who does what**
 - **You:** the Cloudflare and registrar dashboards, plus `Installer/secrets.env`.
@@ -46,7 +46,7 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
   MAIL_CF_DEPLOY_TOKEN=<A4>
   MAIL_CF_BACKUP_TOKEN=<A4b>
   ```
-  The other Inbox keys are listed in [`ORANGE_INBOX_RUN.md`](../../mail/_my_stuff/documentation/ORANGE_INBOX_RUN.md) §3.
+  The other Inbox keys are listed in `ORANGE_INBOX_RUN.md` §3.
 
 ## Phase B: registrar safety 🟢 (read-only; changes nothing)
 

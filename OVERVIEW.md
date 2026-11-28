@@ -66,7 +66,7 @@ There are three environments, each with its own domain, its own image tag and it
 A local install is a full platform on your machine: `https://nxframework.localhost`,
 `https://app.nxframework.localhost`, … with a local certificate authority and every email
 caught by Mailpit at `http://localhost:8025`. It is for building and testing with made-up
-data only. See [Targets and cloud providers](USER_GUIDE.md#51-targets-and-cloud-providers) in the user guide for what each target needs.
+data only. See [Targets and cloud providers](USER_GUIDE.md#_51-targets-and-cloud-providers) in the user guide for what each target needs.
 
 ## Configuration
 
@@ -91,14 +91,14 @@ flowchart LR
 ```
 
 1. **Make the project.** Get a fresh copy of the framework with `clone.bat`
-   ([user guide, chapter 1](USER_GUIDE.md#13-clone-a-new-project-of-your-own)) and run `/use-framework` in it. It asks for the
+   ([user guide, chapter 1](USER_GUIDE.md#_13-clone-a-new-project-of-your-own)) and run `/use-framework` in it. It asks for the
    name, domain, GitHub owner and repo, and targets, rewrites every placeholder, mints
    fresh local secrets (no secret from the copy is ever kept), creates ONE git repository at
    the root — the root files and every module folder — and writes `TO_DO.md` with every
-   remaining manual step ([user guide, chapter 2](USER_GUIDE.md#2-setting-up-your-project)).
+   remaining manual step ([user guide, chapter 2](USER_GUIDE.md#_2-setting-up-your-project)).
 2. **Build the product.** Run `/new-module` in the product's folder (`Product`). It reads
    `functionality.txt`, asks for whatever is missing, applies every rule in `knowledge/` that
-   fits, and builds nothing until you confirm ([user guide, chapter 3](USER_GUIDE.md#3-creating-the-application)).
+   fits, and builds nothing until you confirm ([user guide, chapter 3](USER_GUIDE.md#_3-creating-the-application)).
 3. **Run it locally.** `/install alpha --local-build` builds the images from your folders
    and starts everything on your machine.
 4. **Publish images.** `/make-it-so` in a module builds its image and pushes `git-<sha>`
@@ -130,12 +130,12 @@ for student data — is listed in the project's `TO_DO.md`.
 
 | You want to… | Read |
 |---|---|
-| Build the product day to day (the Claude Code workflow, commands, testing, deploys) | [User guide, chapter 4](USER_GUIDE.md#4-working-with-the-application) |
-| Install or change a target | [User guide, chapter 5](USER_GUIDE.md#5-operations), [../Installer/README.md](../Installer/README.md) |
-| Describe your product (`functionality.txt`, desk vs sidebar, …) | [User guide, chapter 3](USER_GUIDE.md#3-creating-the-application) |
-| Give someone a copy, or get one | [User guide, chapter 1](USER_GUIDE.md#1-getting-the-framework) |
+| Build the product day to day (the Claude Code workflow, commands, testing, deploys) | [User guide, chapter 4](USER_GUIDE.md#_4-working-with-the-application) |
+| Install or change a target | [User guide, chapter 5](USER_GUIDE.md#_5-operations), ../Installer/README.md |
+| Describe your product (`functionality.txt`, desk vs sidebar, …) | [User guide, chapter 3](USER_GUIDE.md#_3-creating-the-application) |
+| Give someone a copy, or get one | [User guide, chapter 1](USER_GUIDE.md#_1-getting-the-framework) |
 | Everything you need to do, in order | [USER_GUIDE.md](USER_GUIDE.md) |
-| Know the rules every module follows (sign-in, tenancy, tenant settings, errors, billing, …) | [../knowledge/INDEX.md](../knowledge/INDEX.md) |
+| Know the rules every module follows (sign-in, tenancy, tenant settings, errors, billing, …) | ../knowledge/INDEX.md |
 | Understand one module | `<module>/_my_stuff/generated_docs/README.md` |
 | See every manual step left | `TO_DO.md` (in a project made from the framework) |
 | Work on a module with Claude | that module's `CLAUDE.md` |

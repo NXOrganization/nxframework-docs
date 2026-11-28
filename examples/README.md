@@ -1,0 +1,3 @@
+# examples
+
+- [stores](examples/stores/)

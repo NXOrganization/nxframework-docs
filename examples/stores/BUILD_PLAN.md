@@ -3,11 +3,11 @@
 > **Worked example, kept as written.** This is the build plan `/new-module` produced for the Stores product (in the project: `Stores/PLAYBOOK.md`), planning only, no code. It was recorded on 2026-11-26 on
 > NECSales, a test project made from the framework to try the whole process (clone →
 > `/use-framework` → `/install` → `/new-module`) with the spec of
-> [USER_GUIDE.md §3.5](../../USER_GUIDE.md#35-example). Paths are shortened to `<root>` (the
+> [USER_GUIDE.md §3.5](USER_GUIDE.md#_35-example). Paths are shortened to `<root>` (the
 > project folder) and a personal name is left out; nothing else was changed.
 >
 > **Since then** the framework took in the session's findings (§6 of
-> [SESSION_RECORD.md](SESSION_RECORD.md)):
+> [SESSION_RECORD.md](examples/stores/SESSION_RECORD.md)):
 > - the local engine is Docker Engine inside WSL 2, or Docker Desktop when its WSL integration
 >   answers;
 > - `/use-framework` items 1–7 are fixed, and the product folder is now always `Product`
@@ -20,11 +20,11 @@
 >
 > The product-specific rules this plan needed (store scope, the storefront, payments, hardware,
 > Portuguese fiscal law) stay with the product: see
-> [FROM_DRAFT_TO_SPEC.md](FROM_DRAFT_TO_SPEC.md) §7.
+> [FROM_DRAFT_TO_SPEC.md](examples/stores/FROM_DRAFT_TO_SPEC.md) §7.
 
 **Status:** plan only. No code, folders, registration edits or deploy have been made for this
-module. Written 2026-11-26 from [functionality.txt](functionality.txt) and the platform rules in
-[../knowledge/](../../../knowledge/INDEX.md), following the `/new-module` procedure up to (not
+module. Written 2026-11-26 from [functionality.txt](examples/stores/functionality.txt ':ignore') and the platform rules in
+../knowledge/, following the `/new-module` procedure up to (not
 including) its build step. Revised the same day with the owner's answers (§3).
 
 **How to use it:** confirm the items still open in §3.2, then work the phases in §6 in order.
@@ -462,23 +462,23 @@ New rules to write: `store-scope` (Phase 0), `storefront` (before SHOP).
 
 | # | Rule | What it means for Stores |
 |---|---|---|
-| 1 | [module-structure](../../../knowledge/module-structure.md) | `_my_stuff/{development,plans,documentation}` with this playbook moved to `_my_stuff/plans/` once building starts; `.dockerignore` excludes `_my_stuff` and `PLAYBOOK.md`; handoffs only in `<root>\_handoffs\`; `PROJECT_OVERVIEW.md`; `CLAUDE.md` carrying every rule's lines + §3.3 deviations. |
-| 2 | [build-and-deploy](../../../knowledge/build-and-deploy.md) | Dockerfile with a `deps` stage; `compose.yml` (`image: ghcr.io/necsales/product:build`, plus a local Postgres for development); no `compose.prod.yaml`; `NX_COMMIT`/`NX_BUILT_AT` last; `/health` with `build` (and a DB check); `build-info.js` + `cc-build.js` footer with no literal date. |
-| 3 | [base-shell](../../../knowledge/base-shell.md) | The spine only, with the exact CSP (`script-src 'self'`, no inline scripts or handlers). No datasets in the base build, no product integrations until their feature (payments, scales, printers). Non-PHI. Billing spine included. |
-| 4 | [ui-shell](../../../knowledge/ui-shell.md) | **Sidebar:** `ui/app/index.html` (`<aside>` + `<main>`), `cc-router.js` hash routes, `nx.views` modules, `cc-menu.js` rows from the surfaces table (§4), save-before-leave + `beforeunload` warning, `nx.call`. Login lands on each role's page (D4), with incomplete site/user first. No desk code. The storefront is a separate front end (storefront rule). |
-| 5 | [sign-in](../../../knowledge/sign-in.md) | Staff: login + TOTP (fixed label), setup email with QR, neutral probe answers, legal pages, `localBypass.js` checked first (`999999` only on `*.localhost` with `LOCAL_TOTP_BYPASS=1`). Shoppers are out of scope (storefront rule). |
-| 6 | [tenancy](../../../knowledge/tenancy.md) | Tenant = brand; system office from `ADMIN_*`; a database per brand (§5 mapping); tenant only from the signed session; platform owner = `email === ADMIN_USER && siteName === DB_NAME`; `site_create` creates the brand DB and Owner with full rollback; `teardownSite` keeps audit. Plus `store-scope` (D2). |
-| 7 | [users-and-roles](../../../knowledge/users-and-roles.md) | `cc-roles.js` from §4: ranks, classes (`corporate`, `manager`, `cashier`, `stock`, `driver`), `isReadOnly` (Auditor), `can('canVoid')`; SELF / MANAGER / PLATFORM OWNER allowlists; `requireUserAdmin` + the generated admin matrix (7 × 7 × add/edit/remove + role changes, plus the own-store bound); last-Owner and no-self-admin guards; the `register` section. |
-| 8 | [search-kindex](../../../knowledge/search-kindex.md) | `library/kindex_fields.js` (§4); generated upper-case columns + pattern indexes; anchored tokens (100 chars / 8 tokens); scope (tenant ∩ enabled types ∩ store) before limit; bounds; 5 s; audited reads; the six endpoints; one-call create; `ui/search` with its three states. Shelf items only (§3.3). |
-| 9 | [dashboard](../../../knowledge/dashboard.md) | Landing per role (D4) with a fallback; one dashboard, brand or store scope by class; base widgets + §4 widgets; one aggregate per count, with the list's scope; no polling; failed loads never zero. |
-| 10 | [tenant-settings](../../../knowledge/tenant-settings.md) | `ui/object_site` + `cc-section-codes.js` + `SECTION_CODES.md`; base + receipts/tax/limits; `limits` is `system`; switches `storefront` and `delivery` in `cc-function-switches.js`, enforced server-side; hide-never-remove; cross-tenant edits need a reason + step-up + an audit row; `services/siteSettings.js`. Editors: Owner and user managers (rule). Restrict Manager to view only, since their user rights make them user managers. |
-| 11 | [ui-kit](../../../knowledge/ui-kit.md) | Copy the kit byte for byte; never `alert/confirm/prompt`; build to `ui-kit/UI_GUIDELINES.md`. The POS screen follows the same tokens and controls, with large touch targets. |
-| 12 | [assist-button](../../../knowledge/assist-button.md) | One bell in the shell, after sign-in; Notifications + Help; `data-help` + `help.js` **in en and pt** for every field and button; `notificationKinds.js` (low stock, job assigned, delivery assigned, shift close-out due, lockout, and the urgent `stock_help` of O2 with its escalation sweep); no relay roles. |
-| 17 | [storage](../../../knowledge/storage.md) | `STORAGE_DRIVER=s3`, bucket `product`, overlay model; no user files on disk (receipt logos, item images). |
-| 18 | [error-reporting](../../../knowledge/error-reporting.md) | `nx.reportHandled` → `/api/support/report` → Support, signed with `NXS_PRODUCT__SUPPORT`, `from_system:'product'`; `errorScrub.js` on every egress (shopper and loyalty PII included); 5xx and unhandled rejections forwarded; catch markers + `lint:catches`. |
-| 19 | [service-auth](../../../knowledge/service-auth.md) | `service-kit/nx-hmac.cjs` (drift test); sign product → Support and product → Cerberus; verify Cerberus → product (`X-Accounting-Signature`, v2 additive); raw body reserved; replay store in Postgres (§5 mapping). |
-| 20 | [tenant-billing](../../../knowledge/tenant-billing.md) | Zero Stripe. A fail-soft client to entity `product`; `POST /api/accounting/events` pre-auth, raw body, HMAC; graduated per-seat pricing with a `basis` on every figure (O6); read-only-degrade gate (402 on writes, reads pass, 60 s fail-open cache, billing status + logout always reachable). **The POS must be told plainly when the brand is in read-only degrade**, because sales are writes. `Site` billing fields are `system`; provision on create, close on teardown. |
-| 22 | [platform-registration](../../../knowledge/platform-registration.md) | Mostly update in place (§7), plus the database (Phase 1) and the storefront vhost (SHOP). |
+| 1 | module-structure | `_my_stuff/{development,plans,documentation}` with this playbook moved to `_my_stuff/plans/` once building starts; `.dockerignore` excludes `_my_stuff` and `PLAYBOOK.md`; handoffs only in `<root>\_handoffs\`; `PROJECT_OVERVIEW.md`; `CLAUDE.md` carrying every rule's lines + §3.3 deviations. |
+| 2 | build-and-deploy | Dockerfile with a `deps` stage; `compose.yml` (`image: ghcr.io/necsales/product:build`, plus a local Postgres for development); no `compose.prod.yaml`; `NX_COMMIT`/`NX_BUILT_AT` last; `/health` with `build` (and a DB check); `build-info.js` + `cc-build.js` footer with no literal date. |
+| 3 | base-shell | The spine only, with the exact CSP (`script-src 'self'`, no inline scripts or handlers). No datasets in the base build, no product integrations until their feature (payments, scales, printers). Non-PHI. Billing spine included. |
+| 4 | ui-shell | **Sidebar:** `ui/app/index.html` (`<aside>` + `<main>`), `cc-router.js` hash routes, `nx.views` modules, `cc-menu.js` rows from the surfaces table (§4), save-before-leave + `beforeunload` warning, `nx.call`. Login lands on each role's page (D4), with incomplete site/user first. No desk code. The storefront is a separate front end (storefront rule). |
+| 5 | sign-in | Staff: login + TOTP (fixed label), setup email with QR, neutral probe answers, legal pages, `localBypass.js` checked first (`999999` only on `*.localhost` with `LOCAL_TOTP_BYPASS=1`). Shoppers are out of scope (storefront rule). |
+| 6 | tenancy | Tenant = brand; system office from `ADMIN_*`; a database per brand (§5 mapping); tenant only from the signed session; platform owner = `email === ADMIN_USER && siteName === DB_NAME`; `site_create` creates the brand DB and Owner with full rollback; `teardownSite` keeps audit. Plus `store-scope` (D2). |
+| 7 | users-and-roles | `cc-roles.js` from §4: ranks, classes (`corporate`, `manager`, `cashier`, `stock`, `driver`), `isReadOnly` (Auditor), `can('canVoid')`; SELF / MANAGER / PLATFORM OWNER allowlists; `requireUserAdmin` + the generated admin matrix (7 × 7 × add/edit/remove + role changes, plus the own-store bound); last-Owner and no-self-admin guards; the `register` section. |
+| 8 | search-kindex | `library/kindex_fields.js` (§4); generated upper-case columns + pattern indexes; anchored tokens (100 chars / 8 tokens); scope (tenant ∩ enabled types ∩ store) before limit; bounds; 5 s; audited reads; the six endpoints; one-call create; `ui/search` with its three states. Shelf items only (§3.3). |
+| 9 | dashboard | Landing per role (D4) with a fallback; one dashboard, brand or store scope by class; base widgets + §4 widgets; one aggregate per count, with the list's scope; no polling; failed loads never zero. |
+| 10 | tenant-settings | `ui/object_site` + `cc-section-codes.js` + `SECTION_CODES.md`; base + receipts/tax/limits; `limits` is `system`; switches `storefront` and `delivery` in `cc-function-switches.js`, enforced server-side; hide-never-remove; cross-tenant edits need a reason + step-up + an audit row; `services/siteSettings.js`. Editors: Owner and user managers (rule). Restrict Manager to view only, since their user rights make them user managers. |
+| 11 | ui-kit | Copy the kit byte for byte; never `alert/confirm/prompt`; build to `ui-kit/UI_GUIDELINES.md`. The POS screen follows the same tokens and controls, with large touch targets. |
+| 12 | assist-button | One bell in the shell, after sign-in; Notifications + Help; `data-help` + `help.js` **in en and pt** for every field and button; `notificationKinds.js` (low stock, job assigned, delivery assigned, shift close-out due, lockout, and the urgent `stock_help` of O2 with its escalation sweep); no relay roles. |
+| 17 | storage | `STORAGE_DRIVER=s3`, bucket `product`, overlay model; no user files on disk (receipt logos, item images). |
+| 18 | error-reporting | `nx.reportHandled` → `/api/support/report` → Support, signed with `NXS_PRODUCT__SUPPORT`, `from_system:'product'`; `errorScrub.js` on every egress (shopper and loyalty PII included); 5xx and unhandled rejections forwarded; catch markers + `lint:catches`. |
+| 19 | service-auth | `service-kit/nx-hmac.cjs` (drift test); sign product → Support and product → Cerberus; verify Cerberus → product (`X-Accounting-Signature`, v2 additive); raw body reserved; replay store in Postgres (§5 mapping). |
+| 20 | tenant-billing | Zero Stripe. A fail-soft client to entity `product`; `POST /api/accounting/events` pre-auth, raw body, HMAC; graduated per-seat pricing with a `basis` on every figure (O6); read-only-degrade gate (402 on writes, reads pass, 60 s fail-open cache, billing status + logout always reachable). **The POS must be told plainly when the brand is in read-only degrade**, because sales are writes. `Site` billing fields are `system`; provision on create, close on teardown. |
+| 22 | platform-registration | Mostly update in place (§7), plus the database (Phase 1) and the storefront vhost (SHOP). |
 
 ---
 

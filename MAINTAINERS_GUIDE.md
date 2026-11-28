@@ -12,7 +12,7 @@ or the daily loop changes (each fact lives in one place in it).
 ships with every project, because a project may change its own copy of the platform code
 too; `/use-framework` removes these framework-only blocks (and the last two sections) and
 rewrites the rest. Decisions, history and open items of the framework live in
-[PLAYBOOK.md](../PLAYBOOK.md).
+PLAYBOOK.md.
 <!-- SKELETON-ONLY:END -->
 
 ## 1. Ground rules
@@ -116,7 +116,7 @@ the only thing shared out of band, and every message that mentions it says so.
 | Behaviour or a public API in a module | the code | the module's `_my_stuff/generated_docs` in the same change (each module's `CLAUDE.md` says so) |
 | A decision | an ADR in the module's `_my_stuff/generated_docs/adr/` | say what it replaces, in the ADR itself |
 | A fix every project should get | the framework, committed and pushed | each project takes it with `/framework-update`; it arrives as a merge, so keep changes to files projects extend (`install.bat`, `systems.js`, the registries) small and well-placed |
-| In a project: a change to a framework module (Installer, router, Support, Cerberus, mail, the kits, …) | decide first ([knowledge/framework-changes.md](../knowledge/framework-changes.md)): project-specific at an extension point (make it here), general (send it to the framework, then `/framework-update`), or a last-resort local change | record it: `framework-update.mjs review … --as local\|upstream`; `/commit-session` asks about unreviewed ones (`touched`), `/framework-update drift` lists them all; a handoff to a framework module alerts the user |
+| In a project: a change to a framework module (Installer, router, Support, Cerberus, mail, the kits, …) | decide first (knowledge/framework-changes.md): project-specific at an extension point (make it here), general (send it to the framework, then `/framework-update`), or a last-resort local change | record it: `framework-update.mjs review … --as local\|upstream`; `/commit-session` asks about unreviewed ones (`touched`), `/framework-update drift` lists them all; a handoff to a framework module alerts the user |
 
 <!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
 In the framework, also log every decision in `PLAYBOOK.md`'s progress log (and its

@@ -3,11 +3,11 @@
 > **Worked example, kept as written.** This is the record of the whole session (in the project: `HOW_IT_WAS_CREATED.md`). It was recorded on 2026-11-26 on
 > NECSales, a test project made from the framework to try the whole process (clone →
 > `/use-framework` → `/install` → `/new-module`) with the spec of
-> [USER_GUIDE.md §3.5](../../USER_GUIDE.md#35-example). Paths are shortened to `<root>` (the
+> [USER_GUIDE.md §3.5](USER_GUIDE.md#_35-example). Paths are shortened to `<root>` (the
 > project folder) and a personal name is left out; nothing else was changed.
 >
 > **Since then** the framework took in the session's findings (§6 of
-> [SESSION_RECORD.md](SESSION_RECORD.md)):
+> [SESSION_RECORD.md](examples/stores/SESSION_RECORD.md)):
 > - the local engine is Docker Engine inside WSL 2, or Docker Desktop when its WSL integration
 >   answers;
 > - `/use-framework` items 1–7 are fixed, and the product folder is now always `Product`
@@ -20,7 +20,7 @@
 >
 > The product-specific rules this plan needed (store scope, the storefront, payments, hardware,
 > Portuguese fiscal law) stay with the product: see
-> [FROM_DRAFT_TO_SPEC.md](FROM_DRAFT_TO_SPEC.md) §7.
+> [FROM_DRAFT_TO_SPEC.md](examples/stores/FROM_DRAFT_TO_SPEC.md) §7.
 
 A record of the working session of 2026-11-26 that turned a copy of the platform framework into
 the NECSales project, installed it on this machine, and planned its product module, **Stores**.
@@ -129,7 +129,7 @@ Learned along the way:
 
 The spec ended with a note, "Create playbook only, no code", which the owner confirmed. The
 module was taken through the `/new-module` intake and rule selection only. The result is
-[BUILD_PLAN.md](BUILD_PLAN.md) (in the project: `Stores/PLAYBOOK.md`). No module code, folders, registration edits or deploy
+[BUILD_PLAN.md](examples/stores/BUILD_PLAN.md) (in the project: `Stores/PLAYBOOK.md`). No module code, folders, registration edits or deploy
 were made.
 
 ### The spec
@@ -137,7 +137,7 @@ were made.
 The owner replaced the skeleton spec with the real one: a multi-tenant point-of-sale system for
 grocery chains. Each tenant is a brand with stores and registers. It covers store operations,
 brand reporting, a public storefront with delivery, and grocery specifics (PLUs, weighed items,
-promotions, loyalty). It is saved as [functionality.txt](functionality.txt) (in the project: `Stores/functionality.txt`), with
+promotions, loyalty). It is saved as [functionality.txt](examples/stores/functionality.txt ':ignore') (in the project: `Stores/functionality.txt`), with
 `name: Stores` so it builds into the existing folder.
 
 ### Findings that shaped the plan
