@@ -1,0 +1,107 @@
+# Cloudflare + registrar setup: the platform mail domain (nxframework.com)
+
+A click-by-click checklist for the dashboards, for the **single platform domain**. What is needed and in which order is in
+[2.7 Domain, Cloudflare and email](../USER_GUIDE.md#27-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
+[`DESIGN_SEND_DRIVERS.md`](../../mail/_my_stuff/documentation/DESIGN_SEND_DRIVERS.md) §4 (the bridge) and [`ORANGE_INBOX_RUN.md`](../../mail/_my_stuff/documentation/ORANGE_INBOX_RUN.md) (the Inbox), both in `mail/_my_stuff/documentation/`; they use this checklist's steps.
+
+**Who does what**
+- **You:** the Cloudflare and registrar dashboards, plus `Installer/secrets.env`.
+- **Claude, when you say "go":** installs, verification, Support checks.
+- **Inbox:** the admin screens at `https://inbox.nxframework.com`, signed in as `admin@nxframework.com`.
+
+**Markers:** 🟢 changes nothing for mail users · 🔴 changes where mail goes or DNS (do it in a quiet window).
+
+**Design this checklist relies on**
+- The domain's nameservers are **Cloudflare**, so **all DNS is edited in Cloudflare**. The registrar only holds the
+  registration (and, while it is still the `EMAIL_*` fallback, the fallback SMTP provider).
+- **Inbound:** Cloudflare Email Routing. Each routed address is a rule **Send to a Worker → `orange-inbox-email`**.
+  `support@` (the domain catch-all mailbox) and `admin@` each land in their own Inbox mailbox. There is no forwarding
+  to outside mailboxes.
+- **Outbound:** Cloudflare Email Sending, used by the SMTP bridge `mail-smtp` (REST API) and by the Inbox Workers
+  (`send_email` binding). The platform apps send as `support@nxframework.com`.
+
+---
+
+## Phase A: Cloudflare account prep 🟢 (no effect on anyone's mail)
+
+- [ ] **A1. Workers Paid plan.** Cloudflare → *Workers & Pages* → *Plans* → subscribe to **Workers Paid**. Email
+  Sending requires it.
+- [ ] **A2. Name check.** *Workers & Pages* → confirm there are **no** Workers named `orange-inbox-web`,
+  `orange-inbox-email` or `nx-mail-tail` that something else owns. If there are, stop: the deployer would overwrite them.
+- [ ] **A3. Send token** (the bridge). *Manage Account* → *Account API Tokens* → *Create Token* → *Custom token* →
+  **Entire account: Email Sending → Edit**, nothing else. No DNS or routing rights. Copy the **token secret** (not the
+  token ID, and without "Bearer").
+- [ ] **A4. Deploy token** (the Inbox deployer). *Create Token* → **Entire account**: Workers Scripts, D1, Workers R2
+  Storage and Workers KV Storage → **Edit**. **No zone, DNS or Email Routing rights**: routing rules and the custom
+  domain stay dashboard steps.
+- [ ] **A4b. Backup token** (the nightly Inbox backup). *Create Token* → *Custom token* → **Entire account: D1 →
+  Edit**, nothing else (the D1 export API needs Edit; no Workers, R2, KV, zone or DNS rights). Copy the token secret.
+  This one is kept on the server for the nightly timer, which is why it must never be the A4 deploy token. Leave it
+  empty only if you do not want the nightly backup: `install.bat` then skips the timer and says so.
+- [ ] **A5. Account ID.** From the zone's *Overview* page (right sidebar) → copy **Account ID**.
+- [ ] **A6. Put them in `Installer/secrets.env`** (the `# ── MAIL` section), by name:
+  ```
+  MAIL_CF_ACCOUNT_ID=<A5>
+  MAIL_CF_SEND_TOKEN=<A3>
+  MAIL_CF_DEPLOY_TOKEN=<A4>
+  MAIL_CF_BACKUP_TOKEN=<A4b>
+  ```
+  The other Inbox keys are listed in [`ORANGE_INBOX_RUN.md`](../../mail/_my_stuff/documentation/ORANGE_INBOX_RUN.md) §3.
+
+## Phase B: registrar safety 🟢 (read-only; changes nothing)
+
+- [ ] **B1. Registrar settings.** *Domain List* → the domain:
+  - **Nameservers stay "Custom DNS: Cloudflare"** (don't change them);
+  - **Auto-Renew ON**;
+  - **Registrar Lock ON**.
+- [ ] **B2. Mark the fallback sender.** While the fallback SMTP provider is still the `EMAIL_*` fallback (`mail/CLAUDE.md` rule 5), the
+  mailbox in `EMAIL_USER` must keep working. **Do not delete it, and do not change its password** (or if you must,
+  update `EMAIL_PASS` in `secrets.env` and re-run the install).
+- [ ] **B3. Don't cancel anything at the registrar** until nothing sends through the fallback SMTP provider on any box.
+
+## Phase C: receiving 🔴
+
+- [ ] **C1. Record today's routing** 🟢. Cloudflare → the zone → *Email* → *Email Routing* → *Routing rules*. Copy
+  every **Custom address** (address → destination) and the **Catch-all** setting into a note. **This is your rollback.**
+- [ ] **C2. Enable Email Routing** 🔴 (only if it isn't already). *Email Routing* → **Enable**, and accept the MX
+  records it proposes (`route1/2/3.mx.cloudflare.net`). Before an MX change, lower the old MX TTL to 5 min a day ahead
+  and screenshot the old records.
+- [ ] **C3. Mailboxes** 🟢. After the Inbox deploy (`ORANGE_INBOX_RUN.md` Phase 5), the admin creates the domain and
+  the mailboxes `support@` (catch-all) and `admin@` in the Inbox.
+- [ ] **C4. Move addresses one at a time** 🔴.
+  1. *Routing rules* → the address → **Send to a Worker → `orange-inbox-email`**.
+  2. Test: send to it from an outside mailbox and check it arrives in its Inbox mailbox.
+  3. Repeat for each address.
+
+**Rollback (C):** set each rule back to the destination recorded in C1. This takes minutes and needs no MX change.
+
+## Phase D: sending 🔴
+
+- [ ] **D1. On-board the domain.** Cloudflare → *Compute* → *Email Service* → *Email Sending* → **On-board domain** →
+  `nxframework.com` → accept the DNS records it proposes (`cf-bounce.*`, DKIM).
+- [ ] **D2. SPF.** Keep **one** SPF TXT record. If Cloudflare asks to merge, merge into the existing one:
+  ```
+  v=spf1 include:_spf.mx.cloudflare.net include:<fallback-provider-spf> ~all
+  ```
+  Keep `include:<fallback-provider-spf>` while the fallback SMTP provider is the `EMAIL_*` fallback. Never two SPF records.
+- [ ] **D3. Keep the fallback's DKIM** 🟢. Don't touch the fallback provider's `default._domainkey` record while it sends.
+- [ ] **D4. DMARC** 🟢 (`p=none` only reports and never blocks, so this can be done any time). *DNS* → *Records* →
+  **Add record**: Type **TXT**, Name **`_dmarc`**, TTL **Auto**, Content
+  `v=DMARC1; p=none; rua=mailto:support@nxframework.com` → Save. Reports must go to an in-domain address (an outside one is
+  usually ignored unless that domain authorizes it); `support@` lands in the Inbox.
+- [ ] **D5. Test.** Trigger a TOTP/setup email from any app (it goes through `mail-smtp`) to an outside mailbox →
+  *Show original* → **DKIM PASS (s=cf-bounce, aligned), DMARC PASS**. SPF may show none (Cloudflare's bounce
+  envelope); DMARC aligns through DKIM.
+- [ ] **D6. Later.** Once nothing sends through the fallback SMTP provider, remove `include:<fallback-provider-spf>` and the
+  `default._domainkey` record, then cancel the fallback SMTP provider.
+
+**Don't route or certify `mail.<DOMAIN>`** while it still points at the fallback SMTP provider: its HTTP-01 answer would fail the
+whole certificate lineage. `inbox.nxframework.com` is a **Worker custom domain** only, never a box vhost or certificate SAN.
+
+---
+
+## Quick status checks (any time)
+- Inbox: `https://inbox.nxframework.com/p/api/health`, which should show `"ok":true` and the deployed commit.
+- Bridge: `docker exec mail-smtp node -e "fetch('http://127.0.0.1:8025/health').then(r=>r.text()).then(console.log)"`.
+- Cloudflare *Email Routing* → *Activity log* shows each inbound message and whether the Worker accepted it.
+- Errors: the Support dashboard → **Mail**.

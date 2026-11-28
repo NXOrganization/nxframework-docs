@@ -1,0 +1,2117 @@
+# NXframework User Guide
+
+**You describe your product, and Claude builds it on a platform that is already there.**
+Most web services spend weeks on the same groundwork: TLS, routing, error tracking, billing,
+email and file storage. NXframework ships all of it as working, connected modules. The product
+isn't hand-coded either. You write what it should do in plain language
+(`Product/functionality.txt`), and Claude Code builds it with `/new-module`, following the
+platform's written rules ([chapter 3](#3-creating-the-application)). Then it adds each feature
+in a conversation with you ([chapter 4](#4-working-with-the-application)). Your time goes into
+deciding what the product does, reviewing and testing what Claude builds, and approving each
+step before it ships. The code is ordinary code in your own repository, so you can read or
+change any of it yourself.
+
+**What you get from the start**
+- **A secure front door.** The nginx router handles TLS (Let's Encrypt on servers, a local
+  certificate authority on your machine), subdomains, a landing page and maintenance pages.
+- **Error intake.** Every service reports errors to Support with personal data removed, and
+  staff get a desk to triage them.
+- **Billing.** Cerberus handles Stripe, invoices, usage, credit limits, an append-only ledger
+  and QuickBooks Online. Your product sends a billable event and gets a signed confirmation
+  back.
+- **Email and storage.** Mail goes out through Cloudflare. Files go to S3-compatible storage:
+  SeaweedFS locally, and AWS S3, DigitalOcean Spaces or Google Cloud Storage in the cloud.
+
+**From copy to running project in a few commands**
+- `/use-framework` asks you a few questions and turns a copy into your project. It sets the
+  name and domain, creates one git repo, and writes a `TO_DO.md` that lists every manual step
+  left.
+- `/new-module`, run in the product's folder (`Product`), builds your product from its
+  `functionality.txt`: it asks for anything the spec leaves open, shows you the plan, and builds
+  nothing until you confirm ([chapter 3](#3-creating-the-application)).
+- `/install alpha --local-build` runs the whole platform on your machine, with a real HTTPS
+  domain and every outgoing email caught by Mailpit. It builds every image from your folders.
+- `/make-it-so` publishes a module's image (tagged `:alpha`), and `/promote` moves a tested image to
+  `:beta` or `:prod` without rebuilding it. A server only runs published images, so these come
+  before its first install ([2.12](#212-emails-and-the-first-remote-install)).
+- `/target` and `/install` move an environment (alpha, beta or production) to DigitalOcean,
+  AWS, Azure, Google Cloud or your own Linux box. You can change targets at any time.
+
+**Fewer moving parts to think about**
+- **One configuration file.** `secrets.env` holds the settings and secrets for every
+  environment. `install.bat` is the only thing that turns it into each stack's config, so
+  there's no config drift.
+- **Images deployed by tag.** Each module is a Docker image tagged `:alpha`, `:beta` or
+  `:prod`. `/make-it-so` publishes a new image as `:alpha`, `/promote` moves that same image to `:beta`
+  or `:prod`, and Watchtower picks it up on the servers.
+- **Built for Claude Code.** Slash commands like `/new-module`, `/audit-codebase` and
+  `/review-install` turn routine work into repeatable steps.
+
+**Ready for compliance work.** Encryption at rest, scrubbed error reports, HSTS and a strict
+content security policy are built in. That makes it a solid base for products handling health
+or student records. Your project's `TO_DO.md` lists what the code can't cover, such as a
+signed BAA with your cloud provider and backup retention.
+
+**In short:** you can have a secure, billable, observable, multi-environment web product
+running in hours instead of months.
+
+<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
+**Background: why the framework works this way.** NXframework applies a methodology that was
+first used to build an earlier platform: AI-augmented development, where software is cheap
+enough to build by experiment, rules are written down once and enforced everywhere, and every
+change is audited before it ships. The paper that describes it, and the economics behind it, is
+[The Change](../_framework/history/THE_CHANGE.md). What that earlier platform looks like today,
+its modules and how data moves through them and out to outside services, is in
+[its architecture](../_framework/history/NXI_ONE_ARCHITECTURE.md): the system the framework's
+modules (sign-in, tenancy, Support, Cerberus, mail) were drawn from. Both are confidential
+historical records kept only in the framework (they are not part of any project made from it).
+<!-- SKELETON-ONLY:END -->
+
+---
+
+This is the one guide for everyone who gets, sets up, builds on or runs a project made from
+the NXframework framework. Read it top to bottom the first time: every step you need is in
+it, in the order you need it. Later, jump to the chapter for the job at hand.
+
+| Chapter | For | At the end you have |
+|---|---|---|
+| [1. Getting the framework](#1-getting-the-framework) | anyone invited to the repo, and the owner who invites them | a copy, a second development site, or your organization's own fork |
+| [2. Setting up your project](#2-setting-up-your-project) | whoever turns a fresh copy into a project | your named project, its repo, running on your machine, and the path to real servers |
+| [3. Creating the application](#3-creating-the-application) | whoever specifies the product | `functionality.txt` written and the product module built by `/new-module` |
+| [4. Working with the application](#4-working-with-the-application) | the developer, day to day | the daily loop, the commands, testing, deploys and secrets |
+| [5. Operations](#5-operations) | whoever runs the servers | targets and providers, installs, image auto-updates, backups |
+| [Appendix](#appendix-where-things-live) | everyone | where every file and folder lives |
+
+What the platform is (the modules, how a request flows, environments, compliance posture) is
+in [OVERVIEW.md](OVERVIEW.md). Detail most readers never need is in [reference/](reference/);
+this guide links to the exact section when you do. Each module's maintainer docs are in
+`<module>/_my_stuff/generated_docs/`.
+
+---
+
+## 1. Getting the framework
+
+**For:** someone the owner has invited, and the owner doing the inviting. **At the end** you
+have a copy for a new project, a second development site of an existing one, or your
+organization's own fork.
+
+**First, on a Windows machine: `setenv.bat`.** Before any of the three scripts, download
+[`setenv.bat`](https://github.com/nxproject/nxframework/blob/main/setenv.bat) from the repo page
+(signed in: **Download raw file**) and double-click it. It checks for each tool the workflow
+needs and, asking first, installs what is missing:
+
+| Tool | Why | How |
+|---|---|---|
+| Git and the GitHub CLI | `clone.bat`, `devsite.bat` and `fork.bat` download with them | `winget` |
+| VS Code | the editor the whole workflow uses | `winget` |
+| Claude Code (VS Code extension) | Claude works inside VS Code | `code --install-extension anthropic.claude-code` |
+| Node.js LTS | `/use-framework` runs its scripts with `node`; local tests | `winget` |
+| Chrome (optional, asked separately) | for the "Claude in Chrome" extension | `winget` |
+| WSL 2 with Ubuntu, then Docker Engine inside it | runs the platform on your machine; Docker Desktop is not needed | `wsl --install`, then Docker's own script |
+
+- **Safe to run again.** Whatever is already there is left as it is. Installing WSL may ask for a
+  reboot: run `setenv.bat` again afterwards and it carries on with Docker Engine.
+  `setenv.bat check` only reports and installs nothing.
+- **What it can't do for you** (it lists them at the end): sign in to Claude in VS Code, which
+  needs a Claude plan that includes Claude Code; and add "Claude in Chrome" from the Chrome Web
+  Store, then run `/chrome` in Claude Code.
+- Tools `winget` just installed may need a **new window** before they work.
+- **Linux or macOS:** there is no `setenv` script. Install Git, the GitHub CLI, VS Code with the
+  Claude Code extension, Node.js LTS and Docker Engine yourself ([4.2](#42-workstation-and-tools)).
+
+### 1.1 How access works
+
+The framework lives in ONE private GitHub repo, `github.com/nxproject/nxframework`: the root
+files and every module folder. There are three ways in, and all three work the same way:
+
+- **Access is by GitHub invitation only.** The owner invites your GitHub account and GitHub
+  sends the invitation email. Nothing else is emailed. No token, password or key is ever put
+  in a file or a message.
+- **You download one script from the repo page.** Signed in, open the file and use
+  **Download raw file**. The script signs in again with the GitHub CLI in your browser
+  (`gh auth login --web`), because a browser download session does not carry over to the CLI,
+  then checks your access with `gh repo view`. Without access it stops and says exactly what
+  to ask the owner for: your GitHub login and which access. The scripts hold no token or
+  password.
+- **Secrets never travel by email or in git.** Where secrets or notes go along (devsite,
+  fork), they ride **sealed** inside a private GHCR package that only invited people can
+  read. The **seal password is the only thing shared out of band**: by phone or another
+  channel, never by email and never next to a file.
+- **Package access is granted by hand.** GitHub has no API for it, so the owner grants it per
+  package on its settings page. `devsite invite`, `fork publish-handoff` and `fork invite`
+  print the exact pages.
+
+If you got an invite:
+
+1. Accept the invitation (the email, or https://github.com/notifications).
+2. Download the script for your case (table below) from the repo page with **Download raw file**.
+3. Run it. If Windows SmartScreen stops it: **More info → Run anyway**, or right-click the file
+   → **Properties → Unblock** first.
+4. devsite and fork ask for the **seal password**. The owner gives it to you by phone or another
+   channel, never by email.
+
+### 1.2 Which script, side by side
+
+| | **clone**: a new project | **devsite**: a second development site | **fork**: another organization takes ownership |
+|---|---|---|---|
+| **Download** | [`clone.bat`](https://github.com/nxproject/nxframework/blob/main/clone.bat) (Windows) or [`clone.sh`](https://github.com/nxproject/nxframework/blob/main/clone.sh) (Linux/macOS), repo root | [`Installer/devsite.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/devsite.bat) | [`Installer/fork.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/fork.bat) |
+| **What you get** | A fresh **copy** (no `.git`, no link back) with new local keys, which `/use-framework` turns into your own project | A **clone** of the same workspace you push to, plus its secrets and Claude memory | Your org's **own repo** `NEWORG/<repo>` (all branches and tags, rebranded), your workspace, and the owner's notes |
+| **Owner does first** | invites your GitHub account with **Read** access on the repo: **Settings → Collaborators** on GitHub (or one of the other ways in [1.3](#owner-invite-someone-for-a-copy)); no package access, nothing sealed | `devsite seal-secrets` + `devsite publish` once, then `devsite invite <user>` (push access) and grant **Write** on the `devsite-workspace` package (and the app packages they deploy) | `fork stage` → review → `fork seal` → `fork publish-handoff`, then `fork invite <admin>` (read access) and grant **Read** on the `fork-handoff` package |
+| **You run** | `clone.bat [folder]` or `bash clone.sh [folder]` | double-click `devsite.bat` in an empty folder (`devsite setup`) | create the organization `NEWORG`, then `fork take NEWORG` |
+| **Asks you** | the folder for the copy (default `%USERPROFILE%\nxframework`, must be new or empty); the path to your `functionality.txt` (Enter to skip); yes/no to install Git and the GitHub CLI if missing; yes/no before replacing a different `/use-framework` or `/target` you already have | Windows admin prompts for the tools it installs; yes/no to set up WSL 2 and Docker Engine if missing; your GitHub sign-in (browser); the **seal password**; your name and email for git commits, only if git has none | your GitHub sign-in (browser); to **type `NEWORG`** to confirm before anything is pushed; the **seal password** |
+| **Does** | checks your access to `nxproject/nxframework`, downloads it and removes `.git` (a copy, not a checkout), generates the local secret keys, installs the two framework commands, offers to set up the local Docker engine (WSL 2 with Ubuntu, Docker Engine inside it) | installs Git, GitHub CLI, VS Code and Node.js; checks your access; clones the repo and the Claude config; sets up Docker Engine inside WSL 2; downloads the sealed workspace bundle and unseals it | mirrors the repo into `NEWORG` (all branches and tags, a `fork-base` tag), rebrands it to `NEWORG`, commits and pushes, clones it, downloads the sealed hand-off and puts it in place |
+| **Creates** | the copy (`workspace.json` gets `"clonedFrom"` and `"clonedCommit"`); `Installer\secrets.env` with only the generated keys filled; `/use-framework` and `/target` in `%USERPROFILE%\.claude\commands` (an older one kept as `<name>.md.bak-<date>`) | the workspace at `C:\<WS_NAME>`; `%USERPROFILE%\.claude` (config and Claude memory); `Installer\secrets.env`; desktop shortcuts and `all-projects.code-workspace` | the workspace at `<drive>:\<WS_NAME>`; Claude memory under `%USERPROFILE%\.claude\projects`; `fork-export\received-<date>\` beside it with `secrets.env.template`, `SECRET_FILES.md`, `FORK_MANIFEST.txt` and `REVIEW.txt` (outside the repo) |
+| **Out of band** | nothing | the seal password | the seal password |
+| **Then** | open the folder in VS Code and run **`/use-framework`** ([chapter 2](#2-setting-up-your-project)); it writes **`TO_DO.md`**, every manual step left | use `C:\<WS_NAME>\Installer\devsite.bat` from now on; `devsite sync` keeps both sites current | run `devsite.bat setup`, then fill `Installer\secrets.env` from the template and `SECRET_FILES.md` |
+| **Steps** | [1.3](#13-clone-a-new-project-of-your-own) | [1.4](#14-devsite-a-second-development-site) | [1.5](#15-fork-another-organization-takes-ownership) |
+
+`TO_DO.md` is written by `/use-framework`, not by the scripts. A devsite or fork recipient
+works in an existing project, so its `TO_DO.md` (if any) arrives with the repo.
+
+### 1.3 Clone: a new project of your own
+
+#### Owner: invite someone for a copy
+
+Read access is enough for a copy. Either:
+
+- **Web:** on `https://github.com/nxproject/nxframework` → **Settings → Collaborators → Add
+  people**, enter their GitHub username, role **Read**; or
+- **GitHub CLI** (signed in as an admin of the repo):
+  `gh api -X PUT repos/nxproject/nxframework/collaborators/<user> -f permission=pull`; or
+- `Installer\devsite.bat invite <user> pull`, which runs the same checks and prints the same
+  messages as devsite. (Without `pull`, `devsite invite <user>` gives **push** access, for a
+  second development site.)
+
+There is nothing to send: GitHub's invitation email is the only message. To take access away:
+**Settings → Collaborators → Remove**, or
+`gh api -X DELETE repos/nxproject/nxframework/collaborators/<user>`. A copy already made stays
+with them; it is theirs.
+
+#### Recipient: get your copy
+
+You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
+
+0. **Prepare the machine once (Windows):** `setenv.bat`, as described at the start of
+   [chapter 1](#1-getting-the-framework). Skip it if this machine already has the tools.
+1. **Write your product spec first, if you can.** `clone.bat` asks for `functionality.txt`;
+   [chapter 3](#3-creating-the-application) says how to write it. You can skip it and replace
+   `Product\functionality.txt` later, before `/new-module`.
+2. **Accept the invitation**: the GitHub email, or https://github.com/notifications.
+3. **Download `clone.bat`.** Open `https://github.com/nxproject/nxframework` (signed in), click
+   `clone.bat` in the file list, then **Download raw file**. On Linux or macOS download
+   `clone.sh` instead.
+4. **Run it**: double-click, or from a terminal `clone.bat [folder]`. On Linux or macOS:
+   `bash clone.sh [folder]` (same steps; it needs `git`, `gh` and `openssl`; the folder
+   defaults to `~/nxframework`).
+   - On Windows the folder defaults to `%USERPROFILE%\nxframework`. It must be new or empty and
+     on a local drive (not a network path or a drive root).
+   - It offers to install Git and the GitHub CLI with `winget` if they are missing, and asks
+     first.
+   - It asks for the path to your product spec. Press Enter to skip.
+5. What it does, in order:
+   1. checks Git and the GitHub CLI;
+   2. signs you in to GitHub in your browser if you are not signed in (`gh auth login --web`),
+      and lets git use that sign-in (`gh auth setup-git`);
+   3. checks you can see `nxproject/nxframework`. If not, it stops with *"Ask the owner to invite
+      your GitHub account `<login>` to nxproject/nxframework (read access)"*. Accept the
+      invitation, or sign in with the right account (`gh auth logout -h github.com`), and run it
+      again;
+   4. downloads the repo into the folder and **removes `.git`**: a copy, not a checkout;
+   5. records `"clonedFrom"`, `"clonedAt"` and `"clonedCommit"` (the exact commit copied, from
+      which `/framework-update` later starts, [2.14](#214-framework-updates)) in `workspace.json`
+      instead of the owner's `masterPath` (it stays `"skeleton": true`);
+   6. puts your spec in `Product\functionality.txt`, or keeps the placeholder;
+   7. creates `Installer\secrets.env` from `secrets.env.template` and fills **only the locally
+      generated keys** with new random values (the same keys and sizes the installer mints,
+      plus the Inbox's VAPID key pair). Values are never shown. Your identity and every
+      third-party credential (GitHub, Stripe, Cloudflare, Anthropic, S3, SMTP) stay empty;
+   8. installs the two framework commands Claude Code needs, `/use-framework` and `/target`,
+      into `%USERPROFILE%\.claude\commands`, only if they are not there. If a different version
+      is there, it asks before replacing it and keeps the old one as `<name>.md.bak-<date>`.
+      Nothing else in that folder is touched.
+6. **Open the folder in VS Code / Claude Code and run `/use-framework`.** Continue with
+   [chapter 2](#2-setting-up-your-project).
+
+### 1.4 Devsite: a second development site
+
+`Installer\devsite.bat` sets up, and keeps in sync, a second development site of a project, so
+two sites work on the same code at the same time. (Someone who only wants a copy of the code
+uses clone instead, [1.3](#13-clone-a-new-project-of-your-own).) Only the workspace root (the
+folder that holds `Installer`) is shared; nothing outside it is.
+
+| What | How it moves |
+|---|---|
+| Source code (root files and every module folder), each module's `_my_stuff` notes, `_handoffs` | **GitHub**: the one repo, `github.com/nxproject/nxframework`. The workspace root **is** the clone (`<root>\.git`) |
+| Claude Code config (global `CLAUDE.md`, commands, skills) | **GitHub**: `github.com/nxproject/nxframework-claude-config`, cloned in place into `%USERPROFILE%\.claude`. Optional: skipped with a note when the repo does not exist |
+| `Installer\secrets.env` and the Claude project memory | **Sealed** (`secrets.env.sealed`, `claude-memory.sealed`) in the GHCR bundle `ghcr.io/nxproject/nxframework_devsite-workspace:current`, unlocked with the seal password |
+| Root files git does not track | The same GHCR bundle |
+| The seal password | **Out of band**: phone or a password manager, never by email, never with a file |
+| Other secrets (`.env`, `app.env`, keystores, SSH keys) | **Not transferred.** Hand them over separately; `devsite check-secrets` lists what is missing |
+
+#### Owner: prepare a new site
+
+You do this once for each new site.
+
+1. **Commit and push**: run `/commit-session` in the workspace. Setup clones the repo from
+   GitHub, so GitHub must have the current version.
+2. **Seal the secrets**: `devsite seal-secrets`, with a password of 12 or more characters. It
+   seals `Installer\secrets.env` and the Claude memory.
+3. **Publish the workspace bundle**: `devsite publish`. It puts both sealed files in the bundle,
+   and warns if `secrets.env.sealed` is missing.
+4. **Invite the person**: `devsite invite <their-username>` (push is the default), signed in with
+   an account that is an admin of `nxproject/nxframework`. Then, on each package page it lists,
+   choose **Manage access → Invite**: **Write** on `devsite-workspace`, **Write** on the app
+   packages they deploy with `/make-it-so`, **Read** on those they only pull.
+   Tip: link each package to the repo once (**Package settings → Connect repository**, with
+   **Inherit access** if offered) and you no longer grant package access person by person.
+5. **Nothing to send.** They download `Installer/devsite.bat` from the repo page themselves.
+6. **Give them the seal password** by phone or another channel, never by email.
+
+Seal and publish again whenever `secrets.env` or the Claude memory changes (same password, or
+tell the other site the new one).
+
+#### New site: set it up
+
+1. **Check you are ready**: a GitHub account; the invitation to
+   `github.com/nxproject/nxframework` accepted (and to the Claude config repo, if the owner shares
+   one); Windows 10 or 11 with winget (built in to current Windows).
+2. **Create an empty folder** on the drive where the work should live, for example
+   `C:\devsite-setup`. Do not name it after the workspace (`WS_NAME`, default `nxframework`):
+   the workspace itself is created at `C:\<WS_NAME>`, which must not exist yet or be empty.
+3. **Download `devsite.bat` into it**: on the repo page (signed in), go into `Installer`, click
+   `devsite.bat`, then **Download raw file**. SmartScreen: **More info → Run anyway**, or
+   **Properties → Unblock**.
+4. **Double-click `devsite.bat`.** Then:
+   - missing tools are installed (Git, GitHub CLI, VS Code, Node.js): approve the
+     Windows admin prompts;
+   - after the clone it checks the Docker engine: Docker Engine inside WSL 2 (Docker Desktop is
+     not needed). If WSL or Docker Engine is missing it offers to install it. If WSL asks you to
+     reboot, do it, then double-click `devsite.bat` again; it continues where it left off;
+   - a browser opens so you **sign in to GitHub** with your own account;
+   - if git has no identity yet, it asks for **your name and email for git commits**;
+   - it checks your invitation. Without access it stops and says what to ask the owner for (your
+     login, **push** access via `devsite invite <login>`, **Write** on the `devsite-workspace`
+     package). With read access only, it warns that you will not be able to push;
+   - the repo is cloned into `C:\<WS_NAME>`, the Claude config into `%USERPROFILE%\.claude`;
+   - the workspace bundle is downloaded from GHCR and you are asked for the **seal password**,
+     which unlocks `secrets.env` and the Claude memory;
+   - desktop shortcuts and a VS Code workspace (`all-projects.code-workspace`) are created.
+
+   The window stays open at the end so you can read the result. (The older way still works: if
+   the owner gave you `secrets.env.sealed` as a file, put it next to `devsite.bat` before step 4;
+   it is used instead of the bundle's copy.)
+5. From then on use **`C:\<WS_NAME>\Installer\devsite.bat`**; `devsite sync` keeps it up to date.
+   You can delete `C:\devsite-setup`.
+6. **Make your own deploy key.** `DEPLOY_SSH_KEY` in `secrets.env` points to the owner's key:
+   create your own, update that line, then run `Installer\deploy.ps1 setup-key`.
+
+Daily work with two sites is in [4.12](#412-a-second-site-day-to-day). Every devsite command,
+where the workspace goes (and `DEVSITE_ROOT`), how the sealed files are protected, and the
+troubleshooting table are in
+[reference/DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md#command-reference).
+
+### 1.5 Fork: another organization takes ownership
+
+A fork is a one-time handover: the new organization gets its own independent copy of all code
+and development notes, under its own GitHub organization, registry, secrets and servers. After
+it, nothing is synced. `Installer\fork.bat` does the mechanical work; `NEWORG` stands for the
+receiving organization.
+
+| | devsite (new developer) | fork (new organization) |
+|---|---|---|
+| GitHub | Collaborator on `github.com/nxproject/nxframework` | Own org: `github.com/NEWORG/<REPO>` |
+| Images | `ghcr.io/nxproject/nxframework_*` | `ghcr.io/NEWORG/*` (no prefix), rebuilt from the fork |
+| Secrets | The owner's `secrets.env`, sealed | Its own: `fork take` builds it with freshly generated keys and empty credentials; none of the owner's values |
+| Servers | The owner's | Its own |
+| Afterwards | `devsite sync` every day | Independent; its copy of devsite.bat serves its own developers |
+
+By invitation (the default), in order:
+
+1. **Owner:** settle the decisions first (copy or transfer, history, scope, secrets, data,
+   legal): [Phase 0](reference/FORK_PLAYBOOK.md#phase-0-decide-first). Then `fork check`
+   ([Phase 1](reference/FORK_PLAYBOOK.md#phase-1-owner-pre-flight)).
+2. **Receiving admin:** create the organization `NEWORG` on GitHub, as an organization, not a
+   personal account ([Phase 2a](reference/FORK_PLAYBOOK.md#2a-create-the-organization-receiving-organizations-owner)).
+3. **Owner:** `fork stage`, review every item of `REVIEW.txt`, `fork seal`
+   ([Phase 6](reference/FORK_PLAYBOOK.md#phase-6-hand-off-archive-everything-that-is-not-in-git)),
+   then `fork publish-handoff` (the private package `ghcr.io/nxproject/nxframework_fork-handoff:current`)
+   and `fork invite <admin>`, and grant **Read** on the page it prints
+   ([6f](reference/FORK_PLAYBOOK.md#6f-publish-and-invite-way-a)).
+4. **Owner:** give the seal password by phone or another channel, never by email.
+5. **Receiving admin:** accept the invitation, download `Installer/fork.bat` from the repo page
+   into any folder, and run `fork take NEWORG --plan`, then `fork take NEWORG`; then
+   `devsite.bat setup`; fill the keys listed in `fork-export\FORK_TODO.md` with your own accounts;
+   images and server ([Phase 7](reference/FORK_PLAYBOOK.md#phase-7-receiving-org-bring-up-receiving-lead)).
+6. **Both:** `fork verify NEWORG`, then separate: access removed, the hand-off package deleted,
+   handed-over credentials rotated ([Phases 8 and 9](reference/FORK_PLAYBOOK.md#phase-9-separate)).
+
+**A fork never keeps the owner's secrets.** The hand-off carries the key names, a few non-secret
+settings (targets, `PRODUCT_MODE`, …) and fingerprints, never a secret value. `fork take` (and
+`fork receive`) builds `Installer\secrets.env` the way `/use-framework` does: every generated key
+(the `NXS_*` pair keys, `CERBERUS_DATA_KEY`, the database passwords, …) minted fresh, the identity
+set to `NEWORG`, and every third-party credential (Stripe, Cloudflare, Anthropic, S3, SMTP, the
+deploy key, …) left empty and listed in `fork-export\FORK_TODO.md`. It refuses to finish while any
+value equals one of the owner's, and prints key names only. Handing over a credential the new
+organization must keep sharing is the owner's explicit choice (`FORK_HAND_OVER`, then a rotation on
+the owner's side): [Phase 6](reference/FORK_PLAYBOOK.md#6a6d-stage).
+
+**History papers.** The framework's confidential history papers (`_framework/`) never go to a
+fork. When the repo or its history holds them, `fork take` removes them from the fork's files and from every branch and tag of its history before
+anything reaches `NEWORG`: [the history papers](reference/FORK_PLAYBOOK.md#the-history-papers-_framework).
+
+The full procedure, the owner-driven alternative, and troubleshooting are in
+[reference/FORK_PLAYBOOK.md](reference/FORK_PLAYBOOK.md). It is long; read it whole before a
+handover.
+
+### 1.6 Notes for all three scripts
+
+- **`Installer\secrets.env` is yours alone.** It is git-ignored: never commit it, paste it or
+  send it. To share it with a second development site, seal and publish it (1.4).
+- **One line per key in `secrets.env`.** Never paste a multi-line SSH key, certificate or PGP
+  block into it. Put it on one line as base64 of the whole file (`base64 -w0 key.pem`; in
+  PowerShell `[Convert]::ToBase64String([IO.File]::ReadAllBytes('key.pem'))`). The installer
+  checks the file before reading it and stops on a bad line, naming the line and the key
+  (never the value).
+- **The three scripts are stored byte for byte (CRLF)** in the repo, so the raw download runs as
+  it is.
+- **A project made from the framework keeps all three.** `/use-framework` points them at the
+  project's own repo, so the project can hand out copies, add development sites and hand itself
+  to another organization the same way. In a copy of a project (not of the framework),
+  `clone.bat` still generates the local keys, but you fill the identity keys in `secrets.env`
+  yourself before `/install`.
+- **Maintainers** can test all three scripts without GitHub or GHCR:
+  [MAINTAINERS_GUIDE.md](MAINTAINERS_GUIDE.md) §6.
+
+---
+
+## 2. Setting up your project
+
+**For:** whoever has a fresh copy from `clone.bat` or `clone.sh`. **At the end** the copy is
+your project: named, with its own git repository, running on your machine, and with a
+checklist (`TO_DO.md`) of every step to real servers.
+
+In a project that has already been set up, `/use-framework` is gone (it removes itself). This
+chapter is then the record of what was done, and its later sections still apply.
+
+### 2.1 Before you start
+
+- A copy made by `clone.bat` or `clone.sh`. `/use-framework` refuses to run on the framework's
+  own master folder, on a project that was already converted, and on a tree that still has a
+  git remote.
+- Optional but useful: your product spec in `Product\functionality.txt`
+  ([chapter 3](#3-creating-the-application)). `/use-framework` takes the product mode, the
+  landing-page tagline and a first draft of the compliance answer from it.
+- Decide, roughly: the project's name, its public domain (or "later"), and where each
+  environment will run (alpha usually on this machine; [5.1](#51-targets-and-cloud-providers)).
+
+### 2.2 Run /use-framework
+
+Open the copy's root folder in VS Code, start a Claude session and type `/use-framework`. You
+can seed answers on the command line (`/use-framework Acme acme.io full`); anything missing is
+asked, in three short rounds:
+
+| Round | Questions |
+|---|---|
+| 1 | the project's **name**; where **alpha, beta and production** each run (this machine, a cloud provider, or a Linux box); the public **root domain** (or "later") |
+| 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; (the product always lives in `Product/` at `app.<domain>`; its own name comes from its spec) |
+| 3 | the **environment domains** and, for each real server, its **host and SSH login** (shown as drafts to accept or change); **billing** (Stripe + QuickBooks, Stripe only, none yet); **compliance scope** (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional); the Support **autofix runner** (off/on); whether to **install the commands** into `~/.claude` now |
+
+"You decide" is accepted for most questions; the drafted value is then used and marked as a
+default.
+
+**The confirmation gate.** Before anything changes, it shows **one table** with every value
+(defaults marked) and a list of what will happen. You answer **Confirm** or **Change
+something**. Nothing is rewritten, generated, deleted or installed until you confirm. If the
+run is interrupted after that, running `/use-framework` again offers to resume where it
+stopped.
+
+### 2.3 What it changes and creates
+
+| | What happens |
+|---|---|
+| **Placeholders** | every framework placeholder (the template's name, slug, domain, GitHub repo and image names) in every text file is rewritten to yours. The product folder stays `Product`. The copy is checked afterwards: no placeholder may remain |
+| **Removed** | the framework-only files: `TBD.txt`, `PLAYBOOK.md`, `_framework/`, `claude_commands/use-framework.md`, `.claude-session` |
+| **Kept** | `clone.bat`, `devsite.bat`, `fork.bat`, the kits and these docs (the maintainer guide included, without its framework-only parts), rewritten to point at your repo |
+| **`workspace.json`** | your identity and targets; `"skeleton": false`; `framework` (the framework repository and the commit your copy came from, for [`/framework-update`](#214-framework-updates)) |
+| **`Installer\secrets.env`** | rebuilt from the template. **Every secret is reset**: all generated keys (including the service-auth pair keys and any `clone.bat` made) are minted fresh, and a value copied from another project is never kept — if one matches the master's, the command stops; your identity keys (GitHub, GHCR, admin, targets, domains, product mode) are filled; every third-party credential (Stripe, Cloudflare, S3, SMTP, Anthropic…) is left empty for you. Values are never shown |
+| **SSH deploy key** | `Installer\.ssh\id_ed25519`, only when some environment runs on a real server (otherwise `/target` creates it later) |
+| **Git** | ONE new repository at the root (root files and every module folder), one initial commit, **no remote yet**. It asks for your git name and email if git has none |
+| **Commands** | the project's `claude_commands` (and skills) merged into `%USERPROFILE%\.claude`, with diffs shown and replaced files backed up as `*.bak-<date>`, or left as a TO_DO item if you chose "later" |
+| **`README.md`** | its framework introduction replaced by your project's |
+| **`TO_DO.md`** | at the root: every manual step left, with your real values filled in |
+
+It ends with a short summary and the next command, usually `/install alpha --local-build`.
+
+### 2.4 Your TO_DO list
+
+`TO_DO.md` is a checklist (`- [ ]`) with your values filled in. Tick items as you go;
+`/target` appends a section whenever you change where an environment runs. Its order, and where
+each step is explained:
+
+1. **Run it on this machine**, when alpha is local: [2.5](#25-run-it-on-this-machine).
+2. **Moving to a real target**, one block per service: [GitHub](#26-github),
+   [domain, Cloudflare and email](#27-domain-cloudflare-and-email), [servers](#28-servers),
+   [object storage](#29-object-storage),
+   [Stripe, QuickBooks Online and Anthropic](#210-stripe-quickbooks-online-and-anthropic),
+   [compliance](#211-compliance), and
+   [admin emails and the first remote install](#212-emails-and-the-first-remote-install).
+3. **Docs:** `/document-codebase` in each module, then `/document-docx`.
+4. **Left over from this run:** anything skipped or not possible, such as the deny-list check
+   (if its patterns were not available), tests not run (Cerberus needs a local Postgres),
+   commands not installed, an empty admin name, an SSH key not generated, or a public domain
+   left for later.
+
+Every value you are asked for goes into `Installer\secrets.env` (key names only in the
+template; [4.10](#410-environments-deploys-and-secrets)).
+
+### 2.5 Run it on this machine
+
+The local install is the whole platform on your machine, for building and testing with made-up
+data. What the local target needs and supports is in [5.1](#local-this-machine).
+
+1. **Docker.** On Windows: WSL 2 with an Ubuntu distro. The engine is the free Docker Engine
+   inside it, and Docker Desktop is not needed. `setenv.bat` and `clone.bat` offer to set both up, and the install
+   sets up Docker Engine itself if it is missing ([5.1](#local-this-machine)).
+2. **Install:** `/install alpha --local-build` (the same as
+   `Installer\deploy.ps1 install -Env alpha -LocalBuild`). It builds every image from your
+   folders, since nothing has been published yet, and starts the platform.
+3. **Trust the local certificate authority once.** The first install creates
+   `<root>\Installer\local-ca.pem`.
+   - Windows: the install does this for you. It imports the certificate into *Trusted Root
+     Certification Authorities* for your user (no admin needed). Windows shows a security
+     prompt once: answer **Yes**. Later installs skip it while that certificate is still
+     trusted. If the import fails, the install prints the command to run yourself, with the
+     full path filled in:
+     `Import-Certificate -FilePath "<root>\Installer\local-ca.pem" -CertStoreLocation Cert:\CurrentUser\Root`
+     (for example `"D:\Projects\Acme\Installer\local-ca.pem"`). Restart the browser if it was open;
+   - macOS: add it to the System keychain and set it to *Always Trust*;
+   - Firefox: enable its enterprise-roots setting.
+
+   Without it Chrome stops on its privacy-error page for `https://<slug>.localhost`, and
+   Claude's browser checks cannot get through.
+4. **Open the sites:** `https://<slug>.localhost`, `https://app.<slug>.localhost` (a maintenance
+   page until a product exists), `https://support.<slug>.localhost` and the Cerberus
+   console at `https://cerberus.<slug>.localhost/console/` (the bare `cerberus.` address is its
+   API and answers 404).
+5. **Sign in with 999999.** A local install has no real mailbox, so on this machine the
+   sign-in code is always **`999999`**: enter your admin email and `999999` on the Support
+   login and on the Cerberus console login (and on the product's login once it exists). No
+   authenticator app is needed. This works only on a local install: the Installer turns it on
+   (`LOCAL_TOTP_BYPASS=1`) only for the `local` target, and each app also refuses it unless its
+   own domain is `*.localhost`, so it never works on beta or production. (Nor through a
+   share, which has its own code: to show the install to someone elsewhere, see
+   [Sharing a local install](#sharing-a-local-install).) If you want to try
+   the real authenticator flow, the set-up emails still land in Mailpit at
+   `http://localhost:8025`.
+6. **Connect Chrome once.** Install the *Claude in Chrome* extension and run `/chrome` in Claude
+   Code. `/audit-end-to-end` and every browser check drive the real app through it.
+7. **Test data only.** Never health records or real student records on this machine.
+
+### 2.6 GitHub
+
+GitHub holds three things for the project:
+- the **code**: ONE private repository, `<owner>/<repo>`
+- the **images**: private packages in the GitHub Container Registry (GHCR), `ghcr.io/<namespace>/<prefix><module>`
+- **who may see them**: collaborators on the repo, and access on each package
+
+`workspace.json` names them: `githubOrg` (the owner), `repo`, `ghcrNamespace` and `imagePrefix`.
+
+#### 2.6.1 The account and the organization
+
+1. **A GitHub account** for yourself, with two-factor authentication on (Settings → Password
+   and authentication). An organization requires it of its members.
+2. **An organization** for a company project (github.com → **+** → **New organization** → the
+   Free plan). It is the `<owner>`: the repo and the packages then belong to the organization,
+   not to one person, and survive people leaving. A personal project can use your own account
+   as the owner.
+3. **Let members create packages** (an organization only): Settings → **Packages** →
+   **Package creation**: allow **Private**. Without it, the first `/make-it-so` is refused.
+4. If you answered "later" for the owner at `/use-framework`, the tree still uses the
+   provisional `<slug>/<slug>`: change it now, as `TO_DO.md`'s GitHub section says, before
+   the first push.
+
+#### 2.6.2 The GitHub CLI on this machine
+
+`setenv.bat` installs it and `clone.bat` signs it in. To check, or to sign in yourself:
+
+1. `gh auth status`: shows the signed-in account and its token scopes.
+2. If needed, `gh auth login --web -h github.com -p https`, then `gh auth setup-git`, so that
+   git uses the same sign-in and never asks for a password.
+3. For pushing images with the CLI's sign-in: `gh auth refresh -h github.com -s read:packages,write:packages`.
+
+#### 2.6.3 The repository
+
+1. Check that the name is free: `gh repo view <owner>/<repo>` must answer "Could not resolve".
+2. Create ONE private repo for the whole project: `gh repo create <owner>/<repo> --private`.
+3. Add the remote and push:
+   `git -C "<root>" remote add origin https://github.com/<owner>/<repo>.git`, then
+   `git -C "<root>" push -u origin main`. The HTTPS form uses the CLI's sign-in. An SSH key
+   on GitHub works too: `git@github.com:<owner>/<repo>.git`.
+
+#### 2.6.4 The personal access token: `GHCR_USER` / `GHCR_TOKEN`
+
+The platform's scripts reach GitHub with ONE classic personal access token (PAT), kept in
+`Installer\secrets.env`:
+
+| Used by | For | Scope it needs |
+|---|---|---|
+| `install.bat`, on every target | logging the Docker engine in to GHCR, to pull the private images; on a server it also writes Watchtower's login (`/etc/watchtower/config.json`, readable by root only) | `read:packages` |
+| `/install`'s image check ([5.2](#52-installing-and-reconfiguring)) | reading which commit each published image was built from | `read:packages` |
+| `/make-it-so` | pushing images, through the login a local install made | `write:packages` |
+| `/commit-session` | pushing, when a plain `git push` cannot sign in | `repo` |
+| Support's autofix runner (servers, only when it is on) | cloning and pushing the repo, pushing images | `repo`, `write:packages` |
+
+It has to be a **classic** token: GHCR does not accept fine-grained tokens.
+
+1. github.com → your picture → **Settings** → **Developer settings** → **Personal access
+   tokens** → **Tokens (classic)** → **Generate new token (classic)**.
+2. **Note:** what it is for, e.g. `<slug> workstation`. **Expiration:** 90 days (put a
+   reminder in your calendar), not "No expiration".
+3. **Scopes:** `repo` and `write:packages` (which includes `read:packages`). Nothing else: not
+   `delete:packages`, not `admin:*`.
+4. **Generate token** and copy it now. GitHub shows it only once.
+5. **An organization with single sign-on (SAML):** next to the token, **Configure SSO** →
+   **Authorize** for the organization. Without it, every call is refused.
+6. In `Installer\secrets.env`, set `GHCR_USER=<your GitHub login>` (the account that made
+   the token: a person, not the organization) and `GHCR_TOKEN=<the token>`. Never commit the
+   file, and never paste the token into a chat, an issue or a command line.
+7. **Check it:** `/install <env>` (or `Installer\deploy.ps1 check-images -Env <env>`) lists
+   every image. "registry refused (401/403)" means a missing scope, or SSO not authorized.
+   "unpublished" is fine before the first `/make-it-so`.
+
+**A read-only token for servers (recommended).** A server keeps its registry login on disk,
+so give it a second classic token with only `read:packages`, named e.g. `<slug> servers`.
+Put it in the same `secrets.env` as `BETA__GHCR_TOKEN` / `PROD__GHCR_TOKEN`, and the
+matching `<ENV>__GHCR_USER` if another account made it. The `<ENV>__` value wins for that
+environment only, so this machine keeps the full token. A server with the autofix runner on
+needs `repo` and `write:packages` instead.
+
+**Renewing it** (before it expires):
+1. Make the new token the same way.
+2. Replace the value in `secrets.env`.
+3. Run `/install <env>` on every server. It rewrites the Docker and Watchtower logins there.
+4. On a second development site, run `devsite seal-secrets` and `devsite publish`
+   ([1.4](#14-devsite-a-second-development-site)), so the site gets the new value.
+5. Delete the old token on the same GitHub page.
+
+**If it leaked:** delete it on that page at once, then follow the renewal steps.
+
+#### 2.6.5 Sharing the project
+
+1. Always by GitHub invite:
+   - a second development site: `Installer\devsite.bat invite <user>`
+   - a copy: a **Read** collaborator invite on GitHub (no script needed, see [1.3](#owner-invite-someone-for-a-copy))
+   - another organization: `Installer\fork.bat invite <admin>` ([chapter 1](#1-getting-the-framework))
+2. If the autofix runner is on, give the repo a deploy key with write access
+   (`Support/autofix-runner/README.md`). The runner clones the repo once and works in each
+   module's folder (`GITHUB_REPO`, `<KEY>_REPO_SUBDIR`).
+
+### 2.7 Domain, Cloudflare and email
+
+If you left the public domain for later, choose it first. Until then the tree uses
+`<slug>.localhost`, and `/target` offers to adopt the real domain when you have one.
+
+The domain's nameservers are Cloudflare, so all DNS is edited in Cloudflare; the registrar only
+holds the registration. In order:
+
+1. **Zone.** Add the domain to Cloudflare and point the registrar's nameservers at it. At the
+   registrar: Auto-Renew on, Registrar Lock on.
+2. **DNS records.** `A @` and `A *` → the host IP, for each environment's domain. Proxied gives
+   DDoS protection and hides the IP, but the origin must then serve a valid certificate;
+   DNS-only keeps Let's Encrypt's HTTP-01 check simple.
+3. **TLS mode:** SSL "Full (strict)".
+4. **Turnstile:** a site whose hostnames include each apex; its keys go to `TURNSTILE_*`.
+5. **Workers Paid plan** on the Cloudflare account. Email Sending requires it.
+6. **Mail tokens and account ID**, in the `# ── MAIL` section of `secrets.env`:
+
+   | Key | Cloudflare token (*Account API Tokens → Create Token → Custom token*) | Notes |
+   |---|---|---|
+   | `MAIL_CF_ACCOUNT_ID` | none: copy **Account ID** from the zone's *Overview* page | |
+   | `MAIL_CF_SEND_TOKEN` | **Entire account: Email Sending → Edit**, nothing else | used by the SMTP bridge `mail-smtp` |
+   | `MAIL_CF_DEPLOY_TOKEN` | **Entire account:** Workers Scripts, D1, Workers R2 Storage, Workers KV Storage → **Edit**; no zone, DNS or Email Routing rights | used by the Inbox deployer |
+   | `MAIL_CF_BACKUP_TOKEN` | **Entire account: D1 → Edit**, nothing else | kept on the server for the nightly Inbox backup ([5.4](#the-inbox-nightly-backup)), so never reuse the deploy token. Empty = no backup timer (`install.bat` warns and skips it) |
+
+   Copy each token's **secret** (not its ID, and without "Bearer").
+7. **Receiving (Email Routing).** Enable it and accept its MX records. Route `admin@` and
+   `support@` (the catch-all) to the Inbox Worker (`orange-inbox-email`); there is no forwarding
+   to outside mailboxes. Record any existing routing first: it is your rollback.
+8. **Sending (Email Sending).** On-board the domain and accept its records (`cf-bounce`, DKIM);
+   keep **one** SPF record; add a DMARC record (`p=none`, reports to `support@`).
+9. **The Inbox.** The Inbox Worker's custom domain `inbox.<domain>` (a Worker custom domain only,
+   never a server vhost or certificate name) and the `MAIL_INBOX_*` keys.
+10. Set `<PFX>_MAIL_SEND_DRIVER=cloudflare` for each environment that sends through Cloudflare.
+
+Each of these as a click-by-click checklist, with the risky steps marked, the rollbacks, the
+fallback-SMTP cautions and quick status checks:
+[reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).
+
+Showing a **local** install to someone elsewhere uses a Cloudflare *quick tunnel*, which needs
+none of the above (no account, no domain):
+[Sharing a local install](#sharing-a-local-install).
+
+### 2.8 Servers
+
+For each environment on a real server (provider details in [5.1](#51-targets-and-cloud-providers)):
+
+1. **Create the host**: a DigitalOcean Droplet, AWS EC2 instance, Azure VM or Google Compute
+   Engine VM with Ubuntu LTS and at least 2 vCPU / 4 GB. For your own Linux box: provision or
+   reuse the host, give it a static public IP or forward ports 80/443 to it, keep an OS
+   firewall, and plan disk encryption and the HIPAA physical safeguards yourself, since no
+   provider BAA applies.
+2. **Firewall:** 22 (from your address only), 80 and 443.
+3. **Record it:** `/target <env> <provider>` (or fill `<PFX>__DEPLOY_HOST` /
+   `<PFX>__DEPLOY_USER` yourself), and set `<PFX>__DEPLOY_PASSWORD` yourself.
+4. **Install the deploy key:** `Installer\deploy.ps1 setup-key -Env <env>` appends
+   `Installer\.ssh\id_ed25519.pub` to the host. It prompts for the password once. Google Cloud
+   has no password login: add the key to the VM's SSH keys instead ([5.1](#google-cloud)).
+
+`<PFX>` is `ALPHA`, `BETA` or `PROD`.
+
+### 2.9 Object storage
+
+- **Alpha (local):** nothing to do. It uses the local S3 test double (SeaweedFS, `storage-s3`).
+- **Beta and production** run no local store. Create the bucket(s) on the provider's
+  S3-compatible store (Spaces, S3, Google Cloud Storage, or Azure through an S3 gateway), with CORS, server-side
+  encryption and versioning. Put the keys in `<PFX>__S3_ENDPOINT`, `<PFX>__S3_REGION`,
+  `<PFX>__S3_ACCESS_KEY` and `<PFX>__S3_SECRET`.
+
+### 2.10 Stripe, QuickBooks Online and Anthropic
+
+**Stripe**, unless billing is "none yet":
+
+1. Create the account and a restricted key → `CRB_<CONST>_STRIPE_KEY`.
+2. Add a webhook endpoint `https://cerberus.<domain>/webhooks/stripe/<slug>`; its signing secret
+   → `CRB_<CONST>_STRIPE_WH`.
+3. The account id → `CRB_<CONST>_STRIPE_ACCT`.
+4. Test keys can go in `ALPHA__CRB_<CONST>_STRIPE_KEY`.
+
+`<CONST>` is your slug in capitals (for example `CRB_NXFRAMEWORK_STRIPE_KEY`).
+
+**QuickBooks Online**, only for Stripe + QBO: create an Intuit developer app with the redirect
+URI `https://cerberus.<domain>/qbo/callback`. Its credentials are entered per entity in the
+Cerberus console, not in `secrets.env`.
+
+**Anthropic**, only if the autofix runner is on: `ANTHROPIC_PLATFORM_KEY`. The runner works on
+servers only.
+
+### 2.11 Compliance
+
+The platform's technical safeguards are always on ([OVERVIEW.md](OVERVIEW.md#compliance-posture)).
+The paperwork is yours. `TO_DO.md` lists only the regimes in `workspace.json` `compliance`; with
+none declared it says so, and if the product later holds health, education or children's data,
+edit `compliance` and add the matching steps.
+
+- **Always:** a named security officer (`SECURITY_OFFICER_EMAILS`); encryption at rest (disk or
+  LUKS, S3 server-side encryption); a backup retention policy; breach-notification contacts.
+- **HIPAA:** a BAA with the cloud provider and with every processor that may touch PHI (AWS,
+  Azure and Google Cloud offer one; **check DigitalOcean's current BAA position before any PHI goes there**; a
+  Linux box has none, so you own every safeguard). PHI never goes through Cloudflare Workers or
+  mail.
+- **CMIA:** breach notice within 15 business days (Cal. Health & Safety Code §1280.15); patient
+  health information disclosed only as CMIA permits.
+- **FERPA:** act as a "school official" under a written agreement with each school or district
+  (legitimate educational interest, under the school's direct control); no re-disclosure; route
+  parents' access and amendment requests to the school; keep a record of disclosures.
+- **COPPA:** under-13 users; a school may consent for educational use only; no commercial use of
+  the data; a written data-retention and deletion policy and a written security program.
+- **California SOPIPA / AB 1584:** no targeted advertising, profiling or sale of student data;
+  reasonable security; delete on the district's request; AB 1584 contract terms (records stay
+  the district's, deleted at contract end, breach notice to parents).
+- **Student data, any regime:** a signed data-privacy agreement with each district (many states
+  publish a standard one).
+
+### 2.12 Emails and the first remote install
+
+**The addresses:**
+
+- `ADMIN_USER`: the seeded admin of Support and Cerberus, and the Let's Encrypt contact;
+- `support@`: the From address and the catch-all mailbox;
+- the security officer: breach alerts.
+
+**The first remote install.** A server never builds: it pulls each module's image from your
+registry (`ghcr.io/<namespace>`), and a new project's registry is empty. So:
+
+1. **Publish every module once:** `/make-it-so` in `router`, `Support`, `Cerberus`, `mail` (it also
+   publishes `mail-inbox`) and, once it is built, `Product`. Each publishes `:alpha`.
+2. **For beta or production,** move those images to the environment's tag: `/promote all beta`,
+   or `/promote all prod --from alpha` when there is no beta. An alpha server uses `:alpha` as it
+   is.
+3. `/target <env> <target>` if not done yet, then `/install <env>`. It first lists each
+   module's image as fresh, STALE or unpublished ([5.2](#52-installing-and-reconfiguring)); every
+   module you deploy should be fresh.
+4. Check `https://<domain>`, `https://app.<domain>`, `https://support.<domain>/health`,
+   `https://cerberus.<domain>/health` and `https://app.<domain>/health`.
+5. Once the product is deployed, set the `product` row to `monitor: true` in
+   `Support/server/systems.js`.
+
+### 2.13 Changing things later
+
+| You want to… | Use |
+|---|---|
+| move an environment (e.g. production to AWS) | `/target <env> <provider>`: edits `secrets.env`, `workspace.json` and `TO_DO.md` (it appends the provider steps); never installs |
+| apply configuration to a server, or reinstall | `/install <env>` (idempotent; data volumes are kept) |
+| change one stack's configuration | `/install reconfig <stack> [env]` |
+| add or change a configuration key | `Installer\secrets.env.template`, then `/review-install` and `/install` |
+| change the platform code itself (Installer, router, Support, Cerberus, mail, commands, knowledge base, kits) | [MAINTAINERS_GUIDE.md](MAINTAINERS_GUIDE.md): where each kind of change goes, the verification gate and the end-to-end test |
+| take the framework's later fixes and features | `/framework-update` ([2.14](#214-framework-updates)) |
+
+### 2.14 Framework updates
+
+Your project is a copy of the framework, so a fix made in the framework later does not reach
+it by itself. `/framework-update` brings it in:
+
+1. **Where it starts.** `workspace.json` `framework` records the framework repository
+   (`source`) and the framework commit your project matches (`base`). `clone.bat` / `clone.sh`
+   note the commit they copied, and `/use-framework` keeps it there. A project made before this
+   existed has no `base`: the first `/framework-update` finds it by comparing your project's
+   first commit with the framework's commits of that day. It shows you the match, records it
+   once you agree, and commits only `workspace.json`.
+2. **The plan.** It rebuilds the framework at `base` and at its newest commit, both with your
+   project's names in place of the placeholders, and lists every file the framework changed:
+   - **take**: you never touched it
+   - **new**: a file the framework added
+   - **merge**: you both changed it, in different places
+   - **CONFLICT**: you both changed the same lines
+   - **you deleted it**: the framework changed a file you removed
+
+   It also lists what it leaves alone: framework-only files, and your own `workspace.json`,
+   `TO_DO.md` and product folder. Nothing changes until you say **Apply**.
+3. **The merge.** It is an ordinary git merge, so your edits stay. Claude resolves each
+   conflict so that both changes survive (e.g. a module you registered goes into the
+   framework's new list) and asks you when they really disagree. A new key in
+   `secrets.env.template` that a person fills gets its steps in `TO_DO.md`. Then come the
+   checks (`bash -n`, `node --check`, the tests).
+4. **Your OK.** You see the staged result and choose **Commit**, **Abort** (everything back
+   exactly as it was) or **Leave it staged**. On commit, `framework.base` moves to the new
+   commit, so the next update starts from there. Changed shared commands are merge-installed
+   into `~/.claude`, and it tells you whether to reinstall (`/install`) or rebuild images
+   (`/make-it-so`).
+
+**Your own changes to framework code.** Your project may change the modules that came with the
+framework (Installer, router, Support, Cerberus, mail, the kits), but each such change is one
+of three kinds ([knowledge/framework-changes.md](../knowledge/framework-changes.md)):
+project-specific at a place the framework provides for it (registering a module, your product's
+billing template), a **general fix** (send it to the framework rather than patching only your
+copy, then take it back with `/framework-update`), or a last-resort local change. Three things
+keep track of them:
+
+- **`/commit-session`** checks, before committing, whether the commit changes framework files
+  that have not been reviewed, and asks you how to record them. The answers go into
+  `framework-changes.json` at the root, committed with the work.
+- **`/framework-update drift`** lists every framework file your project differs in, each marked
+  *not reviewed*, *changed since review*, *kept on purpose* or *sent to the framework*, and shows
+  the differences on request. `/framework-update` offers this review before each update.
+- **Handoffs.** When a session posts a handoff to a framework module (e.g. Product → Cerberus),
+  or is about to change code to answer one, it tells you that framework code may change, and
+  decides the kind with you first.
+
+Run it on a clean working tree (commit first with `/commit-session`), then push the result the
+same way, so every development site gets it. You need read access to the framework repository
+(the owner grants it with `devsite invite <you> pull`). `/framework-update status` only reports
+how far behind you are. The engine is `Installer/framework-update.mjs`.
+
+**Next:** describe and build the product, [chapter 3](#3-creating-the-application).
+
+---
+
+## 3. Creating the application
+
+**For:** whoever specifies the product. **At the end** `Product\functionality.txt` says what
+you are building, and `/new-module` has built the product module from it, with the platform
+already wired in.
+
+### 3.1 The spec file
+
+Your product (the service at `app.<domain>`) is described by **one plain-text file**:
+
+```
+<project>\Product\functionality.txt
+```
+
+`Product` is the folder name unless `/use-framework` renamed it; the file is always in the
+product's folder. `clone.bat` can put yours there when it asks, or you replace the framework's
+placeholder (it starts with `REPLACE THIS FILE`) by hand.
+
+| Step | What it takes from the file |
+|---|---|
+| `/use-framework` | the product **mode** (full or headless), the landing-page tagline (one line), and the draft of the **compliance** question (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional) |
+| `/new-module` | everything: the options below, the description and the feature backlog. It asks for anything missing, writes the answers back into the file's header, and builds the product from it |
+
+While the placeholder is in place, both treat the product as "not specified yet".
+
+### 3.2 The format
+
+Two parts: a short **header** of `key: value` lines that answers the options exactly, then your
+**description** in any length and style. You may leave out any header line (`/new-module` asks
+for it), but a line you write is taken as your answer.
+
+```
+name: pos
+archetype: app
+shell: sidebar
+phi: no
+billing: per-seat
+documents: none
+companion: none
+languages: en, pt (staff); en, pt, es (storefront)
+
+Description
+-----------
+What the product is for, who uses it, the tenant model, the roles, the screens and
+workflows, the data it holds, and anything it must never do. Numbered lists work well.
+
+Roles
+-----
+role · rank · class · read-only? · relay? · users: add <roles> · edit <roles> · remove <roles> · sees / does · lands on
+permission: key · label · what it allows · who grants it
+user section: section · tab · fields
+
+Dashboard
+---------
+widget · shows · for roles · switch
+
+Record
+------
+noun: <singular> / <plural>
+title: the fields that name one
+subject: person | none
+key date: <field> | none
+assigned: yes | no
+field · label · text | date | enum | number · filter? · column? · masked?
+
+Tenant settings
+---------------
+section · tab · fields · tenant | system
+switch: key · label · what it hides
+
+Features to build next
+----------------------
+name · shortcode · purpose
+```
+
+### 3.3 The options
+
+| Header key | Values | What it decides |
+|---|---|---|
+| `archetype` | `app` · `headless` | `app` is a full application with a UI (login with two-factor sign-in, tenants, pages). `headless` is a service with an HTTP API and no UI (`/api/*` and `/health` only) |
+| `shell` | `desk` · `sidebar` | **apps only**: how the UI holds its pages (below). Must be chosen; never defaulted |
+| `worker` | `none` · `bullmq` | **headless only**: `none` answers requests inline; `bullmq` adds a background worker with its own queue for long or CPU-heavy jobs |
+| `phi` | `yes` · `no` | whether it holds protected health information. `yes` makes the HIPAA rules a build gate |
+| `billing` | `none` · `flat` · `per-seat` · `metered` (any combination) | whether and how tenants are billed through Cerberus. Metered asks which meter (e.g. AI tokens) |
+| `documents` | `none` · `pdf` · `docx` · `video` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
+| `companion` | `none`, or the other module and its endpoints | a full app paired with a headless service it calls |
+| `languages` | e.g. `en, pt` | the UI languages; list a public portal's separately if they differ |
+
+#### desk or sidebar
+
+| | `desk` | `sidebar` |
+|---|---|---|
+| Layout | One page that hosts every screen as a **tab**; many records open at once | A fixed **left menu**; one page at a time in the main pane |
+| Switching records | Tabs keep their state while hidden; closing a tab saves first | A list row opens the record; Back returns; a second record needs a second browser tab |
+| Links | Tabs live inside the desk page | Every page has its own address (deep links, bookmarks) |
+| Build and debug | More moving parts (embedded pages talking to the holder) | Simpler |
+| Best for | Case-centric work: a user juggling several records at once (claims, files, tickets) | Most business apps: menus of screens, one task at a time (back office, POS, admin) |
+
+The server side (sign-in, tenants, Support reporting, storage, billing) is the same for both;
+switching later means redoing the UI layer, not the server.
+
+#### Users and roles
+
+Each tenant has **users**, and each user has one **role**. Roles decide what the app does for
+each person: the menu and pages they see, the actions they may take, where they land after
+signing in, and whether everything is read-only for them. The server checks the same roles, so
+hiding something on screen is never the only protection.
+
+- **Write one `Roles` row per role**, highest first. **Owner** always exists and is the highest;
+  the rest are yours. A higher role has every right of the roles below it.
+- **Say who may add, edit and remove users** in each row (`users: add … · edit … · remove …`),
+  naming the roles each covers: a list, `below` (every role under this one), `any`, or `none`.
+  A role can never manage a role above its own, only an Owner manages Owners, nobody manages
+  themselves, and the last Owner can't be demoted or removed.
+- **Permissions** are extra rights for one person, beside their role (for example, letting a
+  cashier void sales).
+- **User sections** add your product's own fields to each user's record.
+
+`/new-module` always asks about user administration. If you leave it to Claude, the default is:
+Owner manages everyone; Manager adds, edits and removes Staff and Viewers; Staff and Viewers
+manage no one. The full rule is [knowledge/users-and-roles.md](../knowledge/users-and-roles.md).
+
+#### Documents
+
+If the product works with documents, list the kinds in the `documents` header line. Each one
+adds a ready-made tool from the framework's **document kit** (`doc-kit\`), copied into the app:
+
+- `pdf`: view PDFs and fill in PDF forms, with the record's values one click away, checks on
+  each field, and a list of what is still missing.
+- `docx`: edit Word documents in the browser, insert the record's values, and fill templates
+  (`{{field}}` placeholders) from a record.
+- `video`: play videos, with captions.
+
+Documents belong to a record (or are templates). They are saved back automatically. Every
+save keeps the previous version. If two people edit the same document, the second is told
+rather than overwriting the first. Archived documents are read-only.
+
+The rules are [knowledge/document-tools.md](../knowledge/document-tools.md),
+[pdf-forms.md](../knowledge/pdf-forms.md) and
+[word-processing.md](../knowledge/word-processing.md).
+
+#### Dashboard
+
+Each role lands on its own page after signing in (the `lands on` column of `Roles`). For most
+roles that is the **dashboard**: their own work first. It always has a **Needs attention** strip
+(overdue, at risk, waiting on me; each panel hidden when empty) and **My records** with a count
+per status. The `Dashboard` part of the spec adds widgets and says which roles see each one.
+
+- Counts are always exact: the server counts everything in scope, not just the page on screen.
+- If something fails to load, the dashboard says so and offers Retry; it never shows a zero it
+  does not know.
+- It refreshes itself when you come back to it; there is nothing to reload by hand.
+
+The full rule is [knowledge/dashboard.md](../knowledge/dashboard.md).
+
+#### Search
+
+Every app has one **search page**, and every list of records in the app works the same way.
+Each **record** gets a row in a shared index holding only the fields people search and list
+by. What a record *is* is the key decision of your product, and the spec's `Record` section
+says it: a legal product's record is a case, a grocery's is a shelf item. Give its noun (used on
+every screen: "Add new shelf item", "My shelf items"), the fields that name one, whether each is
+about a person (that adds name, address, phone and email), its key date, whether records are
+assigned to people (that gives "mine" lists), and your own fields. Every record also has an
+internal and an external id, a type and a status. Mark a sensitive number `masked` and only
+its last four digits are kept in the index.
+
+- **Searching** matches from the start of a field ("smi" finds Smith); several words must
+  appear in that order, and a name search also tries first + last together ("jane smi" finds
+  Jane Smith). Filters combine; dates and statuses filter exactly.
+- **People see only what they may open:** the tenant's records, of the types switched on for
+  them, and, if you say so, only those assigned to them. The server applies that before it
+  counts or pages, so nothing is hidden by accident and nothing leaks.
+- **Results** show "20 of 140" when there are more, and group records of the same person. A
+  search that fails says so; it never pretends nothing matched.
+- **Add new** creates the index row and the record in one step and opens it.
+
+The full rule is [knowledge/search-kindex.md](../knowledge/search-kindex.md).
+
+#### Tenant settings
+
+A **tenant** is a client of the product, normally an organization; a product has one or more.
+Every full app has a **tenant settings editor**, where each tenant's settings are entered:
+
+- **Base sections** come with every app: organization and contacts (needed to sign in, so always
+  shown), local (time zone, business hours, language), user-defined fields, and access and
+  privacy. The `Tenant settings` part of the spec adds your product's own sections, each on a tab
+  you name. Mark a section `system` when only the platform owner may set it (limits, assigned
+  numbers, rates).
+- **Who edits:** the tenant's owner and user managers edit their own tenant; the platform owner
+  (the system tenant) can edit any tenant, giving a reason and a two-factor code, and the change
+  is recorded in that tenant's audit trail.
+- **What each tenant sees is decided by the system tenant.** On a Configuration tab only it can
+  see, the platform owner hides sections and switches whole functions off (`switch:` rows), for
+  one tenant or for many at once. Hiding deletes nothing: turning it back on brings the earlier
+  settings back. The server enforces all of it, not just the screen.
+
+The full rule is [knowledge/tenant-settings.md](../knowledge/tenant-settings.md).
+
+#### Tenant ids and the system office
+
+Every tenant gets a **tenant id** when it is created, whether the product has one tenant or
+many, and so does the system office. It looks like `1A2B3-CXY4Z`: ten letters and digits that
+are hard to misread (there is no I, L, O or U). Nobody types or chooses it, and it never changes.
+Quote it when you talk to support. Tenants that existed before tenant ids were added get one
+automatically, and nothing else about them changes. The full rule is [knowledge/tenancy.md](../knowledge/tenancy.md).
+
+The **system office** is the product's own operator. Its owner is the **platform owner**, the
+admin named by `ADMIN_USER` in `secrets.env`, shown as "Owner (platform owner)" in its users list.
+Nobody can change or remove that entry; to hand the ownership to someone else, change
+`ADMIN_USER`. Besides the owner, the system office can have **system admins**, who help each
+tenant set itself up and support it afterwards:
+
+- After signing in, a system admin is asked **which tenant to work in**: the system office, or
+  any tenant, found by name or tenant id.
+- Entering a tenant takes a **reason** and a **two-factor code**, and lasts a limited time (two
+  hours by default). Inside, the system admin can do what the tenant's owner can. A banner shows
+  on every page, and **Switch tenant** or **Leave** is always one click away.
+- Every change is recorded in the tenant's audit trail as "<name> (system)". The tenant's owners
+  are notified each time, and can always see the **system access log**: who came in, when, why,
+  and what they changed. The system tenant cannot hide that log.
+- Only the platform owner adds system admins, creates or removes tenants, and changes many
+  tenants at once.
+
+The full rule is [knowledge/system-access.md](../knowledge/system-access.md).
+
+### 3.4 Rules that keep the spec working
+
+- **Be self-contained.** Describe what you want in this file. A reference to another app ("like
+  X", "follow X's guidelines") is not an answer: X is not part of your project, so `/new-module`
+  stops and asks what you mean rather than guess.
+- **Use the literal option words** (`app`, `headless`, `desk`, `sidebar`, …) in the header.
+- **Say what data it holds.** Health, education and children's data change the compliance
+  questions; "none of these" is a valid answer.
+- **Name the platform pieces correctly** when you mention them: the router, the Installer
+  (`install.bat`, `secrets.env`), Cerberus (billing and site management), Support, mail. You do
+  not need to ask for them: every product gets them.
+
+### 3.5 Example
+
+```
+name: pos
+archetype: app
+shell: sidebar
+phi: no
+billing: per-seat
+documents: none
+companion: none
+languages: en, pt (staff); en, pt, es (storefront)
+
+Description
+-----------
+A multi-tenant point-of-sale system for grocery chains, at app.<domain>.
+
+1. Tenancy: each tenant is a grocery brand. A brand has any number of stores; a store
+   has any number of cash registers.
+2. Roles: owner and executive belong to a brand; manager and staff belong to a store.
+3. Store operations: receiving, stock adjustments and transfers, sales at the register,
+   refunds and voids, shift close-out.
+4. Brand management: daily, weekly and monthly sales and stock levels per store.
+5. Storefront: a public portal where shoppers check availability and buy, with delivery
+   management (picking, drivers, delivery slots).
+6. Grocery specifics: PLUs and barcodes, weighed items, promotions and loyalty.
+
+Roles
+-----
+Owner · 5 · brand · no · no · users: add any · edit any · remove any · everything · Reports
+Executive · 4 · brand · no · no · users: add below · edit below · remove below · reports, stores, settings · Reports
+Manager · 3 · store · no · no · users: add Staff · edit Staff · remove Staff · its store: inventory, sales, shifts · Sales
+Staff · 2 · store · no · yes · users: none · its register: sales, refunds up to a limit · Register
+Auditor · 1 · brand · yes · no · users: none · reports, read only · Reports
+permission: canVoid · Void sales · void a completed sale · Manager and above
+user section: register · Store · assigned store, register, refund limit
+
+Dashboard
+---------
+today's sales · sales and refunds today, per register · Owner, Executive, Manager · -
+low stock · items below their reorder level · Manager · -
+my shift · my register, takings so far, shift close-out · Staff · -
+
+Record
+------
+noun: shelf item / shelf items
+title: name, size
+subject: none
+key date: none
+assigned: no
+sku · SKU · text · filter · column
+barcode · Barcode · text · filter · column
+category · Category · enum · filter · column
+store · Store · enum · filter · column
+on hand · On hand · number · - · column
+
+Tenant settings
+---------------
+receipts · Store · receipt header, footer, logo · tenant
+tax · Store · tax rates by category, tax-inclusive pricing · tenant
+limits · Store · stores allowed, registers per store · system
+switch: storefront · Storefront · the public portal and its settings
+switch: delivery · Delivery · picking, dispatch and the driver app
+
+Features to build next
+----------------------
+stores · STR · stores and registers per brand
+inventory · INV · receiving, adjustments, transfers, counts
+sales · SAL · register sales, refunds, voids, shift close-out
+reports · RPT · brand-level sales and stock dashboards
+storefront · SHOP · public catalogue, availability, checkout
+delivery · DLV · picking, dispatch, driver app
+```
+
+**This sample is a first draft, and it breaks several rules on purpose.** Its `Staff` role hides
+three different jobs, nobody drives the deliveries, the relay has nothing assigned to relay
+about, and the roles land on pages that are not in the backlog.
+[FROM_DRAFT_TO_SPEC.md](examples/stores/FROM_DRAFT_TO_SPEC.md) puts it beside the final spec and
+explains every change, with the rule behind it. Read it before you write your own.
+
+**The whole process, worked through.** This spec was taken through every step on a test
+project, NECSales, and the result is kept as an example for a first project. It shows what each
+step asks, what it does, and how a spec that clashes with the rules gets resolved. It is in
+[examples/stores/](examples/stores/):
+
+| File | What it shows |
+|---|---|
+| [FROM_DRAFT_TO_SPEC.md](examples/stores/FROM_DRAFT_TO_SPEC.md) | The draft above beside the final spec: every difference, the rule that caused it, and eight lessons for any spec |
+| [SESSION_RECORD.md](examples/stores/SESSION_RECORD.md) | The session from start to finish: the `/use-framework` intake and what it changed, the local install, planning the product with `/new-module`, the owner's decisions, and the findings it fed back to the framework |
+| [functionality.txt](examples/stores/functionality.txt) | The spec above as it ended up: seven roles told apart by class, a Driver, landing pages per role, a companion `payments` module, Portugal as the first market |
+| [BUILD_PLAN.md](examples/stores/BUILD_PLAN.md) | The plan `/new-module` produced from it (plan only, no code): the decisions, the rules that apply and the deviations from them, the mapping onto PostgreSQL, the build phases and the definition of done |
+
+They are kept as written on that day. Where the framework has changed since, a note at the top
+of each file says so.
+
+### 3.6 Build it with /new-module
+
+Run it once the file says what you want (the `REPLACE THIS FILE` placeholder is gone) and the
+project has its identity (`/use-framework` has run).
+
+1. **Open the product's folder** (`Product`) in VS Code and start a Claude session there.
+2. **Type `/new-module`.** No arguments are needed: in a project it finds the `Product` folder
+   and reads its `functionality.txt` (elsewhere, the folder you are in). You may seed options on
+   the command line (`/new-module app sidebar`), but a line you wrote in the file wins. The spec's
+   `name:` is your product's display name: the product always lives in `Product`, runs as
+   `product-app` at `app.<domain>`, and keeps those names.
+3. **Answer what it asks.** Any header option the file leaves open is asked in short rounds,
+   with follow-ups only when they apply (which meter for `metered`, which records for `phi`, the
+   other module for a `companion`). A reference to an app that is not part of the project is
+   flagged, not guessed. Your answers are written back into the file's header.
+4. **Confirm the summary.** It shows the name, archetype, shell, billing, PHI, the roles (and who may add, edit and remove users), the tenant settings and the feature
+   backlog, and **builds nothing until you confirm**. Change anything here; it is the cheapest
+   moment.
+5. **Let it build.** It creates the module with the platform spine already wired: sign-in with
+   two-factor (TOTP) codes, the tenancy wall and the tenant settings editor (apps), the Support error channel
+   (`reportHandled`), its storage bucket and its MongoDB database (both already provisioned for
+   the product), the build identity on `/health`, and, if you
+   declared billing, the Cerberus billing client and its entity. It also writes the module's
+   `CLAUDE.md` and `_my_stuff/PROJECT_OVERVIEW.md`, and a desktop shortcut that opens the folder.
+6. **It registers the product with the platform.** For the product this is mostly done already:
+   `install.bat` ships its stack (the app, its database, the environment file, Watchtower), its
+   keys and its `app.` address. `/new-module` updates the landing page's entry (title and
+   description) and Support's row, and `/review-install` checks the result. A second module with
+   its own address is registered in full, router included
+   ([below](#where-a-new-module-needs-the-router): what that takes to deploy).
+7. **Verify.** It finishes with `/audit-codebase` and `/audit-api` on the new module. Then bring
+   it up locally with `/install alpha --local-build` (re-run it if you installed the platform
+   before the product existed) and sign in at `https://app.nxframework.localhost`. To run it on a
+   server: `/make-it-so` publishes the image as `:alpha`, `/promote product beta` (or `prod`) moves
+   it on, and `/install <env>` or Watchtower picks it up.
+
+<a id="where-a-new-module-needs-the-router"></a>**A module with its own address needs the router too.** The
+router builds its site configs and landing page into its image, so a new subdomain (say
+`reports.<domain>`) only works once a rebuilt router runs. On this machine,
+`/install alpha --local-build` does it. On a server: `/make-it-so` in `router` and in the new
+module, `/promote` them for beta or production, then `/install <env>`, which also re-issues the
+certificate with the new name. The product needs none of this: `app.` ships ready.
+
+**What you get is a clean base.** The scaffold ships the spine and none of your features: the
+`Features to build next` list is the backlog you build from, one feature per conversation (or,
+if large, a playbook; [4.8](#48-large-work-playbooks-and-stages)). The spine stays the same; your
+features sit on top of it. The day-to-day loop is [chapter 4](#4-working-with-the-application).
+
+**The rules it follows are the knowledge base.** Every rule a module must meet (sign-in, tenancy,
+tenant settings, the UI kit, storage, error reporting, billing, registration, …) is one file in
+`knowledge\`, listed in [knowledge/INDEX.md](../knowledge/INDEX.md) with when it applies.
+`/new-module` applies every rule that fits, shows you the list before it builds, writes each rule's
+lines into the module's `CLAUDE.md`, and checks each one at the end.
+
+### 3.7 What the platform gives the product
+
+Never build these yourself:
+
+| Need | Use | Never |
+|---|---|---|
+| Errors and health | `reportHandled` / `nx.reportHandled` → Support, scrubbed at both ends | log personal data, or let a fault die at stdout |
+| Money | push a billable event (charge, usage, subscription) to Cerberus; react to its signed money events | hold a Stripe key or move money in the product |
+| Email | send through the `mail-smtp` bridge with the app's own login | talk to an email provider directly |
+| Files | the S3 port the scaffold wires | write user files to the container's disk |
+| Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id ([tenancy](../knowledge/tenancy.md)) | run a database of your own, or keep tenants apart only by a field |
+| Sign-in | the scaffold's login + TOTP | build a second auth path |
+| Talking to another module | a **signed** request (`nx-hmac v2`, from `service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
+
+**How module-to-module calls are protected.** Each pair of modules that talk (the product and
+Support, the product and Cerberus, mail and Support, …) has its own secret, made and pinned by
+the Installer and written only to those two modules. A captured request can't be replayed or
+changed, and a module can't pretend to be another. Pages never hold a secret: an error report
+from the browser goes to the app's own server, which signs it and passes it on. `/new-module`
+sets all of this up for a new module; keys can be rotated with `ROTATE_SECRETS`. The full rule is
+[knowledge/service-auth.md](../knowledge/service-auth.md).
+
+### 3.8 More than one product
+
+One project can run several products on the same platform: they share the router, Support,
+Cerberus, mail and storage, and each gets its own subdomain, image, database, bucket and
+billing entity. Cerberus is multi-product by design (each product is a revenue segment, not a
+separate company).
+
+1. **Create a new folder beside `Product`** at the root, named for the product (for example
+   `Clinic`). The first product's folder may be renamed too; `workspace.json` → `product.folder`
+   records the first product's folder.
+2. **Write its `functionality.txt`** in that folder ([§3.1](#31-the-spec-file)) and give it a
+   **subdomain** of its own (`app` belongs to the first product).
+3. **Run `/new-module` in that folder** ([§3.6](#36-build-it-with-new-module)). It builds the module
+   and registers it with the platform: its stack in `install.bat`, Watchtower, its Support routing
+   row, its Cerberus entity (when billed) and its `secrets.env` keys. It also puts it on the
+   router: a vhost for `<subdomain>.nxframework.com`, the subdomain on the certificate's name list,
+   and a card in `router/html/products.json` so the landing page lists it. The landing page is
+   just the platform name, its tagline, one card per product (with Sign in, or "API only" for a
+   headless one) and the Request access box; with no products it says "Products are coming soon".
+4. **Re-run `/install alpha --local-build`** and open `https://<subdomain>.nxframework.localhost`.
+
+Each product is its own module: its own `CLAUDE.md`, session and `/make-it-so`. Products talk to
+each other only through a handoff ([§4.11](#411-working-across-modules)) or an API, never by
+reaching into each other's folders.
+
+### 3.9 The standard product UI
+
+Every full app follows one UI standard, kept at the root in `ui-kit/`:
+
+- **`ui-kit/UI_GUIDELINES.md`** — layout for both shells, theme tokens (light and dark), controls and
+  input formats, the two-level validation, toasts and save states, writing style, records and
+  submissions, roles, privacy on screen and print.
+- **`ui-kit/cc-notify.js`** — the one popup engine: toasts, confirm and prompt dialogs, with the small
+  API `nx.alert(msg, type)` and `await nx.confirm(msg, { ok, type })`. The browser's `alert`, `confirm`
+  and `prompt` are never used.
+- **`ui-kit/cc-assist.js`** — the **assist button**: one floating bell, bottom right, on every
+  page. It shows the user's **notifications** (unread count, open the linked record, send a
+  message, urgent items to acknowledge) and **help for the page being shown**: a description of
+  every field and button on it, with search, "Show me" and "Point at it". Each page writes its
+  help in a `help.js`, and a test (`check-help`) fails while any field or button has no
+  description ([knowledge/assist-button.md](../knowledge/assist-button.md)).
+
+`/new-module` copies the kit into each full app (`ui/shared/`; rule [knowledge/ui-kit.md](../knowledge/ui-kit.md)), writes the rule into the app's
+`CLAUDE.md` and adds a drift test. To change the standard, edit `ui-kit/` and re-copy it into each app;
+never edit an app's copy. Support and Cerberus keep their own consoles.
+
+### 3.10 Changing your mind later
+
+Editing the description or the backlog is always fine. Adding billing later is a supported step.
+Declaring PHI later turns the HIPAA rules on as a build gate from then on. Switching `desk` ↔
+`sidebar` means rebuilding the UI layer (the server stays), and switching `app` ↔ `headless` is
+effectively a new module, so settle those two before you confirm.
+
+---
+
+## 4. Working with the application
+
+**For:** a developer building the product on a project, or joining one that is already running.
+**At the end** you know the method, the daily loop, the commands, and the habits that keep it
+working: one developer, one desktop, one conversation at a time.
+
+### 4.1 The method in short
+
+A project is built by one developer in **Visual Studio Code**, with all of the work going through
+**Claude Code** (the VS Code extension). Development is a conversation: you open a module's
+folder, start a Claude session and say what you want in plain English (a feature, a fix, an
+audit, a deploy). Claude reads the project's rules and notes, makes the change, tests it and
+reports back. You review the result and decide what happens next.
+
+Two kinds of written instruction keep that conversation consistent from session to session:
+
+- **Rules** Claude reads automatically at the start of every session: your global `CLAUDE.md`,
+  the project's root `CLAUDE.md`, the module's own `CLAUDE.md`, and a persistent memory per
+  project.
+- **Commands**: slash commands such as `/make-it-so`, `/commit-session` and `/audit-codebase`,
+  each a written procedure for a repetitive job.
+
+The platform modules (router, Support, Cerberus, mail, Installer) already work. Your job is the
+**Product** module, the service at `app.nxframework.com`, plus whatever configuration the
+platform needs for it.
+
+### 4.2 Workstation and tools
+
+A modest machine is enough. The heavy part (reading thousands of files and reasoning about them)
+runs in Claude's cloud; locally the machine edits files, runs tests, builds Docker images and
+runs the whole platform.
+
+| Item | Guidance |
+|---|---|
+| Operating system | Windows 11 (Docker Engine inside WSL 2) or Linux (Docker Engine) |
+| Memory | 16 GB works, 32 GB is comfortable: a local install runs every platform container at once |
+| Disk | Leave **30 GB or more** free where Docker keeps its images (on Windows, the WSL disk on `C:` by default). Every module image is several hundred MB |
+| Network | A stable connection; image pushes to GHCR are the largest transfers |
+
+| Tool | What it's used for |
+|---|---|
+| **VS Code** | The only editor. One window per module folder (each has its own `CLAUDE.md`), or the workspace root when a change spans modules |
+| **Claude Code (VS Code extension)** | All design, coding, testing, auditing and deploying, in a side panel next to the code |
+| **Claude Code CLI** (`claude`) | Headless runs only, such as `claude -p /code-review max --fix` |
+| **Docker Engine** (inside WSL 2 on Windows) | Builds every image, and runs the whole platform locally. Docker Desktop is not needed |
+| **Git + GitHub CLI** | The project is ONE private repo, `github.com/nxproject/nxframework`, with every module as a folder. `gh` handles sign-in and repo creation |
+| **GHCR** (`ghcr.io/nxproject/nxframework_<module>`) | The image registry. Servers pull from it |
+| **Node.js** | Runs tests and tooling locally. Each image pins its own Node version in its Dockerfile, so what runs in production is set by the Dockerfile, not by your machine |
+| **Chrome + Claude in Chrome** | Lets Claude click through the running app itself, locally or on a server ([2.5](#25-run-it-on-this-machine), step 6) |
+
+On Windows, `setenv.bat` checks for and installs all of them (Chrome optional), plus the Claude
+Code extension ([chapter 1](#1-getting-the-framework)). `clone.bat` itself only checks Git and the
+GitHub CLI; `devsite.bat` installs its own set.
+
+Know from day one:
+
+- **Watch Docker's disk use.** Run `docker system df` now and then, and prune old images and
+  build cache before the disk fills.
+- **Build stamps are in UTC**, so a stamp may look hours off the wall clock.
+- **The machine holds the project's secrets.** `Installer\secrets.env` sits on disk in plain
+  text because `install.bat` reads it. Keep the machine physically secure, and keep the data
+  synthetic: no real customer data ever lives on a development box.
+
+### 4.3 What Claude knows when a session starts
+
+Claude starts every session with no memory of earlier conversations, except what is written
+down. The method works because the important things **are** written down, in layers Claude loads
+automatically:
+
+| Layer | Where | What it holds |
+|---|---|---|
+| Global rules | `%USERPROFILE%\.claude\CLAUDE.md` | Your rules for every project. Example: secrets live only in `Installer\secrets.env` |
+| Project rules | `<root>\CLAUDE.md` | The project-wide rules: modules, identity from `workspace.json`, what never to touch |
+| Module rules | `<root>\<Module>\CLAUDE.md` | That module's numbered rules: deploy, version stamp, audit commands, error-handling posture, compliance gates. Loaded with the root file when you open the module folder |
+| Project memory | `%USERPROFILE%\.claude\projects\<project>\memory\` | Facts Claude learned and saved: decisions, corrections, where a thread stands. `MEMORY.md` is the index it loads each session |
+| Commands | `%USERPROFILE%\.claude\commands\*.md` | The slash commands ([4.7](#47-commands)), merge-installed from the project's `claude_commands/` |
+| Skills | `%USERPROFILE%\.claude\skills\` | Larger capabilities, such as `document-codebase` and `document-docx` (from `claude_skills/`) |
+| Maintainer docs | `<Module>\_my_stuff\generated_docs\` | Each module's architecture, business rules, data model, operations and ADRs |
+| Playbooks | `<Module>\_my_stuff\documentation\*.md` | Long-form designs and staged plans for big work ([4.8](#48-large-work-playbooks-and-stages)). Claude reads one when you name it |
+| Handoffs | `<root>\_handoffs\INDEX.md` | Open requests between modules. Each module's session scans it at the start |
+
+`TO_DO.md` at the root lists every manual step still open (provider accounts, DNS, compliance
+paperwork). Ask Claude to check it when you start a work block.
+
+### 4.4 How a rule gets made
+
+Rules are written when something goes wrong, not ahead of time:
+
+1. Claude does something you don't want, such as adding a `catch` that hides an error, or showing
+   `$0` where data is simply missing.
+2. You correct it in the conversation.
+3. If the mistake could happen again, make the correction durable:
+   - a rule that **every module** (or every app, every billed module, …) must follow goes in the
+     **knowledge base**: a file in `knowledge\` and a row in `knowledge\INDEX.md`
+     ([3.6](#36-build-it-with-new-module)). New modules get it from `/new-module`; for an existing
+     module, ask in its session to "apply knowledge/<rule>.md";
+   - a **module-wide rule** goes in that module's `CLAUDE.md`, as a numbered rule with its reason;
+   - a **fact or preference** goes in memory: say "remember that …" and Claude writes a memory
+     file;
+   - a **repeated multi-step chore** becomes a command ([4.7](#47-commands)).
+
+The rules the framework ships already encode many lessons (catch posture, missing-data banners,
+calculation transparency, never weakening a control). When a rule seems odd, find out what it was
+preventing before you delete it: `git log -S "<phrase>" -- CLAUDE.md`.
+
+### 4.5 Talking to Claude
+
+Treat Claude as a capable colleague who knows the codebase very well and the history only as far
+as it is written down.
+
+- **Describe the outcome, not the edits.** "When an order has no ship date, the Orders page must
+  show a 'Not yet entered' banner instead of a blank" works better than naming files. Claude finds
+  the files, and the module rules make it apply the fix to every file of the same class.
+- **For anything large, ask for the plan first.** Use plan mode, or say "plan this, don't change
+  anything yet." Correct the plan before any code is written: fixing a plan costs little;
+  unpicking a 40-file change costs a lot.
+- **Ask for evidence, not assurances.** "Show me the test output", "drive it in the browser and
+  show me", "which line proves that?" The audit rules already require a fix to be re-run before it
+  is called `Fixed`. Hold Claude to that.
+- **Interrupt early.** If Claude heads the wrong way, stop it (Esc in the panel) and redirect.
+- **Answer its questions properly.** When Claude asks you to choose, it has reached a real
+  decision the code and rules can't settle: scope, policy, or something hard to undo. Your answer
+  is the decision; if it should hold in future sessions, have it saved to memory.
+- **You own the result.** Review the diff (`git diff`, or the Source Control view) before anything
+  is merged. `/commit-session` stages everything, so check `git status` for stray files first.
+
+### 4.6 The daily loop
+
+1. **Open the module** in VS Code (usually `Product`) and start a new Claude session. Claude
+   reports any open handoffs addressed to this module.
+2. **Describe the change.** Point Claude at the last session's notes if work is pending.
+3. **Claude plans, edits and tests.** It runs the module's checks: `npm test` and any linters the
+   module defines, such as a catch-posture lint.
+4. **Verify in the running app.** For anything a user can see, Claude builds the working tree and
+   runs it on the local platform (`/install alpha --local-build`, then
+   `https://app.nxframework.localhost`), signs in through the real login with a TOTP code, reads
+   any email in Mailpit at `http://localhost:8025`, and clicks through the feature. It reports
+   PASS or FAIL per check.
+5. **Review.** For a normal change, `/code-review` on the diff. For a sweep, one of the audit
+   commands ([4.7](#47-commands)).
+6. **Deploy** with `/make-it-so`. It refuses to build from a branch that is missing commits on
+   `main` that touch this module, injects the build identity, builds the image and pushes
+   `git-<sha>` and `:alpha` to GHCR.
+7. **Confirm it's live.** On a server, Watchtower pulls the new tag within its interval
+   (`UPDATE_INTERVAL`; [5.3](#53-watchtower-image-auto-updates)). Check the module's `/health`
+   route: `build.commit` must equal `git rev-parse --short HEAD`. Pushed is not the same as
+   running.
+8. **Keep or discard.** `/commit-session` commits, pushes, merges the session branch into `main`,
+   pushes and prunes the branch. `/abandon-session` deletes the branch locally and on origin
+   without merging; it is hard to reverse and never touches `main`.
+
+**Deploying and merging are separate on purpose.** `/make-it-so` ships whatever the session
+branch holds to `:alpha`, so you can try it on a server before it reaches `main`. `:alpha` is
+last-push-wins, which is why `/make-it-so` refuses stale code: building from an old branch would
+silently roll alpha back.
+
+At the end of a set of changes, update the documentation the change affects: the module's
+`_my_stuff/generated_docs/` (`/document-codebase` refreshes it). The module rules require it, and
+Claude does it when asked.
+
+### 4.7 Commands
+
+The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the project's
+`claude_commands/`), so they work in every module. Type `/` in the Claude panel to see them.
+
+| You want to… | Run | Notes |
+|---|---|---|
+| Keep the session's work | `/commit-session` | Commit, push, merge to `main`, prune the branch |
+| Throw the session's work away | `/abandon-session` | Hard to reverse. Never touches `main` |
+| Put the current code on alpha | `/make-it-so` | One module. Confirm the stamp afterwards |
+| Move a tested version to beta or production | `/promote <module\|all> beta\|prod` | Same image, nothing rebuilt; asks before moving. `--from git-<sha>` rolls back |
+| Run the whole platform on this machine | `/install alpha --local-build` | Builds every image from your folders. Test data only |
+| Set or change where an environment runs | `/target <env> <provider>` | This machine (`local`), DigitalOcean, AWS, Azure, Google Cloud or a Linux box. Edits configuration; never installs |
+| Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#214-framework-updates)) |
+| Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#52-installing-and-reconfiguring)) |
+| Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
+| Sweep a whole module for bugs | `/audit-codebase` | Multi-agent; each finding verified by a skeptic, then fixed. Writes an HTML report to the module's `_my_stuff` |
+| Check every inbound endpoint | `/audit-api` | Validation, sanitization and rate limiting per endpoint, with a matrix report |
+| Check database indexes | `/audit-db` | Report only |
+| Check shipped dependencies | `/audit-npm` | `npm audit --omit=dev`, in-range fixes only |
+| Prove the live app works | `/audit-end-to-end` | Drives the real site, fixes, reviews, deploys and re-verifies until clean |
+| Start a new module | `/new-module <name> app` or `headless` | Waits for your sign-off on `functionality.txt` first ([3.6](#36-build-it-with-new-module)) |
+| Refresh the architecture diagram | `/update-arch` | Re-verifies every cross-module edge from source |
+| Finish this module's open handoffs | `/complete-handoffs` | Can run under `/loop` until the mailbox is clear |
+
+**Other tools in the same panel:**
+
+- **Module phrases.** Some jobs are defined in a module's `CLAUDE.md` as words rather than files,
+  for example "audit codebase", "audit end to end", "audit npm" and "audit api". Each module's
+  version names its own focus (money-safety in Cerberus, the PHI-free sink in Support, relay
+  safety in mail).
+- **Built-in and installed skills.** `/code-review` (with an effort level; `max` is costly, so keep
+  it for when a rule asks for it), `/document-codebase` (writes or refreshes
+  `_my_stuff/generated_docs/`), `/document-docx` (builds a Word document from them), `/loop`
+  (repeat a command on an interval), `/simplify` and `/security-review`.
+
+**Writing your own command.** When you catch yourself typing the same multi-step instruction a
+third time, make it a command: a Markdown file in the project's `claude_commands\` with a
+`description:` line in its front matter, then the procedure in numbered steps, the guardrails and
+what to report. Use the existing files as models: `make-it-so.md` shows a shell block that must
+run exactly as written; `complete-handoffs.md` shows a command that loops. Copy it to
+`%USERPROFILE%\.claude\commands\` (or rerun the merge-install) and commit it with the project.
+
+### 4.8 Large work: playbooks and stages
+
+A change too big for one conversation gets a **playbook**: a design document in the module's
+`_my_stuff/documentation/`, written with Claude before any code. It states the goal, the rules,
+the risks and the stages. A companion stage log records what each stage did.
+
+Each stage then runs in a **fresh Claude session**, started with one sentence, for example:
+
+> Run stage **S4** per `_my_stuff/documentation/ORDERS_PLAYBOOK.md`.
+
+Fresh sessions keep each stage's context clean and its token cost measurable (record `/cost` per
+stage in the log if you track it). Long sessions are summarised automatically when the context
+fills, which is fine for continuing a task; for a new stage, a clean start that reads the playbook
+is more reliable than a summary.
+
+Playbooks are also where the "why" lives. Before changing something a playbook governs, have
+Claude read the playbook first.
+
+### 4.9 Testing and verification
+
+**A fix is proven, not asserted.**
+
+- **Unit and lint checks** run in every session (`npm test` and the module's linters).
+- **Live local testing.** The local platform ([2.5](#25-run-it-on-this-machine)) is a full copy of
+  every service on your machine. Claude signs in through the real login and drives the feature
+  through its real controls, using Claude in Chrome when connected. Any acceptance scripts you
+  keep become the regression suite; make each print PASS or FAIL per check and exit non-zero on
+  failure.
+- **Audit fixes** are marked `Fixed` only after the failure scenario has been re-run and no longer
+  fires. Otherwise they are `Fixed (unverified)`.
+- **The kits have their own tests**: `node --test ui-kit/tests`, `node --test doc-kit/tests` and
+  `node --test service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
+  file differs from the kit, and `check-help`, which fails while any field or button has no help.
+  Change a kit in the kit folder, run its tests, then re-copy it into the apps; never edit an app's
+  copy. `/audit-codebase` run from inside a kit folder audits just that kit.
+- **On a server**, `/audit-end-to-end` clicks through the deployed site the same way.
+
+Never relaxed: **synthetic data only** on a development box; nothing from a local install is
+pushed anywhere; reset a local stack and reseed rather than "fixing" its data by hand.
+
+### 4.10 Environments, deploys and secrets
+
+| Tier | Typical target | Image tag | Data |
+|---|---|---|---|
+| Build | your workstation | `git-<sha>` (immutable; the rollback target) | the build machine is not an environment |
+| **alpha** | `local`: this machine, at `nxframework.localhost` | `:alpha` | synthetic only |
+| beta | a Linux host (DigitalOcean, AWS, Azure, Google Cloud or your own box) | `:beta` | synthetic only; the gate before production |
+| production | a Linux host on AWS, Azure or Google Cloud (with a signed BAA if you hold PHI) | `:prod` | real data |
+
+- **Targets are per environment and can change at any time** (`/target`;
+  [5.1](#51-targets-and-cloud-providers)).
+- **`install.bat`** generates every stack's compose file and environment file, creates every
+  volume and registers every app container with the one shared Watchtower
+  ([5.3](#53-watchtower-image-auto-updates)). Rerunning it is the recovery procedure: it is
+  idempotent and keeps data. `/make-it-so` can't deploy Installer changes; those go through
+  `/install`. The reverse holds too: `/install` never puts new module code on a server. It
+  runs the published images, and checks first that they hold your folders' last commits
+  ([5.2](#52-installing-and-reconfiguring)).
+- **`Installer\secrets.env` is the single source of configuration and secrets.** It is never
+  committed; `secrets.env.template` lists every key, names and comments only. One file serves all
+  environments: `ALPHA_…`, `BETA_…` and `PROD_…` keys exist where values differ by name (such as
+  `PROD_TARGET`, `PROD_DOMAIN`), and any other key can be overridden for one environment as
+  `<ENV>__<KEY>` (double underscore), for example `PROD__S3_ENDPOINT` or
+  `ALPHA__CRB_NXFRAMEWORK_STRIPE_KEY`. `install.bat` is the only thing that turns it into each
+  stack's environment file (`app.env`).
+- **Never** create a second secrets file, commit one, or paste a secret value into a chat or a
+  handoff. A new key goes into `Installer\secrets.env.template` (name and comment only), then
+  `/review-install`. To share secrets with a second site, seal and publish them
+  ([1.4](#owner-prepare-a-new-site)).
+- **`:latest` is retired.** Nothing creates or pushes it.
+- **Don't build with `--no-cache` by habit.** It changes the digest of an unchanged dependency
+  layer and forces every server into a full re-pull.
+- **Backups:** [5.4](#54-backups). Set them up before production holds anything you can't
+  recreate.
+
+### 4.11 Working across modules
+
+**One repository, one module per session.** Every module is a folder of the one repo. Open the
+module you are changing in its own VS Code window, so its `CLAUDE.md` is loaded and its session
+stays focused. When one module needs something from another (the Product needs a new Cerberus
+price, say), don't edit across folders from the wrong session. Post a **handoff**: a dated
+Markdown file in `_handoffs\` plus a row in `_handoffs\INDEX.md`
+([`_handoffs/README.md`](../_handoffs/README.md) has the format). The other module's session picks
+it up at its next start, and `/complete-handoffs` drives the threads you started to completion.
+
+**Platform-wide changes** (a new module, a new configuration key, a new subdomain) go through
+`/new-module`, `/review-install`, `/install` and `/update-arch`, in that order.
+
+### 4.12 A second site day to day
+
+Set-up is in [1.4](#14-devsite-a-second-development-site).
+
+| When | Do |
+|---|---|
+| Start of day | `devsite sync`: pulls the repo (`--ff-only`; it never merges or overwrites your changes), the Claude config and the latest bundle |
+| Finish a piece of work | `/commit-session` anywhere in the workspace. It commits the one repo once, pushes, merges into `main` and cleans up the branch |
+| Deploy a new version | `/make-it-so` in that module |
+| Changed a Claude command or skill | `/commit-session` in `~\.claude` (the **Commands** shortcut opens it) |
+| Resealed the secrets, or changed an untracked root file | `devsite publish` (the last publish wins) |
+
+**Both sites deploy to the same `:alpha` tag**, and a server picks up whichever image was pushed
+last. So always pull `main` before deploying and merge promptly, so the other site never builds
+from stale code. `/make-it-so` enforces it: its step 0 refuses to build when your code is missing
+commits already on `main` ("HEAD is missing N commit(s)"); run `git merge origin/main`, resolve any
+conflicts, then deploy. For the router, externally built assets it serves are optional: where their
+sources are missing, the committed copies are used, and the report says so.
+
+A `sync` or `pull` that cannot fast-forward reports `WARN`; resolve it in VS Code. Every other
+message is in the [devsite troubleshooting table](reference/DEVSITE_REFERENCE.md#troubleshooting).
+
+Handing the project to another organization for good is a different job:
+[1.5](#15-fork-another-organization-takes-ownership).
+
+### 4.13 Things that bite
+
+| Trap | What to know |
+|---|---|
+| Identity is data | The name, slug, domain, GitHub owner and image prefix come from `workspace.json`. Never hard-code them in a new file |
+| `_my_stuff/` | Notes, playbooks, audits and generated docs. Committed to git but **never** in a Docker image (dockerignored). Don't add it to a `COPY` |
+| "Fixing" an error by hiding it | A `catch` may hide an error from the user, never from telemetry. Every non-trivial catch carries a posture marker (`fail-closed`, `fail-open`, `surface`, `degrade`, `best-effort`) and reports through `reportHandled`. Don't accept a fix that only silences a symptom |
+| Weakening a control | Never weaken a HIPAA/CMIA, authorization, tenancy or money-safety check to make an error go away. Treat it as a critical bug |
+| Missing data shown as zero | Absent input gets a "not yet entered" message, never `$0`, `NaN` or a blank. Every computed figure discloses what fed it |
+| Personal data in errors | Error reports are scrubbed before they leave a module and again at Support. Never put personal data in an error message, an id field or a URL path |
+| Money in the product | The product never holds a Stripe key or moves money. It pushes billable events to Cerberus |
+| Line endings | Files that run on Linux must be LF. `.gitattributes` handles it; don't override it |
+| Disk space | Docker images accumulate. Prune them regularly |
+| Cost | Multi-agent audits and `max`-effort reviews use a lot of tokens. Run them deliberately (one module at a time, in stages), not on every change |
+
+### 4.14 Your first week
+
+1. **Read** [OVERVIEW.md](OVERVIEW.md), then this guide, then `TO_DO.md` at the root.
+2. **Read each module's maintainer docs** in `<Module>\_my_stuff\generated_docs\`. Each set has the
+   same shape: `README.md` first (purpose, quick start, build, test, run, repo map), then
+   `architecture.md`, `modules/`, `business-rules.md`, `data-model.md`, `integrations.md`,
+   `operations.md`, `glossary.md` and `adr/`. Start with the **Installer** (how everything reaches
+   a server), then **Support** and **Cerberus** (the two services your product talks to most),
+   then the Product.
+3. **Read every module's `CLAUDE.md`**, starting with the root one, and skim the project's
+   `MEMORY.md`.
+4. **Run the local platform.** Ask Claude to "install alpha locally with a local build", then sign
+   in yourself at `https://app.nxframework.localhost` and open Mailpit at `http://localhost:8025`.
+5. **Make one small, real change end to end**, a wording fix say. Run the whole loop: verify
+   locally, `/code-review`, `/make-it-so`, check the stamp on `/health`, `/commit-session`.
+6. **Run an audit read-only.** Try `/audit-db` or `/audit-npm` to see the report format before you
+   run the commands that auto-fix.
+7. **Check the handoff mailbox** (`_handoffs\INDEX.md`) to see how the modules talk to each other.
+8. **Write your first rule.** When you correct Claude on something it will meet again, add it to
+   the module's `CLAUDE.md` or to memory. That is how the system keeps learning.
+
+---
+
+## 5. Operations
+
+**For:** whoever chooses where the platform runs and keeps it running. **At the end** you know
+what each target needs, how installs and reconfigurations reach it, how servers pick up new
+images, and what is backed up.
+
+### 5.1 Targets and cloud providers
+
+The platform needs very little from a provider: **a Linux host reachable over SSH** and **an
+S3-compatible object store**. Everything else (Docker, the stacks, certificates, the firewall) is
+set up by `install.bat`. That is why a target can change at any time.
+
+| Target | Host | Object storage | TLS | Good for | PHI / student records |
+|---|---|---|---|---|---|
+| `local` | This machine: Docker Engine (inside WSL 2 on Windows) | SeaweedFS (`storage-s3`) on the same machine | Local CA | Building and testing, no outside box | **Never**: test data only |
+| `digitalocean` | Droplet, Ubuntu LTS | Spaces (S3 API) | Let's Encrypt | Low-cost beta | Only after confirming a signed BAA |
+| `aws` | EC2, Ubuntu LTS | S3 | Let's Encrypt | Production | Yes, under the AWS BAA, HIPAA-eligible services only |
+| `azure` | Virtual Machine, Ubuntu LTS | Blob via an S3-compatible gateway, or S3-compatible storage | Let's Encrypt | Production | Yes, under Microsoft's BAA, in-scope services only |
+| `gcp` | Compute Engine VM, Ubuntu LTS | Cloud Storage (its S3-compatible XML API, HMAC keys) | Let's Encrypt | Production | Yes, under Google Cloud's BAA, covered services only |
+| `linux` | Any Linux host you manage (on-prem, colocation, VPS) | SeaweedFS (`storage-s3`) on the host, or any S3-compatible endpoint | Let's Encrypt | Full control | Yes, if **you** provide every safeguard (no provider BAA) |
+
+#### Local: this machine
+
+The default to start with. The platform only talks to "a Docker engine" (`docker`,
+`docker compose`), and on every machine that engine is the free **Docker Engine**. Docker Desktop
+is not needed: one dependency (and one licence) less. (`docker-desktop` is the older name of this
+target and still works.)
+
+- **Windows:** Docker Engine runs inside WSL 2, in the default distro (Ubuntu). `install.bat`
+  runs there as root (`deploy.ps1` stages it), and every Windows tool reaches the same engine
+  through `Installer\wsl-docker.ps1`: `clone.bat`, `devsite.bat`, `fork.bat`, `/install` and
+  `/make-it-so` (`setenv.bat`, which runs before there is a workspace, does the same steps). Whichever runs first sets it up: it offers to install WSL 2 with Ubuntu (a
+  reboot may follow), then installs Docker Engine there with Docker's own script and turns on
+  systemd in the distro so the engine starts with WSL. WSL forwards ports 80, 443 and 8025 to
+  Windows, so the browser reaches the sites as usual.
+- **Docker Desktop, if you have it:** left alone. Nothing installs, starts, stops or reconfigures
+  it. If its *WSL integration* is on for the distro and it answers there, it is used. If Desktop is
+  running but its integration is off, the tools use Docker Engine and say how to switch. If
+  that integration is on but Desktop is stopped, the tools say so: start Desktop, or turn its
+  integration off for the distro to use Docker Engine. `LOCAL_ENGINE=desktop` or `engine` in
+  `secrets.env` pins the choice for `/install`. With the integration off, the two engines are
+  separate, and only one of them can publish ports 80 and 443 at a time.
+- **Several projects on one machine:** one project runs at a time (they share ports 80/443 and the
+  container names), but each keeps **its own data**. Data volumes are named after the project
+  (`<slug>-support-db-data`, …) and its stack folders sit under `~/<slug>/`. Installing project B
+  replaces A's running containers and says so; A's data stays in A's volumes, and `/install alpha`
+  from A's workspace brings A back as it was. Projects installed before this keep their original
+  volume names and folders, so nothing is moved or lost. If an engine holds unnamed volumes that
+  could belong to either of two projects, the install stops before changing anything and asks
+  you to choose (`NX_LEGACY_VOLUMES=adopt` or `leave`). `/install reconfig` refuses while another
+  project holds the engine, and `wipe.sh` only removes its own project's data.
+- **Linux:** Docker Engine, installed by `install.bat` if it is missing.
+- **macOS:** not supported for `local` yet (the installer is Linux bash). Use a Linux VM, or a
+  Linux host target.
+- **Prerequisites:** on Windows, WSL 2 with a distro (Ubuntu), set up for you if missing; on
+  Linux, bash and sudo.
+- **Domain:** `<slug>.localhost`. Browsers send every `*.localhost` name to this machine, so no
+  DNS and no hosts file.
+- **Certificates:** `install.bat` creates a local CA and a wildcard certificate. On Windows the
+  install trusts `Installer\local-ca.pem` for your user; elsewhere trust it once
+  ([2.5](#25-run-it-on-this-machine), step 3).
+- **Mail:** every email lands in Mailpit at `http://localhost:8025`. Cloudflare Email Sending and
+  the Inbox are not used.
+- **Sign-in:** the code `999999` signs any active user in to Support, the Cerberus console and
+  the product (`LOCAL_TOTP_BYPASS=1`, written only for the `local` target; each app also
+  requires a `*.localhost` domain and a request made on this machine, so it never works
+  through a share; a share has its own code).
+- **Showing it to someone elsewhere:** see [Sharing a local install](#sharing-a-local-install)
+  below.
+- **Images:** pulled from GHCR, or built from this workspace with
+  `deploy.ps1 install -Env alpha -LocalBuild` (`/install alpha --local-build`). A new project with
+  nothing published uses the local build.
+- **Not here:** NTP, Let's Encrypt, systemd units, auto-updates (Watchtower), the autofix runner,
+  the health monitor, backup timers and the firewall. They are server features.
+- **Licensing:** none. Docker Engine is free; only Docker Desktop needs a paid subscription in
+  larger organizations, and it is not used.
+- **Compliance:** a laptop is never a place for PHI or real student records. Use made-up data
+  only.
+
+#### Sharing a local install
+
+A local install is reachable only from this machine. To show it to someone elsewhere (a client,
+a tester, a colleague), share one module through a **Cloudflare quick tunnel**: a small
+program, `cloudflared`, runs as a container next to the platform, opens an outgoing connection
+to Cloudflare, and Cloudflare gives it a public `https://<random-words>.trycloudflare.com`
+address whose visits come back down that connection. No Cloudflare account, domain, DNS, port
+forwarding or install on Windows is needed. How it works, an example tunnel explained flag by
+flag (and why a hand-run `cloudflared` command is not enough), set-up details and
+troubleshooting: [reference/SHARE_TUNNEL.md](reference/SHARE_TUNNEL.md).
+
+For a project `acme`, `.\deploy.ps1 share product` runs the equivalent of
+`cloudflared tunnel --url https://router-app:443 --http-host-header app.acme.localhost
+--origin-server-name app.acme.localhost` (checking the router's certificate against the local
+CA) inside Docker, then tells the product to trust the tunnel's address.
+
+**Before the first share:** the project is installed locally and the module you want to show is
+running, and this machine can make outgoing connections to Cloudflare (port 443, and 7844 UDP or
+TCP; home networks allow it, some corporate ones do not).
+
+1. **Start it** (from `Installer\`): `.\deploy.ps1 share product` (or `support`, `cerberus`;
+   `-Env alpha` if alpha is not your `DEPLOY_ENV`). It prints a link like
+   `https://<random-words>.trycloudflare.com` and a **sign-in code for this share** (6 digits).
+   Running it again shows the same link and code.
+2. **Give the person an account, the link and the code.** Create their user in the app as usual
+   (any email), or use an existing test user. They sign in on the link with that email and the
+   share's code, in the place of the authenticator code: a remote person cannot set up an
+   authenticator, because the set-up email stays in Mailpit on your machine. Send the link and
+   the code by two different channels if you can.
+3. **Stop it** when you are done: `.\deploy.ps1 share stop`. `.\deploy.ps1 share status` lists
+   what is shared, with each code. A reboot or a Docker restart also ends a share, and the next
+   one gets a new link and a new code.
+
+What to know:
+
+- **The share's code** works only through that share (on your own machine use `999999`), and
+  `999999` does not work through a share (it is a published code). After 50 wrong codes the
+  share's code stops working; stop and start the share for a new one. The link and the code
+  together open every account, admins included: give them only to the people the share is for.
+- **Test data only.** Anyone with the link reaches the sign-in page.
+- **One module per link.** Links to the other subdomains (Support, the Cerberus console, the
+  object store) point at `*.localhost` and do not open remotely; share that module too if
+  needed. Links inside emails point at the local names as well.
+- **One rate-limit bucket.** Everyone using a share arrives from the tunnel's address, so they
+  share the per-address sign-in limits and lockout.
+- **How it stays safe:** the module accepts the share's exact address as its own origin, and
+  the share's code for sign-in, only while that share runs (`SHARE_ORIGINS`,
+  `SHARE_SIGNIN_CODE`, written for the `local` target only); every app refuses `999999` for
+  anything that came through Cloudflare. Details:
+  [knowledge/remote-share.md](../knowledge/remote-share.md).
+- **Servers** (beta, production, any remote target) have real addresses; `share` refuses them.
+
+#### DigitalOcean
+
+- **Host:** a Droplet (2 vCPU / 4 GB is a comfortable start), Ubuntu LTS, your SSH key. Add a
+  Cloud Firewall that allows 22, 80 and 443.
+- **Storage:** Spaces in the same region. `S3_ENDPOINT=https://<region>.digitaloceanspaces.com`,
+  with Spaces access keys in `S3_ACCESS_KEY` / `S3_SECRET`.
+- **BAA:** check DigitalOcean's current position **before** any PHI goes there. If no BAA is
+  signed, use DigitalOcean for beta with test data only.
+
+#### AWS
+
+- **Host:** EC2 (t3.medium or larger), Ubuntu LTS, an Elastic IP. The security group allows 22
+  (from your address only), 80 and 443. Encrypt the EBS volumes.
+- **Storage:** S3 with default encryption (SSE-S3 or SSE-KMS), versioning and Block Public Access.
+  `S3_ENDPOINT=https://s3.<region>.amazonaws.com`. Use an IAM user or role scoped to the
+  bucket(s).
+- **BAA:** accept the AWS BAA in AWS Artifact, and use only HIPAA-eligible services for PHI.
+
+#### Azure
+
+- **Host:** a Virtual Machine (B2s or larger), Ubuntu LTS, a static public IP. The network
+  security group allows 22 (from your address only), 80 and 443. Encrypt the disks.
+- **Storage:** the platform speaks the S3 API. Use an S3-compatible gateway in front of Blob
+  Storage, or an S3-compatible service; `S3_ENDPOINT` is then that gateway's https URL.
+- **BAA:** Microsoft's BAA covers in-scope services through its product terms. Confirm each
+  service you use is in scope.
+
+#### Google Cloud
+
+The `gcp` target.
+
+- **Host:** a Compute Engine VM (e2-medium, 2 vCPU / 4 GB, or larger), Ubuntu LTS, a reserved
+  static external IP. VPC firewall rules allow 22 (from your address only), 80 and 443: the
+  VM's "Allow HTTP/HTTPS traffic" boxes add the last two, and the default network's
+  `default-allow-ssh` rule opens 22 to everyone, so narrow its source to your address. Disks
+  are encrypted by default.
+- **Login and key:** Compute Engine turns SSH password login off, so `deploy.ps1 setup-key`
+  does not work there. Instead, add the contents of `Installer\.ssh\id_ed25519.pub` to the VM's
+  SSH keys (the VM's *Edit → Security and access → SSH keys*, or the project's *Metadata → SSH
+  keys* for every VM) and type the login as its user name (`/target` drafts `deploy`). Google
+  creates that user with sudo rights. Then, once, from the VM's browser SSH window, give it a
+  password with `sudo passwd <login>`: that is `<PFX>__DEPLOY_PASSWORD`, which the install feeds
+  to `sudo`. If you use OS Login instead of metadata keys, the login is your OS Login user name.
+- **Storage:** Cloud Storage through its S3-compatible XML API.
+  `S3_ENDPOINT=https://storage.googleapis.com`, `S3_REGION=auto`. Create the bucket(s) in the
+  same region as the VM, turn on uniform bucket-level access, keep public access prevention on,
+  and set CORS to `https://app.<domain>` (`gcloud storage buckets update gs://<bucket>
+  --cors-file=cors.json`). Then create a service account with *Storage Object Admin* on those
+  buckets only, and under *Cloud Storage → Settings → Interoperability* an HMAC key for it: the
+  access ID goes in `S3_ACCESS_KEY`, the secret in `S3_SECRET`. Data is encrypted at rest by
+  default; add a customer-managed key (CMEK) if your policy asks for one. Turn on object
+  versioning.
+- **BAA:** accept Google Cloud's BAA in the Cloud console (it covers the listed services only;
+  Compute Engine and Cloud Storage are on it), and confirm every other service you use is too.
+
+#### A self-managed Linux box
+
+The `linux` target.
+
+- **Host:** any Linux host with a static public IP, or ports 80/443 forwarded to it.
+  `install.bat` sets up Docker and the OS firewall (ufw, firewalld or iptables).
+- **Storage:** SeaweedFS on the host (`storage-s3`; leave `S3_ENDPOINT` empty, alpha only), or any
+  S3-compatible endpoint over https.
+- **Compliance:** there is no provider BAA. You own physical security, disk encryption (LUKS),
+  backups and their retention, and patching.
+
+#### Moving between targets
+
+1. `/target <env> <target>`, or edit `<ENV>_TARGET`, `<ENV>_DOMAIN` and the
+   `<ENV>__DEPLOY_HOST` / `<ENV>__S3_*` keys in `secrets.env` yourself.
+2. Do the provider steps above. `TO_DO.md` lists them for the chosen target.
+3. `/install <env>` (`deploy.ps1 install -Env <env>`).
+
+Data does not move by itself: each environment has its own databases and object store. Export and
+import data explicitly ([5.4](#54-backups)), and never copy real records down to a local install.
+
+### 5.2 Installing and reconfiguring
+
+Three deploy verbs:
+
+```
+install.bat   = PROVISION (rare, all stacks)     /install          (deploy.ps1 install -Env <env>)
+reconfig.sh   = CONFIGURE (often, one stack)     /install reconfig (deploy.ps1 reconfig <stack> -Env <env>)
+/make-it-so   = IMAGE (per module; Watchtower pulls it on servers)
+```
+
+`deploy.ps1` directly, from `Installer\`:
+
+```powershell
+.\deploy.ps1 install -Env alpha                 # local (alpha's target): install on this machine
+.\deploy.ps1 install -Env alpha -LocalBuild     # ...building the images from this workspace
+.\deploy.ps1 setup-key -Env production          # ONE-TIME per host: append the public key (prompts for the password once)
+.\deploy.ps1 install -Env production            # stage, copy over SSH, run install.bat as root
+.\deploy.ps1 reconfig support -Env production   # one stack (support, cerberus or product)
+.\deploy.ps1 watchers -Env production           # reinstall the shared Watchtower (servers only)
+.\deploy.ps1 push -Env beta                     # upload the toolchain only, run nothing
+.\deploy.ps1 check-images -Env beta             # are the published images built from this workspace? (read-only)
+.\deploy.ps1 install -Env beta -RequireFresh    # stop, instead of warning, when one is not
+```
+
+**An install runs the published images, not your folders.** A server, and a local install
+without `-LocalBuild`, pulls each module's image under the environment's tag (`:alpha`,
+`:beta`, `:prod`). Only rebuilding the image changes the code inside it: the router's nginx
+templates and landing page, a service's code. `install.bat` rewrites only the stack files
+(compose, environment files, certificates). So before every install that pulls, `deploy.ps1`
+checks each module's image (`Installer\image-freshness.ps1`). It asks GHCR, read-only with the
+token from [2.6.4](#264-the-personal-access-token-ghcr_user--ghcr_token), which commit the image
+was built from, and compares it with the last commit to the module's folder:
+
+| Status | Means | Do |
+|---|---|---|
+| **fresh** | the image holds the folder's last commit | nothing |
+| **STALE** | the folder changed after the image was built | `/make-it-so` in that module; for beta or production then `/promote <module> beta\|prod` |
+| **unpublished** | no image under that tag yet | publish it, or ignore it for a module not deployed yet |
+| **unknown** | no access (see the reason), or the build commit is not in this clone (`git fetch`) | fix the reason |
+
+`/install` shows the list first and, when something is STALE, asks whether to publish first,
+install anyway or stop. `deploy.ps1 install` on its own only warns, unless you pass
+`-RequireFresh`. Uncommitted changes in a module are in no image, and the check says so.
+Between installs, Watchtower ([5.3](#53-watchtower-image-auto-updates)) pulls a moved tag by
+itself, so a router or service change reaches a server with `/make-it-so` (and `/promote`),
+and no `/install` is needed unless a stack file must change.
+
+- `-Env` defaults to `DEPLOY_ENV` in `secrets.env`. The `secrets.env` that travels is a copy with
+  `DEPLOY_ENV` set to the chosen environment, so you never edit the workspace file to switch.
+- **SSH hosts:** key-based login with the native OpenSSH client. `DEPLOY_HOST`, `DEPLOY_USER`,
+  `DEPLOY_SSH_KEY` and `DEPLOY_PASSWORD` (usually as `PROD__DEPLOY_HOST`, …) live in
+  `secrets.env`. `install`, `reconfig` and `watchers` run `sudo -S` and feed `DEPLOY_PASSWORD` over
+  stdin, never on the command line. `setup-key` only **adds** a key; it does not touch
+  `sshd_config` or disable password login. If the host has `Defaults requiretty` in sudoers, the
+  stdin-sudo path fails ("must have a tty").
+- **Generated secrets** (such as `CERBERUS_ADMIN_SECRET`): when blank in `secrets.env`,
+  `install.bat` generates them, stores them on the host, warns you to pin them and never prints
+  them. Later runs reuse the stored value; a new one is made only on request
+  (`deploy.ps1 install -Env <env> -Rotate <KEY>[,<KEY>]` or `-Rotate all-generated`). Which keys,
+  what rotation refuses, and what to do after a rotation:
+  [Installer/README.md](../Installer/README.md#generated-secrets-kept-unless-blank-rotated-only-on-request).
+
+### 5.3 Watchtower: image auto-updates
+
+Every deployable app container on a server auto-updates through **one shared
+[Watchtower](https://containrrr.dev/watchtower/) container**. Watchtower only **pulls**: a source
+change reaches a server only after that module's image is pushed with `/make-it-so` (each module
+builds and pushes its own `ghcr.io/nxproject/nxframework_<image>` from its own folder). Local
+installs have no Watchtower.
+
+**Coverage is a name list, not labels.** `install.bat` and `install-watchers.sh` start Watchtower
+with an explicit list of app container names (for example `router-app router-mail support-app
+cerberus-app mail-smtp`), built from those actually present on the host. It updates exactly
+those and ignores everything else. That list is `APP_CONTAINERS` in `Installer/appenv.lib.sh`,
+the one place both scripts read, for the registration and for the coverage report.
+
+> Why: the older opt-in label (`com.centurylinklabs.watchtower.enable: "true"`) had to be on the
+> *deployed* compose file on the server, which is a separate file from the repo's compose and
+> drifted without the label, so a stack silently never updated. A name list cannot drift: if the
+> container exists, it is watched. App composes may still carry the label; it is harmless and
+> unused. The list itself was once spelled out in both scripts and drifted too, which is why
+> there is now one copy. Watchtower also replaced per-stack systemd timers, whose start timeout
+> could kill a slow image pull mid-download; a long-running container has no such timeout, and a
+> slow pull simply lands on a later poll.
+
+**Adding a stack:** add its `<name>-app` container to `APP_CONTAINERS`, then re-run the
+installer. No compose label is needed. The product's container, `product-app`, is already in the
+list; `/new-module` adds any further module.
+
+Rules:
+
+1. **Only app containers go in the list.** Databases (MariaDB, Postgres, Mongo, Redis), the object
+   store `storage-s3`, nginx and certbot are deliberately left out: only an app image is safe to
+   hot-swap. `appenv.lib.sh` asserts it, and adding a stateful container aborts the run rather
+   than let Watchtower restart a database.
+2. **Never let the list be empty.** An empty list makes Watchtower watch EVERY container; the
+   scripts floor it to one app container that always exists after an install.
+3. **The image must be pullable** from a registry Watchtower can reach and sign in to (GHCR
+   through the host's mounted `docker login` config, or Docker Hub). A container running a
+   locally-built-only image has no registry digest to compare, so Watchtower cannot update it.
+
+**Running and checking it:**
+
+- Full install, `/install <env>` (`sudo bash install.bat` on the host), also recreates the
+  stacks. **Re-running it re-points Watchtower at every app container on the host**: the
+  one-command fix when a stack isn't updating.
+- Watcher only, fast: `/install watchers <env>` (`deploy.ps1 watchers`, or
+  `sudo bash install-watchers.sh` as root from a folder with `secrets.env`). It tears down any old
+  timers, (re)starts Watchtower with the name list and prints what is watched, without recreating
+  stacks.
+- Poll interval: `UPDATE_INTERVAL` in `secrets.env` (default `5min`).
+- Registry sign-in: Watchtower mounts the host's `docker login` config read-only; without one,
+  `install.bat` writes `/etc/watchtower/config.json` (mode 0600) from `GHCR_USER` / `GHCR_TOKEN` and mounts
+  that instead. The token never goes on a command line or into the container's environment.
+- Image: `nickfedor/watchtower:1.20.2` by default (the maintained fork; upstream
+  `containrrr/watchtower` stopped at 1.7.1); override with `WATCHTOWER_IMAGE`.
+- Tail it with `docker logs -f watchtower`. A healthy session line reads `Scanned=N Updated=M`,
+  where N is the number of watched app containers (not 1).
+- Verify coverage any time (it reads the same single list, so it cannot disagree):
+
+  ```bash
+  . ./appenv.lib.sh
+  for c in $APP_CONTAINERS; do
+    docker inspect "$c" >/dev/null 2>&1 && echo "present: $c"
+  done
+  docker logs --tail 3 watchtower   # Scanned=N should equal the count above
+  ```
+
+**Image tags, never `:latest`.** Every stack's compose pins `:$APP_IMAGE_TAG`, resolved by
+`install.bat` from `DEPLOY_ENV` in `secrets.env`, which is required and has no default: `alpha` →
+`:alpha`, `beta` → `:beta`, `production` → `:prod`. `install.bat` writes each compose with a
+non-pullable `:PENDING_ENV_TAG` placeholder and rewrites it on disk (`retag_compose`), dying if any
+placeholder is left, so a compose can never ship a floating tag. Watchtower takes no tag argument:
+it follows whatever tag each watched container was started with. **Do not "fix" anything back to
+`:latest`**: a shared mutable tag would make alpha, beta and production pull the same image.
+
+| Stack | Watched container | Image |
+|---|---|---|
+| router | `router-app` | `ghcr.io/nxproject/nxframework_router:$APP_IMAGE_TAG` |
+| router | `router-mail` | `ghcr.io/nxproject/nxframework_router:$APP_IMAGE_TAG` (the router's mailer, same image) |
+| Support | `support-app` | `ghcr.io/nxproject/nxframework_support:$APP_IMAGE_TAG` |
+| Cerberus | `cerberus-app` | `ghcr.io/nxproject/nxframework_cerberus:$APP_IMAGE_TAG` |
+| mail | `mail-smtp` | `ghcr.io/nxproject/nxframework_mail:$APP_IMAGE_TAG` |
+| Product | `product-app` | `ghcr.io/nxproject/nxframework_product:$APP_IMAGE_TAG` (once the image exists) |
+| Product | `product-db` | `mongo:7.0` (third-party, so never watched; it starts with `product-app`) |
+
+The authoritative set is the `APP_CONTAINERS` line in `appenv.lib.sh`; read it, not this table,
+when checking coverage.
+
+### 5.4 Backups
+
+| Environment | Data | Backup |
+|---|---|---|
+| alpha | **synthetic** | none needed: it rebuilds from `install.bat` and `seeds/` |
+| beta (QA) | **synthetic** | provider snapshots (on DigitalOcean, a checkbox) |
+| production | real | **managed database backups with point-in-time recovery (PITR)**, plus a backup vault (e.g. AWS Backup) for the **≥6-year retention** that automated backups cannot hold (they cap at 35 days). Design it in the production plan, and set it up before production holds anything you can't recreate |
+
+**Rehearse the mechanism you will actually use, in the environment that will use it.** Running a
+nightly dump on alpha "to rehearse disaster recovery" rehearses a mechanism production does not
+run, and teaches nothing about a managed snapshot or PITR. A restore nobody has executed is a
+hypothesis.
+
+#### The database capture tool
+
+`install.bat` §8c installs `/usr/local/bin/nxframework-backup.sh`, an **on-demand** capture tool,
+not a backup system: no timer, no cron entry, no retention, by design. It is generated by
+`install.bat` like everything else: edit §8c and re-run the install, never the script on the
+server. It is for two deliberate, occasional jobs:
+
+1. **Capturing a hand-built test corpus** before you wipe or rebuild a host. Hand-entered tenants,
+   users and billing configuration represent real hours; `seeds/` doesn't cover them.
+2. **Moving data between environments** (for example from DigitalOcean to AWS). Logical dumps are
+   engine-native and portable; a provider snapshot isn't.
+
+It cannot and must not be used on managed production databases (there is no container to
+`docker exec` into); automated backups with PITR beat a nightly dump outright.
+
+```bash
+sudo /usr/local/bin/nxframework-backup.sh     # -> /var/backups/nxframework/<UTC timestamp>/
+ls -l /var/backups/nxframework/               # what you have captured
+```
+
+- Exit 0: every database present was captured. Exit 1: something failed (details on stderr and in
+  `journalctl -t nxframework-backup`). `BACKUP_DIR` (default `/var/backups/nxframework`) is the
+  only setting, in `secrets.env`.
+- **Nothing is ever pruned.** Delete old captures by hand.
+
+| Stack | Container | Engine | File |
+|---|---|---|---|
+| Support | `support-db` | mariadb:10.11 | `support-mariadb.sql.gz` |
+| Cerberus | `cerberus-db` | postgres:16-alpine | `cerberus-postgres.sql.gz` |
+
+Plus a `MANIFEST.txt`. A stack that isn't on the host is skipped, not failed. When the product
+gets a database, add it to `install.bat` §8c and to this table.
+
+- **Databases only.** Document bytes live in object storage (SeaweedFS `storage-s3` on alpha, S3 or
+  an S3-compatible store elsewhere), not on database volumes, and are not captured.
+- **Credentials never touch disk.** MariaDB's root password is read from the container's own
+  environment inside the exec'd shell; Postgres dumps over the container's local socket as
+  `$POSTGRES_USER`.
+- **Encryption keys are deliberately not captured.** They live in each app's `app.env`; storing
+  them beside the data would let one stolen archive yield both ciphertext and key. The converse
+  trap: **a capture restored without those keys gives unreadable ciphertext, and looks like a
+  clean restore until you open an encrypted field.**
+- **Failures are loud.** An empty or implausibly small dump (under 200 bytes) is a failure (an
+  empty-but-healthy database dumps to a few hundred bytes, an empty gzip stream to 20–30). A dated
+  folder with no dumps is deleted rather than left as a decoy. Any failure exits non-zero and
+  logs `user.err` to syslog.
+
+**Restoring:**
+
+```bash
+gunzip -c support-mariadb.sql.gz | docker exec -i support-db mariadb -uroot -p"$PW"
+gunzip -c cerberus-postgres.sql.gz | docker exec -i cerberus-db psql -U postgres
+```
+
+This was verified on 2026-07-16 by a round trip against the real engines (seeded data → capture →
+restore into fresh empty containers → exact values returned), with both failure paths tested.
+That is the bar.
+
+> Why a tool and not a timer: it was first built as a nightly systemd timer, after a
+> disaster-recovery document was found to prescribe nightly off-host dumps that nothing performed.
+> The finding was right and the fix wrong: the environments holding real data use managed
+> databases, so the real gap is production-side design (automated backups, PITR, a vault for
+> ≥6 years), not a timer on a host full of test data. The timer was removed the same day; the
+> script stayed for the two jobs above.
+
+#### The Inbox nightly backup
+
+The webmail (the mail module's Inbox, on Cloudflare D1 and R2) is not covered by the capture
+tool. `install.bat` §7q installs a separate nightly `mail-inbox-backup` timer on the server that
+exports the Inbox database and copies its mail objects to the `mail-inbox-backup` bucket, keeping
+each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
+
+- It needs `MAIL_CF_BACKUP_TOKEN` in `secrets.env`: a Cloudflare token with **D1 Edit only**
+  ([2.7](#27-domain-cloudflare-and-email), step 6). It is kept on the server, which is why it must
+  never be the deploy token.
+- Leave it empty and there is no Inbox backup: `install.bat` warns and skips (or removes) the
+  timer.
+- Failures reach Support (`InboxBackupUnitFailed`, and the backup's own reports). Details:
+  `mail/_my_stuff/generated_docs/operations.md`.
+
+---
+
+## Appendix: where things live
+
+| Path | What it is |
+|---|---|
+| `<root>\` | The project: one git repo, `github.com/nxproject/nxframework` |
+| `<root>\workspace.json` | The project's identity (name, slug, domain, owner, repo, image prefix) and environment targets |
+| `<root>\CLAUDE.md` | The project-wide rules for Claude |
+| `<root>\TO_DO.md` | Every manual step still open (written by `/use-framework`) |
+| `<root>\README.md` | The repo's front page: how to get in, and where to start |
+| `<root>\setenv.bat` | Prepares a Windows machine: checks for and installs the tools ([chapter 1](#1-getting-the-framework)) |
+| `<root>\clone.bat`, `clone.sh` | A fresh copy for a new project ([1.3](#13-clone-a-new-project-of-your-own)) |
+| `<root>\Documentation\USER_GUIDE.md` | This guide |
+| `<root>\Documentation\index.html`, `.nojekyll` | A [docsify](https://docsify.js.org) viewer that serves the Documentation folder as a website (e.g. GitHub Pages), opening on this guide |
+| `<root>\.github\workflows\publish-docsify.yml` | GitHub Action: on every push to `main` that touches `Documentation/`, copies that folder into the public Pages repo `nxproject/nxframework-docs`. Needs the Actions secret `PAGES_DEPLOY_TOKEN` (a fine-grained PAT with Contents read/write on that repo only) |
+| `<root>\Documentation\OVERVIEW.md` | What the platform is |
+| `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
+| `<root>\Documentation\examples\` | Worked examples: [stores/](examples/stores/), a whole first project from spec to build plan ([3.5](#35-example)) |
+| `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md) |
+| `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`) |
+| `<root>\knowledge\` | The knowledge base: the rules every module follows, one file each ([INDEX](../knowledge/INDEX.md)) |
+| `<root>\ui-kit\` | The UI standard every full app copies ([3.9](#39-the-standard-product-ui)) |
+| `<root>\doc-kit\` | The document tools (PDF, Word, video) an app copies when it declares `documents` ([Documents](#documents)) |
+| `<root>\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#37-what-the-platform-gives-the-product)) |
+| `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
+| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat`, `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its [README](../Installer/README.md) |
+| `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
+| `<root>\<Module>\CLAUDE.md` | That module's rules for Claude |
+| `<root>\<Module>\_my_stuff\` | Notes, playbooks, audits and generated docs. Never shipped in an image |
+| `<root>\<Module>\_my_stuff\generated_docs\` | That module's maintainer documentation |
+| `%USERPROFILE%\.claude\CLAUDE.md` | Your global rules |
+| `%USERPROFILE%\.claude\commands\`, `skills\` | The installed commands and skills |
+| `%USERPROFILE%\.claude\projects\<project>\memory\` | Claude's persistent memory for the project |
+| `/var/backups/nxframework/` (server) | Database captures ([5.4](#the-database-capture-tool)) |

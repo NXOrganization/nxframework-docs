@@ -1,0 +1,74 @@
+name: Stores
+archetype: app
+shell: sidebar
+phi: no
+billing: per-seat
+documents: none
+companion: payments (new headless module; Stores calls it for Viva.com payments and, later, certified fiscal documents)
+languages: en, pt-PT (staff); en, pt-PT, es (storefront)
+country: Portugal (EUR, IVA, AT fiscal rules; training-mode receipts for the demo)
+
+Description
+-----------
+A multi-tenant point-of-sale system for grocery chains, at app.<domain>.
+
+1. Tenancy: each tenant is a grocery brand. A brand has any number of stores; a store
+   has any number of cash registers.
+2. Roles: owner, executive and auditor belong to the brand (corporate); manager, cashier,
+   stock associate and driver belong to a store.
+3. Store operations: receiving, stock adjustments and transfers, sales at the register,
+   refunds and voids, shift close-out.
+4. Brand management: daily, weekly and monthly sales and stock levels per store.
+5. Storefront: a public portal where shoppers check availability and buy, with delivery
+   management (picking, drivers, delivery slots).
+6. Grocery specifics: PLUs and barcodes, weighed items, promotions and loyalty.
+
+Roles
+-----
+Owner · 6 · corporate · no · no · users: add any · edit any · remove any · everything, every store · Brand dashboard
+Executive · 5 · corporate · no · no · users: add below · edit below · remove below · reports, stores, settings, every store · Brand dashboard
+Manager · 4 · manager · no · no · users: add Cashier, Stock associate, Driver · edit Cashier, Stock associate, Driver · remove Cashier, Stock associate, Driver · its store: sales, shifts, deliveries, inventory, search · Store dashboard
+Cashier · 2 · cashier · no · no · users: none · its register: sales, refunds up to a limit, its shift close-out, call stock help · POS
+Stock associate · 2 · stock · no · no · users: none · its store: receiving, restocking, counts, transfers, delivery picking, search · Stocking scheduler
+Driver · 2 · driver · no · no · users: none · its store's deliveries assigned to it · Delivery schedule
+Auditor · 1 · corporate · yes · no · users: none · brand dashboard and reports, read only · Brand dashboard
+permission: canVoid · Void sales · void a completed sale · Manager and above
+user section: register · Store · assigned store, register, refund limit
+
+Dashboard
+---------
+sales · sales and refunds today, this week, this month; per store (brand) or per register (store) · Owner, Executive, Auditor, Manager · -
+low stock · items below their reorder level; a count per store for the brand · Owner, Executive, Manager · -
+shifts · open shifts and close-outs; opens the store's shift page · Manager · -
+deliveries · today's delivery slots and their status; opens delivery management · Manager · delivery
+
+Record
+------
+noun: shelf item / shelf items
+title: name, size
+subject: none
+key date: none
+assigned: no
+sku · SKU · text · filter · column
+barcode · Barcode · text · filter · column
+category · Category · enum · filter · column
+store · Store · enum · filter · column
+on hand · On hand · number · - · column
+
+Tenant settings
+---------------
+receipts · Store · receipt header, footer, logo · tenant
+tax · Store · tax rates by category, tax-inclusive pricing · tenant
+limits · Store · stores allowed, registers per store · system
+switch: storefront · Storefront · the public portal and its settings
+switch: delivery · Delivery · picking, dispatch and the driver app
+
+Features to build next
+----------------------
+stores · STR · stores and registers per brand
+inventory · INV · receiving, adjustments, transfers, counts
+jobs · JOB · stocking scheduler: receiving, restocking, counts and picking jobs for stock associates
+sales · SAL · the POS screen (register sales, refunds, voids, my shift), shift close-out
+reports · RPT · brand-level sales and stock dashboards
+storefront · SHOP · public catalogue, availability, checkout (online.<domain>)
+delivery · DLV · delivery management (managers), picking (via JOB), delivery schedule (drivers)
