@@ -118,6 +118,9 @@ needs and, asking first, installs what is missing:
 - Tools `winget` just installed may need a **new window** before they work.
 - **Linux or macOS:** there is no `setenv` script. Install Git, the GitHub CLI, VS Code with the
   Claude Code extension, Node.js LTS and Docker Engine yourself ([4.2](#_42-workstation-and-tools)).
+  Each script has a Linux twin you run with `bash`: `clone.sh` (Linux and macOS),
+  `Installer/devsite.sh` and `Installer/fork.sh` (Linux). Same steps and questions; they name a
+  missing tool instead of installing it.
 
 ### 1.1 How access works
 
@@ -154,13 +157,13 @@ If you got an invite:
 
 | | **clone**: a new project | **devsite**: a second development site | **fork**: another organization takes ownership |
 |---|---|---|---|
-| **Download** | `clone.bat` (Windows) or `clone.sh` (Linux/macOS), repo root | `Installer/devsite.bat` | `Installer/fork.bat` |
-| **What you get** | A fresh **copy** (no `.git`, no link back) with new local keys, which `/use-framework` turns into your own project | A **clone** of the same workspace you push to, plus its secrets and Claude memory | Your org's **own repo** `NEWORG/<repo>` (all branches and tags, rebranded), your workspace, and the owner's notes |
+| **Download** | `clone.bat` (Windows) or `clone.sh` (Linux/macOS), repo root | `Installer/devsite.bat` (Windows) or `Installer/devsite.sh` (Linux) | `Installer/fork.bat` (Windows) or `Installer/fork.sh` (Linux) |
+| **What you get** | A fresh **copy** (no `.git`, no link back) with new local keys and an empty `_handoffs/` mailbox, which `/use-framework` turns into your own project | A **clone** of the same workspace you push to, plus its secrets and Claude memory | Your org's **own repo** `NEWORG/<repo>` (all branches and tags, rebranded), your workspace with an empty `_handoffs/` mailbox, and the owner's notes |
 | **Owner does first** | invites your GitHub account with **Read** access on the repo: **Settings → Collaborators** on GitHub (or one of the other ways in [1.3](#owner-invite-someone-for-a-copy)); no package access, nothing sealed | `devsite seal-secrets` + `devsite publish` once, then `devsite invite <user>` (push access) and grant **Write** on the `devsite-workspace` package (and the app packages they deploy) | `fork stage` → review → `fork seal` → `fork publish-handoff`, then `fork invite <admin>` (read access) and grant **Read** on the `fork-handoff` package |
-| **You run** | `clone.bat [folder]` or `bash clone.sh [folder]` | double-click `devsite.bat` in an empty folder (`devsite setup`) | create the organization `NEWORG`, then `fork take NEWORG` |
-| **Asks you** | the folder for the copy (default `%USERPROFILE%\nxframework`, must be new or empty); the path to your `functionality.txt` (Enter to skip); yes/no to install Git and the GitHub CLI if missing; yes/no before replacing a different `/use-framework` or `/target` you already have | Windows admin prompts for the tools it installs; yes/no to set up WSL 2 and Docker Engine if missing; your GitHub sign-in (browser); the **seal password**; your name and email for git commits, only if git has none | your GitHub sign-in (browser); to **type `NEWORG`** to confirm before anything is pushed; the **seal password** |
+| **You run** | `clone.bat [folder]` or `bash clone.sh [folder]` | double-click `devsite.bat` in an empty folder (`devsite setup`), or `bash devsite.sh` | create the organization `NEWORG`, then `fork take NEWORG` (`bash fork.sh take NEWORG` on Linux) |
+| **Asks you** | the folder for the copy (default `%USERPROFILE%\nxframework`, must be new or empty); the path to your `functionality.txt` (Enter to skip); the **security officers**, who get security and breach alerts (one or more emails, comma-separated; default your git email); yes/no to install Git and the GitHub CLI if missing; yes/no before replacing a different `/use-framework` or `/target` you already have | Windows admin prompts for the tools it installs; yes/no to set up WSL 2 and Docker Engine if missing; your GitHub sign-in (browser); the **seal password**; your name and email for git commits, only if git has none | your GitHub sign-in (browser); to **type `NEWORG`** to confirm before anything is pushed; the **seal password**; your organization's **security officers** (one or more emails, comma-separated; the owner's are refused) |
 | **Does** | checks your access to `nxproject/nxframework`, downloads it and removes `.git` (a copy, not a checkout), generates the local secret keys, installs the two framework commands, offers to set up the local Docker engine (WSL 2 with Ubuntu, Docker Engine inside it) | installs Git, GitHub CLI, VS Code and Node.js; checks your access; clones the repo and the Claude config; sets up Docker Engine inside WSL 2; downloads the sealed workspace bundle and unseals it | mirrors the repo into `NEWORG` (all branches and tags, a `fork-base` tag), rebrands it to `NEWORG`, commits and pushes, clones it, downloads the sealed hand-off and puts it in place |
-| **Creates** | the copy (`workspace.json` gets `"clonedFrom"` and `"clonedCommit"`); `Installer\secrets.env` with only the generated keys filled; `/use-framework` and `/target` in `%USERPROFILE%\.claude\commands` (an older one kept as `<name>.md.bak-<date>`) | the workspace at `C:\<WS_NAME>`; `%USERPROFILE%\.claude` (config and Claude memory); `Installer\secrets.env`; desktop shortcuts and `all-projects.code-workspace` | the workspace at `<drive>:\<WS_NAME>`; Claude memory under `%USERPROFILE%\.claude\projects`; `fork-export\received-<date>\` beside it with `secrets.env.template`, `SECRET_FILES.md`, `FORK_MANIFEST.txt` and `REVIEW.txt` (outside the repo) |
+| **Creates** | the copy (`workspace.json` gets `"clonedFrom"` and `"clonedCommit"`); `Installer\secrets.env` with only the generated keys and `SECURITY_OFFICER_EMAILS` filled; `/use-framework` and `/target` in `%USERPROFILE%\.claude\commands` (an older one kept as `<name>.md.bak-<date>`) | the workspace at `C:\<WS_NAME>`; `%USERPROFILE%\.claude` (config and Claude memory); `Installer\secrets.env`; desktop shortcuts and `all-projects.code-workspace` | the workspace at `<drive>:\<WS_NAME>`; Claude memory under `%USERPROFILE%\.claude\projects`; `fork-export\received-<date>\` beside it with `secrets.env.template`, `SECRET_FILES.md`, `FORK_MANIFEST.txt` and `REVIEW.txt` (outside the repo) |
 | **Out of band** | nothing | the seal password | the seal password |
 | **Then** | open the folder in VS Code and run **`/use-framework`** ([chapter 2](#_2-setting-up-your-project)); it writes **`TO_DO.md`**, every manual step left | use `C:\<WS_NAME>\Installer\devsite.bat` from now on; `devsite sync` keeps both sites current | run `devsite.bat setup`, then fill `Installer\secrets.env` from the template and `SECRET_FILES.md` |
 | **Steps** | [1.3](#_13-clone-a-new-project-of-your-own) | [1.4](#_14-devsite-a-second-development-site) | [1.5](#_15-fork-another-organization-takes-ownership) |
@@ -208,6 +211,11 @@ You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
    - It offers to install Git and the GitHub CLI with `winget` if they are missing, and asks
      first.
    - It asks for the path to your product spec. Press Enter to skip.
+   - It asks for the **security officers**: who gets security and breach alerts
+     (`SECURITY_OFFICER_EMAILS`). Give one or more emails, comma-separated; Enter takes the
+     default (your git email), or skips when there is none, and `/use-framework` asks again.
+     An entry that is not an email address is asked again. `CLONE_SECURITY_OFFICERS=a@x,b@y`
+     answers without asking.
 5. What it does, in order:
    1. checks Git and the GitHub CLI;
    2. signs you in to GitHub in your browser if you are not signed in (`gh auth login --web`),
@@ -220,12 +228,15 @@ You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
    5. records `"clonedFrom"`, `"clonedAt"` and `"clonedCommit"` (the exact commit copied, from
       which `/framework-update` later starts, [2.14](#_214-framework-updates)) in `workspace.json`
       instead of the owner's `masterPath` (it stays `"skeleton": true`);
-   6. puts your spec in `Product\functionality.txt`, or keeps the placeholder;
-   7. creates `Installer\secrets.env` from `secrets.env.template` and fills **only the locally
+   6. empties the handoff mailbox: `_handoffs/` keeps `README.md` and an empty `INDEX.md`, so no
+      handoff history comes with the copy;
+   7. puts your spec in `Product\functionality.txt`, or keeps the placeholder;
+   8. creates `Installer\secrets.env` from `secrets.env.template` and fills **only the locally
       generated keys** with new random values (the same keys and sizes the installer mints,
-      plus the Inbox's VAPID key pair). Values are never shown. Your identity and every
-      third-party credential (GitHub, Stripe, Cloudflare, Anthropic, S3, SMTP) stay empty;
-   8. installs the two framework commands Claude Code needs, `/use-framework` and `/target`,
+      plus the Inbox's VAPID key pair), and `SECURITY_OFFICER_EMAILS` with your answer. Values
+      are never shown. Your identity and every third-party credential (GitHub, Stripe,
+      Cloudflare, Anthropic, S3, SMTP) stay empty;
+   9. installs the two framework commands Claude Code needs, `/use-framework` and `/target`,
       into `%USERPROFILE%\.claude\commands`, only if they are not there. If a different version
       is there, it asks before replacing it and keeps the old one as `<name>.md.bak-<date>`.
       Nothing else in that folder is touched.
@@ -237,7 +248,10 @@ You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
 `Installer\devsite.bat` sets up, and keeps in sync, a second development site of a project, so
 two sites work on the same code at the same time. (Someone who only wants a copy of the code
 uses clone instead, [1.3](#_13-clone-a-new-project-of-your-own).) Only the workspace root (the
-folder that holds `Installer`) is shared; nothing outside it is.
+folder that holds `Installer`) is shared; nothing outside it is. On Linux, use
+`Installer/devsite.sh` (`bash devsite.sh [mode]`): the same modes and sealed files, with this
+machine's Docker Engine; the steps below are written for Windows
+([reference/DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md) lists the differences).
 
 | What | How it moves |
 |---|---|
@@ -314,8 +328,9 @@ troubleshooting table are in
 
 A fork is a one-time handover: the new organization gets its own independent copy of all code
 and development notes, under its own GitHub organization, registry, secrets and servers. After
-it, nothing is synced. `Installer\fork.bat` does the mechanical work; `NEWORG` stands for the
-receiving organization.
+it, nothing is synced. `Installer\fork.bat` (on Linux `Installer/fork.sh`, run with `bash`) does
+the mechanical work; `NEWORG` stands for the receiving organization. The fork starts with an
+empty `_handoffs/` mailbox: the owner's handoff files do not go with it.
 
 | | devsite (new developer) | fork (new organization) |
 |---|---|---|
@@ -338,9 +353,9 @@ By invitation (the default), in order:
    and `fork invite <admin>`, and grant **Read** on the page it prints
    ([6f](reference/FORK_PLAYBOOK.md#_6f-publish-and-invite-way-a)).
 4. **Owner:** give the seal password by phone or another channel, never by email.
-5. **Receiving admin:** accept the invitation, download `Installer/fork.bat` from the repo page
-   into any folder, and run `fork take NEWORG --plan`, then `fork take NEWORG`; then
-   `devsite.bat setup`; fill the keys listed in `fork-export\FORK_TODO.md` with your own accounts;
+5. **Receiving admin:** accept the invitation, download `Installer/fork.bat` (or
+   `Installer/fork.sh`) from the repo page into any folder, and run `fork take NEWORG --plan`,
+   then `fork take NEWORG`; then `devsite.bat setup` (or `bash devsite.sh setup`); fill the keys listed in `fork-export\FORK_TODO.md` with your own accounts;
    images and server ([Phase 7](reference/FORK_PLAYBOOK.md#phase-7-receiving-org-bring-up-receiving-lead)).
 6. **Both:** `fork verify NEWORG`, then separate: access removed, the hand-off package deleted,
    handed-over credentials rotated ([Phases 8 and 9](reference/FORK_PLAYBOOK.md#phase-9-separate)).
@@ -349,8 +364,10 @@ By invitation (the default), in order:
 settings (targets, `PRODUCT_MODE`, …) and fingerprints, never a secret value. `fork take` (and
 `fork receive`) builds `Installer\secrets.env` the way `/use-framework` does: every generated key
 (the `NXS_*` pair keys, `CERBERUS_DATA_KEY`, the database passwords, …) minted fresh, the identity
-set to `NEWORG`, and every third-party credential (Stripe, Cloudflare, Anthropic, S3, SMTP, the
-deploy key, …) left empty and listed in `fork-export\FORK_TODO.md`. It refuses to finish while any
+set to `NEWORG`, the **security officers** asked for (one or more emails, comma-separated;
+`FORK_SECURITY_OFFICERS` answers without asking), and every third-party credential (Stripe,
+Cloudflare, Anthropic, S3, SMTP, the deploy key, …) left empty and listed in
+`fork-export\FORK_TODO.md`. It refuses to finish while any
 value equals one of the owner's, and prints key names only. Handing over a credential the new
 organization must keep sharing is the owner's explicit choice (`FORK_HAND_OVER`, then a rotation on
 the owner's side): [Phase 6](reference/FORK_PLAYBOOK.md#_6a6d-stage).
@@ -373,7 +390,7 @@ handover.
   checks the file before reading it and stops on a bad line, naming the line and the key
   (never the value).
 - **The three scripts are stored byte for byte (CRLF)** in the repo, so the raw download runs as
-  it is.
+  it is. Their Linux twins (`clone.sh`, `Installer/devsite.sh`, `Installer/fork.sh`) are LF.
 - **A project made from the framework keeps all three.** `/use-framework` points them at the
   project's own repo, so the project can hand out copies, add development sites and hand itself
   to another organization the same way. In a copy of a project (not of the framework),
@@ -860,6 +877,10 @@ Description
 What the product is for, who uses it, the tenant model, the roles, the screens and
 workflows, the data it holds, and anything it must never do. Numbered lists work well.
 
+Every product is **multi-tenant**. If yours serves a single organization ("no tenants"), say
+so: it is built exactly like any other, with one tenant created at setup, so adding a second
+tenant later needs no change ([knowledge/tenancy.md](../knowledge/tenancy.md)).
+
 Roles
 -----
 role · rank · class · read-only? · relay? · users: add <roles> · edit <roles> · remove <roles> · sees / does · lands on
@@ -939,13 +960,22 @@ manage no one. The full rule is knowledge/users-and-roles.md.
 #### Documents
 
 If the product works with documents, list the kinds in the `documents` header line. Each one
-adds a ready-made tool from the framework's **document kit** (`doc-kit\`), copied into the app:
+adds a ready-made tool from the framework's **document kit** (`kits\doc-kit\`), copied into the app.
+Only the kinds you list are copied, so the app's image carries no tool it does not use:
 
 - `pdf`: view PDFs and fill in PDF forms, with the record's values one click away, checks on
   each field, and a list of what is still missing.
 - `docx`: edit Word documents in the browser, insert the record's values, and fill templates
   (`{{field}}` placeholders) from a record.
 - `video`: play videos, with captions.
+- `mcp`: let AI agents read the documents. Every document of a record also gets a Markdown
+  text, kept up to date as documents are saved, renamed or deleted. An AI client (your own app's
+  assistant, or Claude connected with a short-lived token the app gives a user with the
+  `ai_documents` permission) lists and reads them over MCP, one record at a time, with the same
+  access checks and audit as a person opening the record. A scanned PDF with no text layer is
+  reported as needing OCR, and a text made from an older version is marked stale. The code comes
+  from the **MCP kit** (`kits\mcp-kit\`); the rule is
+  knowledge/document-mcp.md.
 
 Documents belong to a record (or are templates). They are saved back automatically. Every
 save keeps the previous version. If two people edit the same document, the second is told
@@ -1212,7 +1242,7 @@ Never build these yourself:
 | Files | the S3 port the scaffold wires | write user files to the container's disk |
 | Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy) | run a database of your own, or keep tenants apart only by a field |
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
-| Talking to another module | a **signed** request (`nx-hmac v2`, from `service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
+| Talking to another module | a **signed** request (`nx-hmac v2`, from `kits/service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
 
 **How module-to-module calls are protected.** Each pair of modules that talk (the product and
 Support, the product and Cerberus, mail and Support, …) has its own secret, made and pinned by
@@ -1249,15 +1279,15 @@ reaching into each other's folders.
 
 ### 3.9 The standard product UI
 
-Every full app follows one UI standard, kept at the root in `ui-kit/`:
+Every full app follows one UI standard, kept at the root in `kits/ui_default/`:
 
-- **`ui-kit/UI_GUIDELINES.md`** — layout for both shells, theme tokens (light and dark), controls and
+- **`kits/ui_default/UI_GUIDELINES.md`** — layout for both shells, theme tokens (light and dark), controls and
   input formats, the two-level validation, toasts and save states, writing style, records and
   submissions, roles, privacy on screen and print.
-- **`ui-kit/cc-notify.js`** — the one popup engine: toasts, confirm and prompt dialogs, with the small
+- **`kits/ui_default/cc-notify.js`** — the one popup engine: toasts, confirm and prompt dialogs, with the small
   API `nx.alert(msg, type)` and `await nx.confirm(msg, { ok, type })`. The browser's `alert`, `confirm`
   and `prompt` are never used.
-- **`ui-kit/cc-assist.js`** — the **assist button**: one floating bell, bottom right, on every
+- **`kits/ui_default/cc-assist.js`** — the **assist button**: one floating bell, bottom right, on every
   page. It shows the user's **notifications** (unread count, open the linked record, send a
   message, urgent items to acknowledge) and **help for the page being shown**: a description of
   every field and button on it, with search, "Show me" and "Point at it". Each page writes its
@@ -1265,8 +1295,14 @@ Every full app follows one UI standard, kept at the root in `ui-kit/`:
   description (knowledge/assist-button.md).
 
 `/new-module` copies the kit into each full app (`ui/shared/`; rule knowledge/ui-kit.md), writes the rule into the app's
-`CLAUDE.md` and adds a drift test. To change the standard, edit `ui-kit/` and re-copy it into each app;
+`CLAUDE.md` and adds a drift test. To change the standard, edit `kits/ui_default/` and re-copy it into each app;
 never edit an app's copy. Support and Cerberus keep their own consoles.
+
+All the kits live in `kits/` at the root (kits/README.md). A module copies **only
+the kit parts it uses**, names them in its `CLAUDE.md` under *Kits used*, and its image carries
+nothing else from a kit: a headless service has no UI kit, an app without `docx` has no Word editor
+or document fonts, and no kit tests, docs or build sources ever ship
+(knowledge/kits-in-image.md).
 
 ### 3.10 Changing your mind later
 
@@ -1510,8 +1546,9 @@ Claude read the playbook first.
   failure.
 - **Audit fixes** are marked `Fixed` only after the failure scenario has been re-run and no longer
   fires. Otherwise they are `Fixed (unverified)`.
-- **The kits have their own tests**: `node --test ui-kit/tests`, `node --test doc-kit/tests` and
-  `node --test service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
+- **The kits have their own tests**: `node --test kits/ui_default/tests`, `node --test kits/doc-kit/tests`,
+  `node --test kits/mcp-kit/tests` and
+  `node --test kits/service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
   file differs from the kit, and `check-help`, which fails while any field or button has no help.
   Change a kit in the kit folder, run its tests, then re-copy it into the apps; never edit an app's
   copy. `/audit-codebase` run from inside a kit folder audits just that kit.
@@ -2092,7 +2129,7 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\TO_DO.md` | Every manual step still open (written by `/use-framework`) |
 | `<root>\README.md` | The repo's front page: how to get in, and where to start |
 | `<root>\setenv.bat` | Prepares a Windows machine: checks for and installs the tools ([chapter 1](#_1-getting-the-framework)) |
-| `<root>\clone.bat`, `clone.sh` | A fresh copy for a new project ([1.3](#_13-clone-a-new-project-of-your-own)) |
+| `<root>\clone.bat`, `clone.sh` | A fresh copy for a new project, Windows and Linux/macOS ([1.3](#_13-clone-a-new-project-of-your-own)) |
 | `<root>\Documentation\USER_GUIDE.md` | This guide |
 | `<root>\Documentation\index.html`, `.nojekyll` | A [docsify](https://docsify.js.org) viewer that serves the Documentation folder as a website (e.g. GitHub Pages), opening on this guide |
 | `<root>\.github\workflows\publish-docsify.yml` | GitHub Action: on every push to `main` that touches `Documentation/`, copies that folder (and nothing else) into the public Pages repo `nxproject/nxframework-docs` (site: https://nxproject.github.io/nxframework-docs/), then fixes the copy's links for docsify: links that leave `Documentation/` or point into the private repo keep their words but lose the link, subfolder links and numbered-heading anchors are corrected, folders get an index page, and missing targets are reported as warnings. Needs the Actions secret `PAGES_DEPLOY_TOKEN` (a fine-grained PAT with Contents read/write on that repo only) |
@@ -2100,13 +2137,15 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
 | `<root>\Documentation\examples\` | Worked examples: [stores/](examples/stores/), a whole first project from spec to build plan ([3.5](#_35-example)) |
 | `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md) |
-| `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`) |
+| `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`); empty in a new clone or fork |
 | `<root>\knowledge\` | The knowledge base: the rules every module follows, one file each (INDEX) |
-| `<root>\ui-kit\` | The UI standard every full app copies ([3.9](#_39-the-standard-product-ui)) |
-| `<root>\doc-kit\` | The document tools (PDF, Word, video) an app copies when it declares `documents` ([Documents](#documents)) |
-| `<root>\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
+| `<root>\kits\` | The kits modules copy, each module only the parts it uses (README) |
+| `<root>\kits\ui_default\` | The default UI kit every full app copies ([3.9](#_39-the-standard-product-ui)) |
+| `<root>\kits\doc-kit\` | The document tools (PDF, Word, video) an app copies when it declares `documents` ([Documents](#documents)) |
+| `<root>\kits\mcp-kit\` | The Markdown text of every record document and the MCP server AI agents read it through, copied when an app declares `mcp` ([Documents](#documents)) |
+| `<root>\kits\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
-| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat`, `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
+| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\<Module>\CLAUDE.md` | That module's rules for Claude |
 | `<root>\<Module>\_my_stuff\` | Notes, playbooks, audits and generated docs. Never shipped in an image |

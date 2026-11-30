@@ -30,6 +30,19 @@ The repo is `github.com/<ORG>/<REPO>`, the Claude config repo is `<ORG>/<REPO>-c
 the top of devsite.bat are only the defaults for a first run at a new site, before the clone
 has brought `workspace.json`. A missing file or key keeps the default.
 
+**On Linux: `Installer/devsite.sh`.** The same modes, prompts, files and sealed format, so a
+Linux site and a Windows site unseal each other's `secrets.env.sealed`. Run it with
+`bash devsite.sh [mode]` (no mode = `setup`). The differences:
+
+- Docker is this machine's Docker Engine (`docker info` must work), not WSL 2. A missing tool
+  is named with an install hint; nothing is installed for you.
+- The root, when the script is not in `<root>/Installer`, is `~/<WS_NAME>`.
+- `shortcuts` writes XDG `.desktop` launchers to the desktop folder (`SC_DIR` overrides).
+- Node.js does the sealing, so `node` is needed for `seal-secrets` and `unseal-secrets`.
+- The Claude config's drive-letter filter (`ccdrive`) is a pass-through: Windows paths in that
+  repo stay as they are. A Linux site's Claude memory is keyed by its absolute path, so memory
+  moves between sites whose roots match (`/x/y` on Linux matches `<drive>:\x\y` on Windows).
+
 ---
 
 ## Where the workspace goes

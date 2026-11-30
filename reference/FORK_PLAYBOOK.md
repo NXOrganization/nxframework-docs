@@ -30,7 +30,8 @@ anything without affecting the other.
 | Servers | Owner's | Own |
 | After the handover | `devsite sync` every day | Independent. Their copy of devsite.bat serves their own developers. |
 
-`Installer\fork.bat` does the mechanical work; this playbook says when to run each command,
+`Installer\fork.bat` (on Linux its twin `Installer/fork.sh`, run as `bash fork.sh <mode>`: the same
+modes, prompts and hand-off format) does the mechanical work; this playbook says when to run each command,
 and covers the decisions and reviews no script should make for you. Throughout,
 **`NEWORG`** stands for the receiving GitHub organization.
 
@@ -83,8 +84,10 @@ Settle these before running any command. The defaults are the recommended choice
 | **Claude config**, `CLAUDE_REPO` in devsite.bat | `nxproject/nxframework-claude-config`: global CLAUDE.md, commands, skills, and their generated docs. Optional: when it does not exist, fork.bat notes it and skips it. | **Yes** |
 | **Not part of the workspace** | Every other repo of the source owner, anything outside the workspace root, and any side project listed in `$Personal` in fork.bat (empty by default) | **No.** Confirm this list. |
 
-Outside git, the fork gets `_archive`, the root files and `_handoffs` files git does not track, the
-git-ignored notes inside the repo, and the Claude project memory (Phase 6). It does **not** get anything
+Outside git, the fork gets `_archive`, the root files git does not track, the
+git-ignored notes inside the repo, and the Claude project memory (Phase 6). It starts with an **empty
+`_handoffs/`** mailbox: the rebrand commit keeps `README.md`, resets `INDEX.md` to its empty table
+and deletes every other handoff file (`completed/` too); the hand-off carries none. It does **not** get anything
 outside the workspace root, `sync.ffs_db`, the owner's `*.sealed` files, or anything else in `~\.claude`
 such as credentials, settings and transcripts.
 
@@ -366,6 +369,8 @@ looks for the images there, so `fork rebrand` also sets, in `work\<REPO>`:
 | `Installer\devsite.bat` | `set "GHCR_NS=NEWORG"` and `set "IMAGE_PREFIX="` |
 | `workspace.json` | `"ghcrNamespace": "NEWORG"` and `"imagePrefix": ""` (`githubOrg` is one of the forms above) |
 | `Installer\fork.bat` | `$DefaultImages = 'ghcr.io/NEWORG/'` (its `$DefaultSource` is a bare `<ORG>/<REPO>`, one of the forms above), so the fork's own `fork take` starts from the fork |
+| `Installer/devsite.sh`, `Installer/fork.sh` | `DEFAULT_IMAGES="ghcr.io/NEWORG/"` (their `DEFAULT_SOURCE` is a bare `<ORG>/<REPO>`) |
+| `_handoffs/` | Emptied: `README.md` kept, `INDEX.md` reset, every other file deleted |
 
 Check both in the diff. The receiving org sets the same values in its `secrets.env` in phase 7.
 
@@ -441,7 +446,7 @@ It builds `fork-export\handoff`:
 
 | In `handoff\` | Contents | Left out automatically |
 |---|---|---|
-| `workspace\` | `_archive`, plus the root files and `_handoffs` files git does not track (the tracked ones are already in the fork) | Handoff files and `INDEX.md` rows for the personal stacks; `sync.ffs_db`, `.claude-session`, `all-projects.code-workspace`, the owner's `*.sealed` files, `_my_stuff` |
+| `workspace\` | `_archive`, plus the root files git does not track (the tracked ones are already in the fork) | `_handoffs` (the fork starts with an empty mailbox); `sync.ffs_db`, `.claude-session`, `all-projects.code-workspace`, the owner's `*.sealed` files, `_my_stuff` |
 | `repo-files\<REPO>\` | Any file in the workspace repo that git ignores and that might matter (a safety net: the notes are in git), at its path under the root | Secrets, keystores, build output, office lock files, root machine files (`all-projects.code-workspace`, `fork-export\`, `.use-framework\`, `*.sealed`), and **runtime data**: the data stores of a local run (`storage\`, `data\`, `uploads\`), which can hold client documents |
 | `claude-memory\` | The Claude memory of every project under the workspace root, without the drive letter | Folders listed in `$MemoryExclude` (empty by default) |
 | `secrets.env.template` | Every key in `Installer\secrets.env`, with **no values** | Keys of the personal stacks |
@@ -464,8 +469,7 @@ It then prints `REVIEW.txt`. **Work through every item before sealing.** The che
   ones, and remove each deleted file's line from that folder's `MEMORY.md`.
 - **The template's comment lines.** A comment can quote an old value or name a personal stack.
   The checklist gives the line numbers to look at first.
-- **Client data.** Skim `_handoffs` and the memory for names, case details or log
-  lines, and remove them.
+- **Client data.** Skim the memory for names, case details or log lines, and remove them.
 - **Handed-over values**, only if you set `FORK_HAND_OVER`: keep only what the new organization
   must go on sharing with you, and plan the rotation on your side (Phase 9).
 
@@ -558,6 +562,9 @@ fork take NEWORG --plan
 fork take NEWORG
 ```
 
+On Linux, download `Installer/fork.sh` instead and run `bash fork.sh take NEWORG`: it needs Git,
+the GitHub CLI, Node.js and this machine's Docker Engine, and puts the workspace in `~/<WS_NAME>`.
+
 Type `NEWORG` to confirm. It needs Git and the GitHub CLI (`winget install --id Git.Git -e`,
 `GitHub.cli`). For the hand-off package it uses Docker Engine inside WSL 2: a lone fork.bat
 fetches `Installer\wsl-docker.ps1` from the source repo, which offers to set up WSL and Docker
@@ -567,7 +574,7 @@ differ), pulls `nxframework_fork-handoff`, asks for the **seal password** (from 
 phone, never by email) and puts the hand-off in place exactly as `fork receive` does (the
 table below). If the package is not published yet, or you have no Read on it, it says so; run
 `fork take NEWORG` again later — the finished steps are skipped. Then run
-`<root>\Installer\devsite.bat setup` (tools, Claude config, shortcuts) and continue with step 3.
+`<root>\Installer\devsite.bat setup` (on Linux `bash <root>/Installer/devsite.sh setup`: tools, Claude config, shortcuts) and continue with step 3.
 
 **Way B — the older route:**
 
@@ -591,7 +598,7 @@ table below). If the package is not published yet, or you have no Read on it, it
    missing. `<root>\workspace.json` came with the clone and already names `NEWORG`, with an empty
    `imagePrefix` (phase 4a and 4b). Generate your own deploy key, then
    run `Installer\deploy.ps1 setup-key`. Create the per-project files listed in `SECRET_FILES.md`.
-4. **Your own devsite bundle.** Run `devsite seal-secrets` with your own password, then `devsite publish`. From now on NEWORG's developers get the code (with `_handoffs` and the notes) through git, and the secrets, the
+4. **Your own devsite bundle.** Run `devsite seal-secrets` with your own password, then `devsite publish`. From now on NEWORG's developers get the code (with the notes, and `_handoffs` from here on) through git, and the secrets, the
    Claude memory and any untracked root files through devsite, as described in [1.4 in the user guide](USER_GUIDE.md#_14-devsite-a-second-development-site).
 5. **Images.** Run `/make-it-so` in each module.
    On each new package at `github.com/orgs/NEWORG/packages`, turn on **Inherit access from source repository**.
@@ -604,7 +611,7 @@ It unpacks the file into `fork-export\received-<date>` (beside the root), then p
 
 | Part | Goes to |
 |---|---|
-| `_archive`, and the untracked root files and `_handoffs` files | `<root>` |
+| `_archive`, and the untracked root files | `<root>`. `_handoffs/` is reset to empty (a hand-off from an older fork.bat may still carry handoff files) |
 | The repo's git-ignored files (`repo-files\<REPO>\…`) | The same paths under `<root>`, which is the clone |
 | Claude memory | `%USERPROFILE%\.claude\projects`, under this machine's drive letter, with the paths inside the files changed to match |
 | `secrets.env.template`, `SECRET_FILES.md`, `FORK_MANIFEST.txt`, `HANDOFF_MANIFEST.txt`, `REVIEW.txt` | Left in the unpacked `fork-export\received-<date>` folder, outside the repo, so no commit can pick them up. Delete that folder once `secrets.env` is filled in. |
@@ -620,6 +627,7 @@ After placing the hand-off (or, when there is none yet, straight after the clone
 |---|---|
 | Every generated secret: each `NXS_<CALLER>__<CALLEE>_SECRET` (64 hex) with its `_KEY_ID` = `<caller>-<callee>-<yyyymmdd>` and empty `_PREV_` keys; `SUPPORT_PROVISIONING_KEY`, `CERBERUS_DATA_KEY`, `SUPPORT_PII_KEY`, `MAIL_INBOX_INTERNAL_SECRET` (64 hex); `CERBERUS_PG_PASSWORD`, `CERBERUS_ADMIN_SECRET`, `SUPPORT_DB_PASSWORD`, `SUPPORT_DB_ROOT_PASSWORD`, `PRODUCT_DB_PASSWORD`, `PRODUCT_JWT_SECRET`, `CRB_PRODUCT_INBOUND_SECRET`, `CRB_PRODUCT_OUTBOUND_SECRET`, `HEALTH_MONITOR_API_KEY`, `AUTOFIX_RUNNER_API_KEY`, `MAIL_SMTP_PASS_*` (48 hex); the VAPID pair | **Minted fresh** |
 | `GHCR_NAMESPACE`, `GITHUB_ORG`, `GITHUB_REPO`, `IMAGE_PREFIX` | NEWORG, NEWORG, `<REPO>`, empty |
+| `SECURITY_OFFICER_EMAILS` (who gets security and breach alerts) | **Asked:** one or more emails, comma-separated; default the admin email, else your git email. The owner's value is refused. `FORK_SECURITY_OFFICERS=a@x,b@y` answers without asking; Enter with no default leaves it empty, listed in `FORK_TODO.md` |
 | The settings in `secrets.settings.env` | Carried as they were |
 | Opt-in hand-over (`secrets.handover.env`) | The owner's value, listed in `FORK_TODO.md` to replace |
 | Everything else — Stripe, QuickBooks, Cloudflare, Turnstile, Anthropic, S3, SMTP, `GHCR_USER` / `GHCR_TOKEN`, `DEPLOY_PASSWORD`, webhook URLs, the owner's domains, hosts and contacts | **Empty**, listed by name in `fork-export\FORK_TODO.md` |

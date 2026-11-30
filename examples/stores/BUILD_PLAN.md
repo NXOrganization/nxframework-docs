@@ -92,7 +92,7 @@ it to `stores` would touch every list below for no gain).
 | `<billing>` | **Cerberus** (`http://cerberus-app:3000` in-cluster) | Billing client, events, lockout. Its API: `Cerberus/_my_stuff/generated_docs/`. Also the model for a Postgres-backed Node service. |
 | Support | **Support** | Error intake. Port `Support/server/auth/localBypass.js` (local sign-in code). |
 
-Kits copied byte for byte: `ui-kit/` (popups, assist button, help) and `service-kit/nx-hmac.cjs`.
+Kits copied byte for byte: `kits/ui_default/` (popups, assist button, help) and `kits/service-kit/nx-hmac.cjs`.
 
 ---
 
@@ -472,11 +472,11 @@ New rules to write: `store-scope` (Phase 0), `storefront` (before SHOP).
 | 8 | search-kindex | `library/kindex_fields.js` (§4); generated upper-case columns + pattern indexes; anchored tokens (100 chars / 8 tokens); scope (tenant ∩ enabled types ∩ store) before limit; bounds; 5 s; audited reads; the six endpoints; one-call create; `ui/search` with its three states. Shelf items only (§3.3). |
 | 9 | dashboard | Landing per role (D4) with a fallback; one dashboard, brand or store scope by class; base widgets + §4 widgets; one aggregate per count, with the list's scope; no polling; failed loads never zero. |
 | 10 | tenant-settings | `ui/object_site` + `cc-section-codes.js` + `SECTION_CODES.md`; base + receipts/tax/limits; `limits` is `system`; switches `storefront` and `delivery` in `cc-function-switches.js`, enforced server-side; hide-never-remove; cross-tenant edits need a reason + step-up + an audit row; `services/siteSettings.js`. Editors: Owner and user managers (rule). Restrict Manager to view only, since their user rights make them user managers. |
-| 11 | ui-kit | Copy the kit byte for byte; never `alert/confirm/prompt`; build to `ui-kit/UI_GUIDELINES.md`. The POS screen follows the same tokens and controls, with large touch targets. |
+| 11 | ui-kit | Copy the kit byte for byte; never `alert/confirm/prompt`; build to `kits/ui_default/UI_GUIDELINES.md`. The POS screen follows the same tokens and controls, with large touch targets. |
 | 12 | assist-button | One bell in the shell, after sign-in; Notifications + Help; `data-help` + `help.js` **in en and pt** for every field and button; `notificationKinds.js` (low stock, job assigned, delivery assigned, shift close-out due, lockout, and the urgent `stock_help` of O2 with its escalation sweep); no relay roles. |
 | 17 | storage | `STORAGE_DRIVER=s3`, bucket `product`, overlay model; no user files on disk (receipt logos, item images). |
 | 18 | error-reporting | `nx.reportHandled` → `/api/support/report` → Support, signed with `NXS_PRODUCT__SUPPORT`, `from_system:'product'`; `errorScrub.js` on every egress (shopper and loyalty PII included); 5xx and unhandled rejections forwarded; catch markers + `lint:catches`. |
-| 19 | service-auth | `service-kit/nx-hmac.cjs` (drift test); sign product → Support and product → Cerberus; verify Cerberus → product (`X-Accounting-Signature`, v2 additive); raw body reserved; replay store in Postgres (§5 mapping). |
+| 19 | service-auth | `kits/service-kit/nx-hmac.cjs` (drift test); sign product → Support and product → Cerberus; verify Cerberus → product (`X-Accounting-Signature`, v2 additive); raw body reserved; replay store in Postgres (§5 mapping). |
 | 20 | tenant-billing | Zero Stripe. A fail-soft client to entity `product`; `POST /api/accounting/events` pre-auth, raw body, HMAC; graduated per-seat pricing with a `basis` on every figure (O6); read-only-degrade gate (402 on writes, reads pass, 60 s fail-open cache, billing status + logout always reachable). **The POS must be told plainly when the brand is in read-only degrade**, because sales are writes. `Site` billing fields are `system`; provision on create, close on teardown. |
 | 22 | platform-registration | Mostly update in place (§7), plus the database (Phase 1) and the storefront vhost (SHOP). |
 

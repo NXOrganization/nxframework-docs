@@ -58,8 +58,9 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `Installer/`, `router/`, `Support/`, `Cerberus/`, `mail/`, `Product/` | The modules (folders, not repos). Each has a `CLAUDE.md` (rules for working in it), its own `.gitignore` / `.gitattributes` (git applies them inside the folder), and `_my_stuff/generated_docs/` (maintainer docs from `/document-codebase`). Each image is built from its module folder. The product folder's name is `workspace.json` `product.folder`. |
 | `Documentation/` | `OVERVIEW.md`, `USER_GUIDE.md` (one guide, five chapters: getting the framework, setting up your project, creating the application, working with it, operations), this `MAINTAINERS_GUIDE.md`, `examples/` (worked examples kept as written on their day, e.g. `stores/`: a whole first project from spec to build plan, linked from user guide §3.5), and `reference/` (`DEVSITE_REFERENCE.md`, `FORK_PLAYBOOK.md`, `CLOUDFLARE_SETUP.md`, `SHARE_TUNNEL.md`), linked from the guide only where a deep dive is needed. |
 | `setenv.bat` | Prepares a Windows machine before `clone.bat`: checks for and (asking first) installs Git, the GitHub CLI, VS Code with the Claude Code extension, Node.js LTS, optionally Chrome, and WSL 2 with Docker Engine (its Docker step follows `Installer/wsl-docker.ps1`: keep them in step). `setenv.bat check` only reports. Stored CRLF byte for byte (`-text`), like `clone.bat`. |
-| `clone.bat` | Gives an invited person a fresh, detached copy with new local keys (user guide chapter 1). Stored CRLF byte for byte (`-text`), because it is downloaded raw from the repo page. |
+| `clone.bat`, `clone.sh` | Gives an invited person a fresh, detached copy with new local keys, an empty `_handoffs/` and the security officers they name (user guide chapter 1). `clone.sh` is the Linux/macOS twin. `clone.bat` is stored CRLF byte for byte (`-text`), because it is downloaded raw from the repo page; `clone.sh` is LF (`*.sh`). |
 | `Installer/devsite.bat`, `Installer/fork.bat` | A second development site, and another organization taking its own copy. Both are reached the same way as `clone.bat` (a GitHub invite, then a raw download from the repo page), so both are stored CRLF byte for byte too (`-text` in `Installer/.gitattributes` and the root one). There is deliberately no root copy or wrapper: one source each, linked from `README.md`. |
+| `Installer/devsite.sh`, `Installer/fork.sh` | Their Linux twins, siblings in `Installer/` (still no root copy): the same modes, prompts, refusals and file formats, so a sealed file made on one system opens on the other. Each is a bash stub plus a Node.js section (the `.bat` files embed PowerShell the same way). fork.sh reads `devsite.bat`'s `set` lines, the one source of the repo list and identity defaults. A change to a `.bat` goes into its `.sh` twin in the same commit. LF (`*.sh`). |
 | `Installer/wsl-docker.ps1` | The Docker engine for every Windows tool: Docker Engine inside WSL 2, set up when missing (Docker Desktop is not needed). |
 | `Installer/image-freshness.ps1` | The image check `deploy.ps1` runs before an install that pulls (and as `check-images`): for each module image under the environment's tag, the build commit (`NX_COMMIT`, or the `git-<sha>` tag on the same digest) against the module folder's last commit, read-only from GHCR. A new module is found from `workspace.json` `modules` and its compose file, so nothing needs registering. |
 | `Installer/framework-update.mjs` | The engine of `/framework-update`: merges the framework's changes since `workspace.json` `framework.base` into a project, rewritten with the project's identity (`Installer/_my_stuff/generated_docs/modules/framework-update.md`). It holds a second copy of the placeholder rules (§8), with the tokens assembled from parts so a project's rewrite leaves it alone. Tests: `node --test "Installer/test/*.test.mjs"`. |
@@ -67,9 +68,11 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `claude_commands/` | Slash commands, merge-installed into `~/.claude/commands`. |
 | `claude_skills/` | `document-codebase`, `document-docx` (merge-installed into `~/.claude/skills`). |
 | `knowledge/` | The knowledge base: every rule a module must follow, one file each (`INDEX.md` lists them with the condition under which each applies). `/new-module` is only the procedure that applies them. |
-| `doc-kit/` | The document tools: `shared/` (the opener `cc-document.js`, the sidebar host `view-doc.js`), `pproc/` (PDF.js + our hook), `wproc/` (the DOCX editor + our wrapper), `vproc/` (video) and `tests/` (`node --test doc-kit/tests`). Third-party engines live unmodified under `vendor/` with `LICENSE` and `VERSION`. Copied into apps that declare `documents:` (rules `knowledge/document-tools.md`, `pdf-forms.md`, `word-processing.md`). Kept in every project, for the modules that need it later. |
-| `ui-kit/` | The UI standard (`cc-notify.js`, `UI_GUIDELINES.md`), copied into every full app (rule `knowledge/ui-kit.md`). Kept in every project. |
-| `service-kit/` | Signed service-to-service calls (`nx-hmac.cjs`, rule `knowledge/service-auth.md`). |
+| `kits/` | Every kit, one folder each (`kits/README.md`). Modules copy kit files byte for byte (drift tests), **only the parts they use** (`knowledge/kits-in-image.md`), so an image never carries an unused kit, tool, test or doc. A new kit goes here, with its rule in `knowledge/`. |
+| `kits/doc-kit/` | The document tools: `shared/` (the opener `cc-document.js`, the sidebar host `view-doc.js`), `pproc/` (PDF.js + our hook), `wproc/` (the DOCX editor + our wrapper), `vproc/` (video) and `tests/` (`node --test kits/doc-kit/tests`). Third-party engines live unmodified under `vendor/` with `LICENSE` and `VERSION`. Copied into apps that declare `documents:` (rules `knowledge/document-tools.md`, `pdf-forms.md`, `word-processing.md`). Kept in every project, for the modules that need it later. |
+| `kits/ui_default/` | The default UI kit: the UI standard (`cc-notify.js`, `UI_GUIDELINES.md`), copied into every full app, never into a headless service (rule `knowledge/ui-kit.md`). Another UI kit would be `kits/ui_<name>/`; an app copies exactly one. Kept in every project. |
+| `kits/mcp-kit/` | Record documents for AI: the Markdown shadow tree (`lib/shadow.js`, markitdown-ts in a worker pool), tokens, and the stateless MCP server (`lib/mcp.js`, `lib/http.js`); `tests/` (`node --test kits/mcp-kit/tests`). Copied into apps that declare `mcp` in `documents:` (rule `knowledge/document-mcp.md`). |
+| `kits/service-kit/` | Signed service-to-service calls (`nx-hmac.cjs`, rule `knowledge/service-auth.md`). |
 | `_handoffs/` | The file-based message channel between modules (`README.md`, `INDEX.md`). |
 | `workspace.json` | Project identity (`githubOrg` = GitHub owner, `repo`), the product folder, per-environment targets. |
 | `CLAUDE.md` | Workspace rules. |
@@ -155,6 +158,9 @@ Run all of it before calling a change done.
   `PLAYBOOK.md`, `TBD.txt` and `_framework/`. Only the whitelisted hits listed there may
   remain. (The patterns are kept only in PLAYBOOK.md so that no shipped file contains them;
   details and the whitelist: PLAYBOOK.md §8.)
+- **Empty mailbox** (framework only): `_handoffs/` holds `README.md`, `INDEX.md` and open threads
+  only. A closed thread is deleted (not moved to `completed/`) and its rows removed, so no copy
+  ships another workspace's history (`_handoffs/README.md`, "A new copy starts empty").
 <!-- SKELETON-ONLY:END -->
 - **Secrets scan:** no `.env`, `secrets.env` or private key in the repo; token shapes
   (`ghp_`, `sk-ant-`, `sk_live_`, `AKIA`, `-----BEGIN`) only in test fixtures.
@@ -180,7 +186,10 @@ Run all of it before calling a change done.
     (so `~\.claude\commands` is not touched) + `clone.bat D:\tmp\nxframework-test`. Check: no
     `.git`, `workspace.json` has `clonedFrom` and no `masterPath`, `Installer\secrets.env`
     has the generated keys at their sizes (print lengths only, never values), the
-    template's keys in order, LF; `*.bat` CRLF, `install.bat` / `*.sh` LF.
+    template's keys in order, LF; `*.bat` CRLF, `install.bat` / `*.sh` LF; `_handoffs/` holds
+    only `README.md` and the empty `INDEX.md`. `CLONE_SECURITY_OFFICERS=a@x,b@y` answers the
+    security officers question (check `SECURITY_OFFICER_EMAILS`). `clone.sh` takes the same
+    switches as environment variables.
 - **The image check, with no GHCR:** run a throwaway `registry:2` on a spare port (through
   `Installer\wsl-docker.ps1 docker …`), push `FROM scratch` images to it from a throwaway git
   workspace (one with `ENV NX_COMMIT=<sha>`, one tagged only `git-<sha>` + `:alpha`), and run
@@ -200,7 +209,11 @@ Run all of it before calling a change done.
     `FORK_OUT`, `FORK_CLAUDE_DIR`.
   - Passwords and confirmations are read from stdin when input is redirected:
     `printf 'pw\npw\n' | cmd /c "call ...\devsite.bat seal-secrets"` (use `call` to get the
-    exit code).
+    exit code). `fork take` / `fork receive` also ask for the security officers: feed a line,
+    an empty one (the default), or set `FORK_SECURITY_OFFICERS`.
+  - The Linux twins (`devsite.sh`, `fork.sh`) take the same switches; run them on a Linux box
+    or in WSL (`bash Installer/devsite.sh …`). Cross-check the formats: a `secrets.env.sealed`
+    and a `handoff.sealed` made by one system must open on the other.
   - Owner: clone the bare repo to `<t>\ws`, add a test `Installer\secrets.env` and a
     memory folder for `<t>\ws` under `DEVSITE_CLAUDE_DIR`, run `devsite seal-secrets` and
     `devsite publish`; rename `ws` aside (the new site must use the same path). New site:
@@ -212,7 +225,8 @@ Run all of it before calling a change done.
     run `fork take NEWORG` with `FORK_CC` = the owner's old root path. Check every branch and
     tag plus `fork-base` in `<dest>\<repo>.git`, the rebrand forms (`"githubOrg"`,
     `set "ORG=`, `GHCR_NS`, `IMAGE_PREFIX`, `ghcrNamespace`, `imagePrefix`, fork.bat's
-    `$DefaultSource` / `$DefaultImages`, clone.bat's `$Source`), `fork verify NEWORG`, a re-run
+    `$DefaultSource` / `$DefaultImages`, devsite.sh's and fork.sh's `DEFAULT_SOURCE` /
+    `DEFAULT_IMAGES`, clone.bat's `$Source`, an emptied `_handoffs/`), `fork verify NEWORG`, a re-run
     (nothing mirrored again) and a wrong password (refused). **Secrets:** the new
     `Installer\secrets.env` shares no generated value with the owner's (compare SHA-256, print
     names only), every third-party key is empty and listed in `fork-export\FORK_TODO.md`, every
@@ -283,7 +297,8 @@ So, when you write:
 - **Mean an image?** Write `ghcr.io/nxproject/nxframework_<module>`. A bare `nxproject`
   survives the rewrite unchanged, so avoid it: the residue step must then decide by hand
   whether it meant the owner or the GHCR account. Scripts derive the account from one
-  rewritten form (fork.bat: `$DefaultSource`) instead of spelling it out.
+  rewritten form (fork.bat: `$DefaultSource`; devsite.sh and fork.sh: `DEFAULT_SOURCE` and
+  `DEFAULT_IMAGES`) instead of spelling it out.
 - **Mean the company?** `NXframework Entity`.
 - **Mean a path on this machine?** Write `<root>`. Row 0 catches a master path that slipped
   into a report, but a path to any other folder is not rewritten.
