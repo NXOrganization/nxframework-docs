@@ -1951,7 +1951,11 @@ move its data and, if you agree, records the old server's details in `secrets.en
 (`MOVEFROM_<ENV>__*`). Then, after `/install <env>` on the new server:
 
 1. **Dry run:** `.\deploy.ps1 move-data plan -Env <env>` checks both servers and shows the size of
-   every database, volume and bucket, and a rough downtime. Nothing is stopped or copied.
+   every database, volume and bucket, and a rough downtime. Nothing is stopped or copied. It also
+   warns when `CERBERUS_DATA_KEY` or `SUPPORT_PII_KEY` is not pinned in `secrets.env`: the moved
+   data is sealed with the old server's keys, so pin both (from the old server's
+   `/var/lib/nxframework/secrets/`), re-run `/install <env>` on the new server, then move. The move
+   itself refuses until they are pinned.
 2. **Health data:** a signed BAA with the new provider first.
 3. **The move,** in a downtime window: `.\deploy.ps1 move-data -Env <env> -Yes`. The old site's apps
    stop; its databases (product, Support, Cerberus) and the Support mail spool are exported,
@@ -1960,7 +1964,8 @@ move its data and, if you agree, records the old server's details in `secrets.en
    are copied provider to provider and compared.
 4. **DNS:** point `<domain>` and its subdomains at the new server.
 5. **Rollback period:** the old server stays stopped with its data untouched.
-   `.\deploy.ps1 move-data thaw-old -Env <env>` brings it back. When you no longer need it, delete
+   `.\deploy.ps1 move-data thaw-old -Env <env>` brings it back and lists what it started (a
+   retried move keeps the full list, so nothing is left stopped). When you no longer need it, delete
    it and its buckets at the provider, then `/target <env> forget-old`.
 
 Nothing moves from or to a local install (it holds test data only): export and import data

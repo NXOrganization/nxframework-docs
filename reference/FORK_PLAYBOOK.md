@@ -451,8 +451,8 @@ It builds `fork-export\handoff`:
 | `claude-memory\` | The Claude memory of every project under the workspace root, without the drive letter | Folders listed in `$MemoryExclude` (empty by default) |
 | `secrets.env.template` | Every key in `Installer\secrets.env`, with **no values** | Keys of the personal stacks |
 | `secrets.settings.env` | The few **non-secret** settings `fork take` carries as they are: `DEPLOY_ENV`, `ALPHA_TARGET` / `BETA_TARGET` / `PROD_TARGET`, `LOCAL_ENGINE`, `PRODUCT_MODE`, `PRODUCT_FOLDER`, `AUTOFIX_ENABLE` (and their `<ENV>__` forms) | Domains, hosts, people: the new org sets its own |
-| `secrets.fingerprints` | A salted PBKDF2-SHA256 fingerprint of every other non-empty value, so `fork take` can prove the new file shares none of them. Never a value. | The settings above and the identity keys |
-| `secrets.handover.env` | **Only when you set `FORK_HAND_OVER`:** the values of the third-party keys you chose to hand over | Everything else |
+| `secrets.fingerprints` | A salted PBKDF2-SHA256 fingerprint of every credential-shaped value (generated secrets, passwords, API keys and tokens, the admin and security-officer identities) of 12 characters or more, so `fork take` can prove the new file shares none of them; any other key is listed by name only. Never a value. | The settings above and the identity keys |
+| `secrets.handover.env` | **Only when you set `FORK_HAND_OVER`:** the values of the third-party keys you chose to hand over (sealed into the package; the plain copy is deleted from the staging folder right after sealing) | Everything else |
 | `SECRET_FILES.md` | The other secret files the projects expect, from devsite.bat | |
 | `FORK_MANIFEST.txt` | From phase 3 | |
 | `HANDOFF_MANIFEST.txt` | Your answer for the history papers: `history-papers: included`, `excluded` or `none` | |
