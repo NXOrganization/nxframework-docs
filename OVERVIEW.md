@@ -121,6 +121,13 @@ The platform is built for workloads that may carry health or student records:
   takes structured fields only.
 - Billing credentials, tokens and sign-in seeds are encrypted at rest (AES-256-GCM).
 - Each environment's data stays in that environment; a local install never holds real data.
+- **Legal pages are the project's own files.** The documents are Markdown in `router/legal/`:
+  privacy, terms, cookies, refunds, data rights and accessibility. The router serves them at
+  `/legal/` on every site, and every login and the landing footer link to them.
+- **No trackers.** Only strictly necessary cookies are used, and there are no analytics or
+  advertising tools, so no consent banner is needed.
+- **Accessibility.** Every UI targets WCAG 2.2 AA (`knowledge/accessibility.md`).
+- **Licences.** `THIRD_PARTY_NOTICES.md` lists every third-party licence each image ships.
 
 What the platform cannot do for you — a BAA with the cloud provider, a named security
 officer, backup retention, breach-notification contacts, FERPA/COPPA/SOPIPA obligations

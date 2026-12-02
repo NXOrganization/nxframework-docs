@@ -439,7 +439,7 @@ asked, in three short rounds:
 | Round | Questions |
 |---|---|
 | 1 | the project's **name**; where **alpha, beta and production** each run (this machine, a cloud provider, or a Linux box); the public **root domain** (or "later") |
-| 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; (the product always lives in `Product/` at `app.<domain>`; its own name comes from its spec) |
+| 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **business address** (or "later") and an optional phone, shown on your legal pages; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; (the product always lives in `Product/` at `app.<domain>`; its own name comes from its spec) |
 | 3 | the **environment domains** and, for each real server, its **host and SSH login** (shown as drafts to accept or change); **billing** (Stripe + QuickBooks, Stripe only, none yet); **compliance scope** (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional); the Support **autofix runner** (off/on); whether to **install the commands** into `~/.claude` now |
 
 "You decide" is accepted for most questions; the drafted value is then used and marked as a
@@ -464,6 +464,7 @@ stopped.
 | **Git** | ONE new repository at the root (root files and every module folder), one initial commit, **no remote yet**. It asks for your git name and email if git has none |
 | **Commands** | the project's `claude_commands` (and skills) merged into `%USERPROFILE%\.claude`, with diffs shown and replaced files backed up as `*.bak-<date>`, or left as a TO_DO item if you chose "later" |
 | **`README.md`** | its framework introduction replaced by your project's |
+| **`router/legal/legal.json`** | your business details, the effective date and the flags from your billing and compliance answers; the legal documents are built once to prove they render ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | **`TO_DO.md`** | at the root: every manual step left, with your real values filled in |
 
 It ends with a short summary and the next command, usually `/install alpha --local-build`.
@@ -479,13 +480,14 @@ each step is explained:
    [domain, Cloudflare and email](#_27-domain-cloudflare-and-email), [servers](#_28-servers),
    [object storage](#_29-object-storage),
    [Stripe, QuickBooks Online and Anthropic](#_210-stripe-quickbooks-online-and-anthropic),
-   [compliance](#_211-compliance), and
+   [compliance](#_211-compliance),
+   [legal pages, notices and launch checks](#legal-pages-notices-and-launch-checks), and
    [admin emails and the first remote install](#_212-emails-and-the-first-remote-install).
 3. **Docs:** `/document-codebase` in each module, then `/document-docx`.
 4. **Left over from this run:** anything skipped or not possible, such as the deny-list check
    (if its patterns were not available), tests not run (Cerberus needs a local Postgres),
-   commands not installed, an empty admin name, an SSH key not generated, or a public domain
-   left for later.
+   commands not installed, an empty admin name, a business address, an SSH key not generated,
+   or a public domain left for later.
 
 Every value you are asked for goes into `Installer\secrets.env` (key names only in the
 template; [4.10](#_410-environments-deploys-and-secrets)).
@@ -745,6 +747,59 @@ edit `compliance` and add the matching steps.
   the district's, deleted at contract end, breach notice to parents).
 - **Student data, any regime:** a signed data-privacy agreement with each district (many states
   publish a standard one).
+
+#### Legal pages, notices and launch checks
+
+Your legal documents are your own files in **`router/legal/`**, one Markdown file each, plus
+`legal.json`. The router turns them into pages at `https://<domain>/legal/` (and at the same
+path on `app.`, `support.` and `cerberus.`). Every login and the landing footer show the links
+for you, and the Inbox's sign-in page reads the same list. You never edit HTML and never copy a
+page into a module.
+
+- **What ships:** Privacy Policy, Terms of Service, Cookie Policy, Refund Policy (only while
+  billing is on), Data & Compliance (US state and GDPR rights) and an Accessibility Statement.
+  Each is a starting template, and each page shows a "template, not reviewed" banner until you
+  say otherwise.
+- **`legal.json`:**
+  - `business`: your entity, registered address, contact email and an optional phone. These are
+    shown on every page and in the landing footer, and `/use-framework` fills them in.
+  - `effective`: the date the documents take effect.
+  - `reviewed`: set it to `true` once counsel has approved the documents. The banner then goes,
+    and the build refuses `true` without an address.
+  - `flags`: `billing`, `hipaa`, `cmia`, `ferpa`, `coppa` and `sopipa`. They switch the documents'
+    conditional sections and the refund page on or off, so keep them in step with
+    `workspace.json` `compliance` and your billing choice.
+  - `documents`: the list of pages. Each entry has a name, a title, a short link text, where the
+    link shows (`login`, `landing`) and an optional `when` flag.
+- **Editing a document:**
+  - Write plain Markdown: `##` and `###` headings, paragraphs, `-` and `1.` lists, tables,
+    `**bold**`, `*italic*` and links.
+  - `{{NAME}}`, `{{ENTITY}}`, `{{ADDRESS}}`, `{{EMAIL}}`, `{{PHONE}}`, `{{EFFECTIVE}}` and
+    `{{DOMAIN}}` are filled in for you.
+  - A section that applies only sometimes goes between `<!-- if billing -->` and
+    `<!-- endif -->` (`if not coppa` and `if hipaa|cmia` work too).
+  - Fill every bracketed value, such as `[State/Country]`. List them with
+    `grep -n '\[[^]]*\]' router/legal/*.md`.
+- **Adding a document:** add its `.md` file and an entry in `documents`. To remove one, delete
+  both.
+- **Check before you deploy:** run `node router/legal-build/build.mjs router/legal <any-folder>`.
+  It stops on any mistake, such as an unknown placeholder or flag, an unclosed block, a link to a
+  page that is switched off, or raw HTML. The router image runs the same build, so a broken
+  document never ships. `/make-it-so` in `router` publishes the change.
+- **Third-party licences:** `node Installer/third-party-notices.mjs` writes
+  `THIRD_PARTY_NOTICES.md`, the list of every package, vendored library, base image and font each
+  image ships, with its licence. `--check` tells you when the list is out of date.
+  - Read its **Needs review** list before launch.
+  - The document converter (`kits/mcp-kit/converter`, used only by modules that declare `mcp` in
+    `documents:`) ships PyMuPDF. PyMuPDF is AGPL-3.0 unless you buy a commercial licence from
+    Artifex.
+- **Launch checks** (the rules every app follows):
+  - legal-and-privacy: only strictly necessary cookies and
+    no trackers; a data notice next to every form; a way for a tenant Owner to export and delete
+    one person's data; a working unsubscribe on any marketing email; honest pricing and
+    cancellation.
+  - accessibility: WCAG 2.2 AA, checked with an axe-core run and
+    a keyboard-only walk-through.
 
 ### 2.12 Emails and the first remote install
 
@@ -1257,8 +1312,8 @@ if large, a playbook; [4.8](#_48-large-work-playbooks-and-stages)). The spine st
 features sit on top of it. The day-to-day loop is [chapter 4](#_4-working-with-the-application).
 
 **The rules it follows are the knowledge base.** Every rule a module must meet (sign-in, tenancy,
-tenant settings, the UI kit, storage, error reporting, billing, registration, …) is one file in
-`knowledge\`, listed in knowledge/INDEX.md with when it applies.
+tenant settings, the UI kit, accessibility, legal and privacy, storage, error reporting, billing,
+registration, …) is one file in `knowledge\`, listed in knowledge/INDEX.md with when it applies.
 `/new-module` applies every rule that fits, shows you the list before it builds, writes each rule's
 lines into the module's `CLAUDE.md`, and checks each one at the end.
 
@@ -2246,6 +2301,8 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
 | `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
+| `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
+| `<root>\THIRD_PARTY_NOTICES.md` | Every third-party package, library, base image and font each image ships, with its licence; regenerate with `node Installer/third-party-notices.mjs` |
 | `<root>\<Module>\CLAUDE.md` | That module's rules for Claude |
 | `<root>\<Module>\_my_stuff\` | Notes, playbooks, audits and generated docs. Never shipped in an image |
 | `<root>\<Module>\_my_stuff\generated_docs\` | That module's maintainer documentation |

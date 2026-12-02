@@ -66,6 +66,8 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `Installer/image-freshness.ps1` | The image check `deploy.ps1` runs before an install that pulls (and as `check-images`): for each module image under the environment's tag, the build commit (`NX_COMMIT`, or the `git-<sha>` tag on the same digest) against the module folder's last commit, read-only from GHCR. A new module is found from `workspace.json` `modules` and its compose file, so nothing needs registering. |
 | `Installer/move-data.ps1`, `Installer/move-data.sh` | `deploy.ps1 move-data`: moves an environment's data from the server `/target` recorded (`MOVEFROM_<ENV>__*` in `secrets.env`) to its current one — freeze, encrypted export, verified restore, bucket copy; never deletes on the old host (`Installer/_my_stuff/generated_docs/modules/move-data.md`). `deploy.ps1` strips `MOVEFROM_` lines from every staged `secrets.env`, so the old credentials never reach a host. |
 | `Installer/framework-update.mjs` | The engine of `/framework-update`: merges the framework's changes since `workspace.json` `framework.base` into a project, rewritten with the project's identity (`Installer/_my_stuff/generated_docs/modules/framework-update.md`). It holds a second copy of the placeholder rules (§8), with the tokens assembled from parts so a project's rewrite leaves it alone. Tests: `node --test "Installer/test/*.test.mjs"`. |
+| `router/legal/`, `router/legal-build/` | The legal documents: `legal/` is the **project's own** text (`legal.json` with business details, flags and the document list, plus one Markdown file each; framework templates until `/use-framework` fills them), `legal-build/` the dependency-free renderer (`build.mjs`, its `assets/` `legal.css` + `legal-links.js`, `test/`). The router image renders them in a build stage, `docker/31-legal-domain.sh` fills `{{DOMAIN}}` at start, and `nginx/snippets/nx-legal.conf` serves `/legal/` on the apex, `app.`, `support.` and `cerberus.`. Every login and the landing footer link them through `/legal/legal-links.js`; the Inbox reads `/legal/index.json` server-side (mail patch 0015). Rules: `knowledge/legal-and-privacy.md`, `knowledge/accessibility.md`. |
+| `THIRD_PARTY_NOTICES.md`, `Installer/third-party-notices.mjs` | Every third-party package, vendored library, base image and font each image ships, with its licence and a **Needs review** list (copyleft, unknown). Generated, never edited by hand; `Installer/third-party-licences.json` records licences a lockfile lacks. |
 | `README.md` | "Got an invite?" steps (which of the three scripts for which case), then what the project is. |
 | `claude_commands/` | Slash commands, merge-installed into `~/.claude/commands`. |
 | `claude_skills/` | `document-codebase`, `document-docx` (merge-installed into `~/.claude/skills`). |
@@ -123,6 +125,9 @@ the only thing shared out of band, and every message that mentions it says so.
 | A rule only one product needs (its own scope below the tenant, a public surface, customer payments, hardware, one country's law) | that module's `CLAUDE.md` and `_my_stuff/`, as an addition or a stated deviation | never `knowledge/`: it holds only what every module of a kind must do |
 | A rule every module (or every app, every billed module, …) must follow | `knowledge/<rule>.md` + its row in `knowledge/INDEX.md` (format there) | a new `functionality.txt` option goes into `/new-module` §0 and user guide chapter 3; never write the rule only into a command |
 | A command or skill | `claude_commands/` or `claude_skills/` | backward-compatible (§4); no project's or organisation's names in it |
+| A legal document's text or a new document | `router/legal/<name>.md` + its `documents` entry in `legal.json` (placeholders `{{NAME}}` … `{{DOMAIN}}`, never a literal identity; `<!-- if <flag> -->` blocks) | `node router/legal-build/build.mjs router/legal <tmp>` must pass; in the framework the documents are templates every project starts from, so keep brackets for owner-only values |
+| A login page or a page footer | `data-legal-links="login"` / `"landing"` + `/legal/legal-links.js` | never copy a legal page into a module or serve anything under `/legal/` (the router answers first); a site the router does not front reads `https://<root>/legal/index.json` (as mail patch 0015 does) |
+| A new dependency, vendored library, base image or font | the module | regenerate `THIRD_PARTY_NOTICES.md` (`node Installer/third-party-notices.mjs`) and read its **Needs review** list; a licence the lockfile lacks goes into `Installer/third-party-licences.json` with its source |
 | Behaviour or a public API in a module | the code | the module's `_my_stuff/generated_docs` in the same change (each module's `CLAUDE.md` says so) |
 | A decision | an ADR in the module's `_my_stuff/generated_docs/adr/` | say what it replaces, in the ADR itself |
 | A fix every project should get | the framework, committed and pushed | each project takes it with `/framework-update`; it arrives as a merge, so keep changes to files projects extend (`install.bat`, `systems.js`, the registries) small and well-placed |
@@ -183,12 +188,17 @@ Run all of it before calling a change done.
   `sudo bash kits/mcp-kit/converter/tests/image.test.sh` (builds the image and runs it hardened, with no
   network, on generated PDFs, scans, DOCX and HTML).
 - **Framework updates:** `node --test "Installer/test/*.test.mjs"` (the update engine on throwaway repos, and,
-  in the framework, the drift check against `/use-framework`'s `rewrite.mjs`).
+  in the framework, the drift check against `/use-framework`'s `rewrite.mjs`; the third-party notices generator).
+- **Legal pages:** `node --test "router/legal-build/test/*.test.mjs"` (the renderer, `legal-links.js`, and a
+  build of the shipped `router/legal/`), plus `node --test` in `router/mailer` (the landing page).
+- **Third-party notices:** `node Installer/third-party-notices.mjs --check` must exit 0; read any new
+  **Needs review** item.
 - **Tests:** `npm test` in `Support`, `mail/nx` (serial) and `Cerberus` (needs a throwaway
   Postgres on 127.0.0.1:54329, user/password `cerb`/`pgpw`, database `cerberus`; one test is
   known to be flaky under Docker on Windows, so re-run it before investigating).
 - **Containers:** `docker compose config` on each compose file; build the router image
-  and run `nginx -t` on the rendered template in both `PRODUCT_MODE`s. On Windows, run docker
+  and run `nginx -t` on the rendered template in both `PRODUCT_MODE`s (the image's `legal` stage
+  renders `router/legal/` too, so a broken document fails the build). On Windows, run docker
   through `powershell -File Installer\wsl-docker.ps1 docker …`.
 - **End to end:** §6.
 
