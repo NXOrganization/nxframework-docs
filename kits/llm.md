@@ -28,6 +28,18 @@ The profile (`general`, `legal`, `medical`) and the host's **GPU memory** pick t
 
 **Legal and medical work needs a GPU host** (a cloud GPU instance or a box with an NVIDIA card).
 
+## A GPU host
+
+- **`/target`** asks each environment's GPU tier (none, 24, 48 or 80 GB), suggests the
+  provider's instance (for example AWS `g6.xlarge`, Google Cloud `g2-standard-8`, a DigitalOcean
+  GPU Droplet) and an image that already has the NVIDIA driver, and lists the steps in your
+  `TO_DO.md` — including asking the provider for GPU quota, which usually starts at zero. You
+  create the VM; `/target` never does.
+- **`/install`** checks the GPU driver, installs NVIDIA's container toolkit if it is missing, and
+  starts the model **after** the rest of the product. If anything about the GPU or the model is
+  wrong, you get a warning and the product runs without AI — the product itself never goes down
+  because of the LLM.
+
 A model is used only once it is **pinned**: in the product's `llm/catalog.json`, its `revision` is
 set to an exact version of the published model, and its licence is accepted where needed (MedGemma
 uses Google's Health AI terms and needs a Hugging Face token). Models named only in secondary

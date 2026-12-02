@@ -1538,6 +1538,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Move a tested version to beta or production | `/promote <module\|all> beta\|prod` | Same image, nothing rebuilt; asks before moving. `--from git-<sha>` rolls back |
 | Run the whole platform on this machine | `/install alpha --local-build` | Builds every image from your folders. Test data only |
 | Set or change where an environment runs | `/target <env> <provider>` | This machine (`local`), DigitalOcean, AWS, Azure, Google Cloud or a Linux box. Edits configuration; never installs |
+| Keep several sets of settings and choose one | `/use-secrets [<name> \| new <name> \| show <name> \| base]` | Profiles inside `secrets.env` (admins, security officers, targets…); takes effect on each environment's next `/install` ([4.10](#_410-environments-deploys-and-secrets)) |
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
@@ -1634,6 +1635,16 @@ pushed anywhere; reset a local stack and reseed rather than "fixing" its data by
   `<ENV>__<KEY>` (double underscore), for example `PROD__S3_ENDPOINT` or
   `ALPHA__CRB_NXFRAMEWORK_STRIPE_KEY`. `install.bat` is the only thing that turns it into each
   stack's environment file (`app.env`).
+- **Several sets of settings: profiles.** The same file can hold whole alternative sets — a demo
+  with its own admin, security officers and targets, a second client, a training copy — as
+  **profiles** (`PROFILE_<NAME>__<KEY>` lines, or `PROFILE_<NAME>__<ENV>__<KEY>` for one
+  environment). `ACTIVE_PROFILE` picks the one the next install uses; a profile's lines win over
+  everything else, and a key it leaves out comes from the base. **`/use-secrets`** lists the
+  profiles, creates one (`new demo from base`), shows one, changes its non-secret values and makes
+  one active, showing what will change first. It never prints a secret and never installs: each
+  environment switches on its next `/install`, which says which profile it deploys, and only that
+  profile's lines travel to the host. It refuses a switch that would change a database password or
+  an encryption key on a host that already holds that data.
 - **Never** create a second secrets file, commit one, or paste a secret value into a chat or a
   handoff. A new key goes into `Installer\secrets.env.template` (name and comment only), then
   `/review-install`. To share secrets with a second site, seal and publish them
@@ -1916,6 +1927,16 @@ The `linux` target.
   S3-compatible endpoint over https.
 - **Compliance:** there is no provider BAA. You own physical security, disk encryption (LUKS),
   backups and their retention, and patching.
+
+#### A GPU host for AI
+
+A product with `ai:` runs its language model on the environment's own host ([Kits → LLM](kits/llm.md)).
+Without a GPU it runs a small model for development only; real legal or medical work needs a GPU
+host. `/target` asks each environment's GPU tier (24, 48 or 80 GB), suggests the provider's
+instance and an image that already has the NVIDIA driver, and puts the steps in `TO_DO.md` —
+first among them, asking the provider for GPU quota, which usually starts at zero. `/install`
+checks the driver, adds NVIDIA's container toolkit if it is missing, and starts the model after the
+rest of the product; a GPU or model problem is a warning, never a product outage.
 
 #### Moving between targets
 

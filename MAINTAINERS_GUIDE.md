@@ -174,6 +174,7 @@ Run all of it before calling a change done.
 - **Data move** (when `move-data.*` changed): `sudo bash Installer/test/move-data.test.sh` on a
   machine with Docker (in WSL on Windows). It runs a real round trip on throwaway `mdtest-*`
   containers and refuses to start if any exists, so a local install on the same engine is safe.
+- **Secrets profiles** (when `apply_env_overrides` or `secrets-profile.ps1` changed): `bash Installer/test/secrets-profiles.test.sh`.
 - **Record, LLM and AI kits:** `node --test kits/record-kits/tests`, `node --test kits/llm-kit/gateway/tests`,
   `node --test kits/llm-kit/client/tests`, `node --test kits/ai-kit/tests`.
 - **Converter** (when `kits/mcp-kit/converter/` changed): `node --test kits/mcp-kit/converter/tests`, then
