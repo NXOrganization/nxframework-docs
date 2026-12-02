@@ -29,7 +29,8 @@ The platform uses Cloudflare's **quick tunnels**:
 
 ## How the platform sets one up
 
-`.\deploy.ps1 share <module>` does everything. Nothing is installed on Windows: `cloudflared`
+`/share <module>` (product when no module is given), or `.\deploy.ps1 share <module>` from the
+`Installer\` folder, does everything. Nothing is installed on Windows: `cloudflared`
 runs as a container in the same Docker engine as the platform (inside WSL on Windows).
 
 ```
@@ -57,8 +58,8 @@ runs as a container in the same Docker engine as the platform (inside WSL on Win
    through the share.)
 6. It prints the address, the code and the caveats.
 
-`share stop` removes the container, forgets the address and recreates the module without it.
-`share status` lists what is shared.
+`share stop <module>` removes that container, forgets the address and recreates the module without
+it; `share stop` alone does it for every share. `share status` lists what is shared.
 
 ## An example tunnel
 
@@ -157,8 +158,8 @@ Then, from the project's `Installer\` folder:
 .\deploy.ps1 share product            # or: support, cerberus   (add -Env alpha if needed)
 ```
 
-or ask Claude for `/install share product`. The last lines print the address and the share's
-sign-in code:
+or ask Claude for **`/share`** (product; `/share support`, `/share cerberus` for the others), which
+shows just the link and the code. The last lines print the address and the share's sign-in code:
 
 ```
   product is shared at:
@@ -200,9 +201,12 @@ How the code behaves:
 ## Stopping a share
 
 ```powershell
+.\deploy.ps1 share stop product       # stops one share (product, support or cerberus)
 .\deploy.ps1 share stop               # stops every share
 .\deploy.ps1 share status             # what is shared right now
 ```
+
+With Claude: `/share stop` (product), `/share stop support`, `/share stop all`, `/share status`.
 
 A share also ends when its container stops: a reboot, a WSL or Docker restart, or `wipe.sh`. It
 never restarts on its own, so a forgotten share does not come back after a reboot. The next

@@ -20,7 +20,7 @@ PLAYBOOK.md.
 <!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
 - **The framework is never deployed.** Nothing is installed, and no DNS, certificate or
   cloud resource is created for it. `workspace.json` has `"skeleton": true`, and
-  `deploy.ps1`, `/install`, `/target`, `/make-it-so` and `/audit-end-to-end` refuse while
+  `deploy.ps1`, `/install`, `/share`, `/target`, `/make-it-so` and `/audit-end-to-end` refuse while
   it does. To see a change running, make a throwaway project (§6).
 - **Placeholders only.** The project identity is `NXframework` / `NXFRAMEWORK` /
   `nxframework` / `nxframework.com`, read from `workspace.json`. Never hard-code a real
