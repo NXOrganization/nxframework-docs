@@ -11,6 +11,7 @@ server side that stores them.
 | `pdf` | PDF viewer (PDF.js) | view PDFs, fill PDF forms with the record's values one click away, see what is still missing |
 | `docx` | Word editor | edit Word documents in the browser, insert the record's values, fill `{{field}}` templates |
 | `video` | video viewer | play videos with captions |
+| `combine` | (server) | make one PDF from several of a record's documents — PDFs and Word documents (`.docx`, `.doc`, `.odt`, `.rtf`), in your order, filled forms printed as filled, optionally marked DRAFT and numbered per page |
 | any of them | the documents panel | the record's folders: upload (drag and drop), open, download, rename, move, delete, new folder |
 
 - **Saving is safe:** every save keeps the previous version in a read-only `archive/` folder, and a
@@ -19,14 +20,18 @@ server side that stores them.
   (a renamed program is refused); active content (HTML, SVG, scripts) is never accepted. Files go
   through a virus scan (a product without one says so explicitly).
 - **Every read and change is audited**, and only people who may open the record see its documents.
+- **Templates and forms are filled on the server** (`docx`, `pdf`): what could not be filled — an
+  empty value, a choice the form does not offer, a value too long — is listed, never dropped.
+- **One bad document stops a combined PDF** and is named; nothing is left out silently.
 
 ## Turning it on
 
 ```
-documents: pdf, docx        (any of pdf, docx, video; mcp adds Documents for AI)
+documents: pdf, docx        (any of pdf, docx, video, combine; mcp adds Documents for AI)
 ```
 
 Only the tools you list are copied into the app (the Word editor's fonts only with `docx`).
+`combine` adds LibreOffice to the app's image (about 300 MB) to turn Word documents into PDF.
 
 ## Checking it
 

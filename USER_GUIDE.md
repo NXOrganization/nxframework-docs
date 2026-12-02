@@ -1032,6 +1032,14 @@ Only the kinds you list are copied, so the app's image carries no tool it does n
 - `docx`: edit Word documents in the browser, insert the record's values, and fill templates
   (`{{field}}` placeholders) from a record.
 - `video`: play videos, with captions.
+- `combine`: make one PDF from several of a record's documents (PDFs and Word documents, in the
+  order chosen), for printing, filing or sending as one packet. Filled forms print as filled; a
+  review copy can be marked DRAFT. Word documents are turned into PDF by LibreOffice, which this
+  option adds to the app's image (about 300 MB).
+
+Template filling (`docx`), PDF form filling (`pdf`) and combining are done on the server by the
+document kit's **server part** (`kits\doc-kit\server\`), copied into the app like the tools. Anything
+it could not fill is listed for the user, never dropped.
 - `mcp`: let AI agents read the documents. Every document of a record also gets a Markdown
   text, kept up to date as documents are saved, renamed or deleted. An AI client (your own app's
   assistant, or Claude connected with a short-lived token the app gives a user with the
@@ -1654,7 +1662,8 @@ Claude read the playbook first.
   failure.
 - **Audit fixes** are marked `Fixed` only after the failure scenario has been re-run and no longer
   fires. Otherwise they are `Fixed (unverified)`.
-- **The kits have their own tests**: `node --test kits/ui_default/tests`, `node --test kits/doc-kit/tests`,
+- **The kits have their own tests**: `node --test kits/ui_default/tests`, `node --test kits/doc-kit/tests`
+  (and `npm ci && npm test` in `kits/doc-kit/server/`),
   `node --test kits/mcp-kit/tests` and
   `node --test kits/service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
   file differs from the kit, and `check-help`, which fails while any field or button has no help.
