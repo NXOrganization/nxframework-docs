@@ -84,8 +84,10 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `.gitignore`, `.gitattributes` | The union of the modules' ignore rules (secrets, keys, `*.sealed`, local state), and LF for everything that runs on Linux (`install.bat` included), CRLF for `*.bat` / `*.ps1`. |
 
 <!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-Framework-only, deleted from a project's copy by `/use-framework`: `PLAYBOOK.md`, `TBD.txt`
-(the original brief, never modified), `claude_commands/use-framework.md`, and `_framework/`
+Framework-only, deleted from a project's copy by `/use-framework` (and never taken by
+`/framework-update`): `PLAYBOOK.md`, `TBD.txt` (the original brief, never modified),
+`claude_commands/use-framework.md`, `.github/workflows/publish-docsify.yml` (publishes the
+framework's documentation site; it also refuses to run in any other repo), and `_framework/`
 (records kept verbatim: `history/THE_CHANGE.md`, the paper on the methodology the framework
 applies, written about the platform it came from, and `history/NXI_ONE_ARCHITECTURE.md`, that
 platform's current architecture; both confidential). `_framework/` names that organisation and
