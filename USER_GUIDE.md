@@ -116,9 +116,18 @@ needs and, asking first, installs what is missing:
   needs a Claude plan that includes Claude Code; and add "Claude in Chrome" from the Chrome Web
   Store, then run `/chrome` in Claude Code.
 - Tools `winget` just installed may need a **new window** before they work.
-- **Linux or macOS:** there is no `setenv` script. Install Git, the GitHub CLI, VS Code with the
-  Claude Code extension, Node.js LTS and Docker Engine yourself ([4.2](#_42-workstation-and-tools)).
-  Each script has a Linux twin you run with `bash`: `clone.sh` (Linux and macOS),
+- **Linux:** download `setenv.sh`
+  the same way and run it as your own user: `bash setenv.sh` (it uses `sudo` for the installs), or
+  `bash setenv.sh check` to only report. It checks the same tools and installs the missing ones
+  with apt or dnf from each tool's own package source: Git, the GitHub CLI, VS Code with the Claude
+  Code extension, Node.js LTS (22 or newer), optionally Chrome, plus **PowerShell 7** (`pwsh`, which
+  runs the deploy scripts on Linux) and **Docker Engine**. On a server with no desktop, VS Code and
+  Chrome are optional (use VS Code's Remote - SSH from your own desktop). Other distributions get
+  the download pages instead.
+- **macOS:** there is no `setenv` script. Install Git, the GitHub CLI, VS Code with the Claude Code
+  extension, Node.js LTS, PowerShell and a Docker engine yourself, e.g. with Homebrew
+  ([4.2](#_42-workstation-and-tools)).
+- Each script has a Linux twin you run with `bash`: `clone.sh` (Linux and macOS),
   `Installer/devsite.sh` and `Installer/fork.sh` (Linux). Same steps and questions; they name a
   missing tool instead of installing it.
 
@@ -194,7 +203,7 @@ with them; it is theirs.
 
 You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
 
-0. **Prepare the machine once (Windows):** `setenv.bat`, as described at the start of
+0. **Prepare the machine once:** `setenv.bat` (Windows) or `bash setenv.sh` (Linux), as described at the start of
    [chapter 1](#_1-getting-the-framework). Skip it if this machine already has the tools.
 1. **Write your product spec first, if you can.** `clone.bat` asks for `functionality.txt`;
    [chapter 3](#_3-creating-the-application) says how to write it. You can skip it and replace
@@ -972,8 +981,13 @@ Only the kinds you list are copied, so the app's image carries no tool it does n
   text, kept up to date as documents are saved, renamed or deleted. An AI client (your own app's
   assistant, or Claude connected with a short-lived token the app gives a user with the
   `ai_documents` permission) lists and reads them over MCP, one record at a time, with the same
-  access checks and audit as a person opening the record. A scanned PDF with no text layer is
-  reported as needing OCR, and a text made from an older version is marked stale. The code comes
+  access checks and audit as a person opening the record. The text is made in a separate
+  **converter** container that holds no secrets and has no outside network: PDFs keep their headings
+  and tables and are read page by page (so an answer can cite a page), **scanned PDFs and images are
+  read by OCR** in the product's languages, and Word, Excel and HTML are converted too. Turn it on
+  with `PRODUCT_CONVERTER=on` in `secrets.env`. A text made from an older version is marked stale.
+  PyMuPDF, the PDF engine, is AGPL-3.0 or commercial: have your counsel confirm the AGPL fits your
+  product, or license it from Artifex. The code comes
   from the **MCP kit** (`kits\mcp-kit\`); the rule is
   knowledge/document-mcp.md.
 
@@ -984,6 +998,24 @@ rather than overwriting the first. Archived documents are read-only.
 The rules are knowledge/document-tools.md,
 pdf-forms.md and
 word-processing.md.
+
+#### Record features
+
+`record features: notes, activities, appointments, workflow` — any of them, or `none`. Each adds a
+tab to the record: a **notes** feed (typed, pinned, private notes, edit history), **activities**
+(tasks with assignees and due dates, My tasks, the record's timeline), **appointments** (a calendar,
+reminders through the bell, `.ics` files, record dates that become appointments) and a
+**workflow** your product defines (steps, decisions, parallel paths, due dates, history). Documents
+come with the `documents` line. `/new-module` asks for the data each one needs (note types,
+appointment types, the workflow's steps). Details: [Kits → Record features](kits/record-features.md).
+
+#### AI
+
+`ai: general`, `legal` or `medical` (or `none`). Your product gets a **language model in its own
+containers** — on every target, never an outside AI service — and AI features on it with
+switches, budgets and a record of every use. The profile picks the default model for each host's
+GPU; **legal and medical work needs a GPU host**, and a model must be pinned (and some licences
+accepted) before it is used. Details: [Kits → LLM](kits/llm.md) and [Kits → AI features](kits/ai-features.md).
 
 #### Dashboard
 
@@ -1304,7 +1336,26 @@ nothing else from a kit: a headless service has no UI kit, an app without `docx`
 or document fonts, and no kit tests, docs or build sources ever ship
 (knowledge/kits-in-image.md).
 
-### 3.10 Changing your mind later
+### 3.10 Kits: optional building blocks
+
+Much of what a product can do comes as **kits**: ready-made, tested code that `/new-module` copies
+in when your spec asks for it, and only then — so a product's image carries nothing it does not
+use. Each copy is checked against the framework's, so a fix to a kit reaches every product on its
+next re-copy.
+
+| Kit | Turn it on | What it gives |
+|---|---|---|
+| [UI](kits/ui-default.md) | every full app | the standard look, popups, the assist button, page help |
+| [Documents](kits/documents.md) | `documents:` | PDF, Word and video tools; the record's folders and files |
+| [Record features](kits/record-features.md) | `record features:` | notes, activities, appointments, workflow |
+| [Documents for AI](kits/documents-for-ai.md) | `documents: … mcp` | every document as text (scans by OCR), for AI over MCP |
+| [LLM](kits/llm.md) | `ai:` | a self-hosted model in the product's own containers |
+| [AI features](kits/ai-features.md) | `ai:` | AI features with switches, budgets and an audit |
+| [Service calls](kits/service-calls.md) | always | signed calls between modules |
+
+All of them: [Kits](kits/README.md).
+
+### 3.11 Changing your mind later
 
 Editing the description or the backlog is always fine. Adding billing later is a supported step.
 Declaring PHI later turns the HIPAA rules on as a build gate from then on. Switching `desk` ↔
@@ -1364,7 +1415,8 @@ runs the whole platform.
 | **Chrome + Claude in Chrome** | Lets Claude click through the running app itself, locally or on a server ([2.5](#_25-run-it-on-this-machine), step 6) |
 
 On Windows, `setenv.bat` checks for and installs all of them (Chrome optional), plus the Claude
-Code extension ([chapter 1](#_1-getting-the-framework)). `clone.bat` itself only checks Git and the
+Code extension; on Linux, `setenv.sh` does the same and adds PowerShell 7 (`pwsh`), which the
+deploy scripts need there ([chapter 1](#_1-getting-the-framework)). `clone.bat` itself only checks Git and the
 GitHub CLI; `devsite.bat` installs its own set.
 
 Know from day one:
@@ -1872,8 +1924,26 @@ The `linux` target.
 2. Do the provider steps above. `TO_DO.md` lists them for the chosen target.
 3. `/install <env>` (`deploy.ps1 install -Env <env>`).
 
-Data does not move by itself: each environment has its own databases and object store. Export and
-import data explicitly ([5.4](#_54-backups)), and never copy real records down to a local install.
+Data does not move by itself: each environment has its own databases and object store. When an
+environment moves **from one server to another** (a provider or host change), `/target` offers to
+move its data and, if you agree, records the old server's details in `secrets.env`
+(`MOVEFROM_<ENV>__*`). Then, after `/install <env>` on the new server:
+
+1. **Dry run:** `.\deploy.ps1 move-data plan -Env <env>` checks both servers and shows the size of
+   every database, volume and bucket, and a rough downtime. Nothing is stopped or copied.
+2. **Health data:** a signed BAA with the new provider first.
+3. **The move,** in a downtime window: `.\deploy.ps1 move-data -Env <env> -Yes`. The old site's apps
+   stop; its databases (product, Support, Cerberus) and the Support mail spool are exported,
+   encrypted with a one-time key, and copied over SSH; the new server restores them, counts every
+   collection, table and file, and starts its apps only if every count matches. Then the buckets
+   are copied provider to provider and compared.
+4. **DNS:** point `<domain>` and its subdomains at the new server.
+5. **Rollback period:** the old server stays stopped with its data untouched.
+   `.\deploy.ps1 move-data thaw-old -Env <env>` brings it back. When you no longer need it, delete
+   it and its buckets at the provider, then `/target <env> forget-old`.
+
+Nothing moves from or to a local install (it holds test data only): export and import data
+explicitly there ([5.4](#_54-backups)), and never copy real records down to a local install.
 
 ### 5.2 Installing and reconfiguring
 
@@ -1897,6 +1967,8 @@ reconfig.sh   = CONFIGURE (often, one stack)     /install reconfig (deploy.ps1 r
 .\deploy.ps1 push -Env beta                     # upload the toolchain only, run nothing
 .\deploy.ps1 check-images -Env beta             # are the published images built from this workspace? (read-only)
 .\deploy.ps1 install -Env beta -RequireFresh    # stop, instead of warning, when one is not
+.\deploy.ps1 move-data plan -Env production     # after a server-to-server /target: what would move (dry run)
+.\deploy.ps1 move-data -Env production -Yes     # move it (Moving between targets, above)
 ```
 
 **An install runs the published images, not your folders.** A server, and a local install
@@ -2137,6 +2209,7 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
 | `<root>\Documentation\examples\` | Worked examples: [stores/](examples/stores/), a whole first project from spec to build plan ([3.5](#_35-example)) |
 | `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md) |
+| `<root>\Documentation\kits\` | The kits, for people building and running products: what each gives, how to turn it on, its settings and how to check it ([3.10](#_310-kits-optional-building-blocks)) |
 | `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`); empty in a new clone or fork |
 | `<root>\knowledge\` | The knowledge base: the rules every module follows, one file each (INDEX) |
 | `<root>\kits\` | The kits modules copy, each module only the parts it uses (README) |

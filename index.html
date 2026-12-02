@@ -19,7 +19,10 @@
     window.$docsify = {
       name: '',
       repo: '',
-	   homepage: 'USER_GUIDE.md' // Replace with your existing filename
+	   homepage: 'USER_GUIDE.md', // Replace with your existing filename
+      loadSidebar: true,          // _sidebar.md: the guide, the kits, the maintainers' guide, the references
+      alias: { '/.*/_sidebar.md': '/_sidebar.md' }, // one sidebar for every page, subfolders included
+      subMaxLevel: 0
     }
   </script>
   <!-- Docsify resource -->

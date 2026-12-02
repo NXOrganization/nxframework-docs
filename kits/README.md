@@ -1,0 +1,35 @@
+# Kits
+
+A **kit** is ready-made, tested code that a product attaches on an optional basis. You declare
+what you want in `functionality.txt`; `/new-module` copies in exactly those kits — nothing else —
+and a drift test keeps each copy identical to the framework's, so a fix in a kit reaches every
+product on its next re-copy. Kits live in the framework's `kits/` folder.
+
+**Only the kits you use go into your product's image.** A headless service carries no UI kit, an
+app without Word documents has no Word editor, and no kit's tests, docs or build sources ever ship.
+
+| Kit | What your product gets | Turn it on (`functionality.txt`) | Page |
+|---|---|---|---|
+| UI (`ui_default`) | The standard look, popups, the assist button (notifications, help on every page), the relay | every full app | [UI](kits/ui-default.md) |
+| Documents | PDF viewing and form filling, a Word editor, a video viewer — and the record's folders and files | `documents: pdf, docx, video` | [Documents](kits/documents.md) |
+| Record features | Notes, activities (tasks and a timeline), appointments (calendar, reminders), workflow | `record features: notes, activities, appointments, workflow` | [Record features](kits/record-features.md) |
+| Documents for AI | Every document as text — scans read by OCR, page by page — readable by AI agents over MCP | `documents: …, mcp` | [Documents for AI](kits/documents-for-ai.md) |
+| LLM | A self-hosted language model in your product's own containers, on every target | `ai: general`, `legal` or `medical` | [LLM](kits/llm.md) |
+| AI features | Summaries, chat and other AI features on that model, with switches, budgets and an audit | comes with `ai:` | [AI features](kits/ai-features.md) |
+| Service calls | Signed calls between the platform's modules | always (every module that talks to another) | [Service calls](kits/service-calls.md) |
+
+## How a kit is attached
+
+1. Say what you want in `functionality.txt` (the options are in [the user guide, 3.3](USER_GUIDE.md#_33-the-options)).
+2. `/new-module` shows the kits it will copy before building, copies them, wires them up and adds
+   the drift test. For data a kit needs from you — note types, a workflow, AI features — it asks.
+3. Some kits also run their own container (the converter for documents-for-AI, the LLM). Those are
+   switched on in `Installer/secrets.env` (`PRODUCT_CONVERTER=on`, `PRODUCT_LLM=on`) and published
+   by `/make-it-so` with the product.
+
+## Changing a kit
+
+Change it in the framework's `kits/` folder, run its tests, then re-copy it into the products that
+use it — never edit a product's copy (its drift test fails). In a project made from the framework,
+kits are framework code: decide first whether the change is project-specific, a general fix to
+send to the framework, or a recorded local change (the maintainers' guide explains how).
