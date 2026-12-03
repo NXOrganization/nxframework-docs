@@ -1058,6 +1058,7 @@ name · shortcode · purpose
 | `worker` | `none` · `bullmq` | **headless only**: `none` answers requests inline; `bullmq` adds a background worker with its own queue for long or CPU-heavy jobs |
 | `phi` | `yes` · `no` | whether it holds protected health information. `yes` makes the HIPAA rules a build gate |
 | `billing` | `none` · `flat` · `per-seat` · `metered` (any combination) | whether and how tenants are billed through Cerberus. Metered asks which meter (e.g. AI tokens) |
+| `providers` | `none`, or any of `ai` · `voice_carrier` · `phone_number` · `voice_agent` · `speech_to_text` · `mail_lob` | **billed modules only**: the paid services the module uses for its tenants (AI, Twilio calls and numbers, an ElevenLabs voice agent, Lob post). Each one is reported to Cerberus and billed with your markup; `ai` comes with `ai:`. Asked only when the description mentions one (provider-costs) |
 | `documents` | `none` · `pdf` · `docx` · `video` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
 | `companion` | `none`, or the other module and its endpoints | a full app paired with a headless service it calls |
 | `languages` | e.g. `en, pt` | the UI languages; list a public portal's separately if they differ |
@@ -1156,6 +1157,12 @@ chat says it is an AI, and an answer that could decide something significant abo
 applied only after a person accepts it. The profile picks the default model for each host's
 GPU; **legal and medical work needs a GPU host**, and a model must be pinned (and some licences
 accepted) before it is used. Details: [Kits → LLM](kits/llm.md) and [Kits → AI features](kits/ai-features.md).
+
+**Billing AI use.** When the product bills its tenants, every AI call is reported to Cerberus
+with its model and token counts. Cerberus prices it from **Service markups → Model prices**
+(dollars per 1M tokens per model, which you set to cover the GPU or host) and adds the markup of
+the **AI — tokens** line. Until a model has a price its calls are held, not lost
+([Cerberus → Price AI use](modules/cerberus.md#price-ai-use)).
 
 #### Snippets
 
@@ -1502,6 +1509,10 @@ next re-copy.
 | [AI features](kits/ai-features.md) | `ai:` | AI features with switches, budgets and an audit |
 | [Snippets](kits/snippets.md) | `snippets: yes` | short triggers that expand to text as people type (GPL-3.0-or-later) |
 | [Service calls](kits/service-calls.md) | always | signed calls between modules |
+| [Billing reports](kits/billing-kit.md) | `billing:` with `providers:` or `ai:` | each AI call and each paid provider charge reported to Cerberus, kept until it is delivered |
+| [Phone calls](kits/voice-kit.md) | `providers: voice_carrier` | a 📞 button beside phone numbers: your phone rings, then you are connected; billed per minute |
+| [AI phone calls](kits/voice-kit.md#ai-phone-calls) | `providers: voice_carrier, voice_agent` | an AI assistant calls the person about a record, says it is an AI, and leaves a draft you review and apply |
+| [Dictation](kits/voice-kit.md#dictation) | `providers: speech_to_text` | a 🎤 beside text boxes: speak and the words appear; billed per minute |
 
 All of them: [Kits](kits/README.md).
 

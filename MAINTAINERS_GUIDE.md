@@ -80,6 +80,8 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `kits/llm-kit/` | The self-hosted LLM: `gateway/` (the gateway, the pinned weights download, model selection, the catalog a product edits) and `client/` (the app's client). Install: the `product-llm-pull` / `-backend` / `product-llm` blocks in `install.bat` (rule `knowledge/llm.md`). |
 | `kits/ai-kit/` | The app's AI layer on the LLM kit: features, versioned prompts, `<data>` blocks, switches, the disclosure audit, budgets, tools, page-cited summaries, the "AI-generated" label and a person's confirmation of significant results (rule `knowledge/ai-features.md`; the labels' UI is `kits/ui_default/cc-ai.js`). |
 | `kits/service-kit/` | Signed service-to-service calls (`nx-hmac.cjs`, rule `knowledge/service-auth.md`). |
+| `kits/billing-kit/` | A product's provider charges and metered usage, reported signed to Cerberus through a durable outbox (`cost()` / `usage()` / `flush()`; rule `knowledge/provider-costs.md`). ai-kit reports each call's tokens through it. |
+| `kits/voice-kit/` | Phone calls through Twilio: `server/twilio.js` (the carrier: calls, answer documents, signatures), `server/voice.js` (`createVoice`: click-to-call routes, webhooks, the CallSid → tenant index, billing per leg), `server/tcpa.js` (do-not-call, consent, calling hours for automated calls), `server/meter.js` (minutes to billing events), `server/elevenlabs.js` (signed URL, speech to text, the webhook signature), `server/agent.js` (`createAgent`: the AI call — signed media stream bridge, the custom-LLM route through ai-kit, the post-call webhook, drafts), `server/dictation.js` (`createDictation`), `ui/cc-click-to-call.js` (the 📞 button), `ui/cc-voice-agent.js` (consent and the draft review), `ui/cc-voice.js` (the 🎤 dictation). Rule `knowledge/voice.md`. |
 | `_handoffs/` | The file-based message channel between modules (`README.md`, `INDEX.md`). |
 | `workspace.json` | Project identity (`githubOrg` = GitHub owner, `repo`), the product folder, per-environment targets. |
 | `CLAUDE.md` | Workspace rules. |
@@ -185,7 +187,7 @@ Run all of it before calling a change done.
 - **Espanso kit** (when `kits/espanso-kit/` changed): `npm ci && npm test` in it; after a rebuild,
   `VERSION` carries the new sha256 (its test checks it).
 - **Record, LLM and AI kits:** `node --test kits/record-kits/tests`, `node --test kits/llm-kit/gateway/tests`,
-  `node --test kits/llm-kit/client/tests`, `node --test kits/ai-kit/tests`.
+  `node --test kits/llm-kit/client/tests`, `node --test kits/ai-kit/tests`, `node --test kits/billing-kit/tests`, `node --test kits/voice-kit/tests`.
 - **Converter** (when `kits/mcp-kit/converter/` changed): `node --test kits/mcp-kit/converter/tests`, then
   `sudo bash kits/mcp-kit/converter/tests/image.test.sh` (builds the image and runs it hardened, with no
   network, on generated PDFs, scans, DOCX and HTML).

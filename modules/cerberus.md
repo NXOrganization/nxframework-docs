@@ -55,7 +55,7 @@ Operators have one of three roles: **viewer** (reports), **operator** (also mone
 | Operations | operator, admin | Disputes, refunds, and a client's credit limit, net terms and manual hold |
 | Overview | admin | Each product (entity) and whether its Stripe and channels are configured. Read-only: the Installer registers products |
 | Apps | admin | A product's tenants, its system settings, and its product and per-tenant rate tables |
-| Service markups | admin | The platform-wide root of the rate chain (Site → Product → Service markups) |
+| Service markups | admin | The platform-wide root of the rate chain (Site → Product → Service markups), for the services your products use; **Model prices**: what each AI model costs per 1M tokens |
 | Security | admin | One breach-contact and suspicious-access policy, shared by every product |
 | Operators | admin | Add operators, set roles, reset an operator's authenticator |
 | Audit | admin | Every privileged console action: who, what, when, from where |
@@ -136,6 +136,24 @@ There is no console screen for this; use the admin API with `CERBERUS_ADMIN_SECR
 Leave a cell empty to inherit from **Service markups**; `0` is a real zero. Usage with no price is
 held, not billed, until you enter one; the next close bills it.
 
+Service markups lists only the provider services a product uses (its rate template carries the
+line) and names the rest. A product starts using Lob, Twilio or ElevenLabs by adding that line to
+its template; see provider-costs.
+
+### Price AI use
+
+Every AI call the product makes is reported with its model and token counts (ai-kit, through
+billing-kit), on the **AI — tokens** line. **Service markups → Model prices**: for each model the
+product runs, enter what it costs in dollars per 1M input and output tokens.
+
+- **llm** is the self-hosted model. There is no provider bill, so pick a price that recovers the
+  GPU or host: for example the host's monthly cost divided by the millions of tokens it serves in a
+  month. The model id is its LLM catalog id (e.g. `qwen3-32b-awq`).
+- **anthropic** rows hold Anthropic's list prices.
+- A model with no price is not free: its calls are held and bill as soon as you save a price.
+- Then set the markup on the **AI — tokens** line (Service markups, or per product / tenant on
+  **Apps**). **Fixed $** there is added once per call, not per token.
+
 ### Change a client's credit, or put it on hold
 
 **Operations** → choose the product → **Credit & hold**: the client's external id (the tenant's id),
@@ -195,6 +213,7 @@ without its key cannot open any stored secret. What each environment needs, and 
 | Support alert: a renewal or trial reminder "was not delivered" or "could not be sent" | No `EMAIL_*` settings (spooled), or the client has no email | Set the `EMAIL_*` keys and `/install <env>`, or add the client's email; a failed send is retried on its own |
 | A client is not locked after an unpaid invoice | The overdue check runs hourly (and 3 minutes after boot) | Wait for the next run; check the receivable in **AR aging** |
 | Usage "HELD" in Support | No unit rate or cost for that line | Enter it on **Apps** or **Service markups** |
+| AI cost "HELD (unpriced_model)" in Support | The model has no price | **Service markups → Model prices**: add the model; held calls bill at once |
 | QuickBooks status shows `needsReauth` | Intuit refused the refresh token | Repeat the connect steps 3–4; unmirrored invoices catch up hourly |
 | Nobody can sign in to the console | No admin seeded, or every admin is locked | Set `ADMIN_USER` and `/install`; to unlock: `curl -X POST -H "$H" -H "Content-Type: application/json" -d '{"email":"…"}' https://cerberus.<domain>/console/api/bootstrap-unlock` |
 | `cerberus.<domain>` shows "Cerberus is temporarily unavailable" | `cerberus-app` is restarting or down | `docker logs cerberus-app`; `/install <env>` to recover |

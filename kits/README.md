@@ -17,6 +17,10 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 | LLM | A self-hosted language model in your product's own containers, on every target | `ai: general`, `legal` or `medical` | [LLM](kits/llm.md) |
 | AI features | Summaries, chat and other AI features on that model, with switches, budgets and an audit | comes with `ai:` | [AI features](kits/ai-features.md) |
 | Snippets | Short triggers that expand to text as people type (`;sig` → a signature), shared per tenant and personal per user | `snippets: yes` | [Snippets](kits/snippets.md) |
+| Billing for paid providers | Each use of a paid service (AI tokens, phone calls and numbers, a voice agent, printed mail) sent to Cerberus, which prices it and puts it on the tenant's invoice | comes with `ai:` or a paid provider when the product bills its tenants | [Billing for paid providers](kits/billing-kit.md) |
+| Phone calls | A 📞 button beside every phone number: your phone rings first, then you are connected; each call billed to the tenant | `providers: voice_carrier` | [Phone calls](kits/voice-kit.md) |
+| AI phone calls | An AI assistant calls the person about a record, says it is an AI, and leaves a draft you review and apply | `providers: voice_carrier, voice_agent` | [AI phone calls](kits/voice-kit.md#ai-phone-calls) |
+| Dictation | A 🎤 beside text boxes: speak and the words appear; billed per minute | `providers: speech_to_text` | [Dictation](kits/voice-kit.md#dictation) |
 | Service calls | Signed calls between the platform's modules | always (every module that talks to another) | [Service calls](kits/service-calls.md) |
 
 ## How a kit is attached
