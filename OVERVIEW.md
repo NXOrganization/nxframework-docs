@@ -6,19 +6,19 @@ intake, billing, email and file storage — so the product can focus on its own 
 
 This page explains what the pieces are, how a request moves through them, and how a
 project goes from a fresh copy to a running installation. Each module has its own
-maintainer docs in `<module>/_my_stuff/generated_docs/`.
+maintainer docs in `<module>/_my_stuff/generated_docs/`. Click a module name below for its user guide.
 
 ## The modules
 
 | Module | What it is | Address |
 |---|---|---|
-| **router** | The only public entry point: nginx terminating TLS for every name, plus the static landing page and its "Request access" form. | `nxframework.com` (apex) and every subdomain |
-| **Product** | The root service — what the project is actually for. Runs as `product-app`. Full mode serves its UI and API; headless mode serves only `/api/*` and `/health`. | `app.nxframework.com` |
-| **Support** | Error and health intake for every service, the staff desk that triages them, security alerts, and an optional autofix runner. | `support.nxframework.com` |
-| **Cerberus** | Billing: one Stripe account, products as revenue segments, invoices, usage, credit limits and lockout, an append-only ledger, and QuickBooks Online. Stored secrets are encrypted at rest. | `cerberus.nxframework.com` |
-| **mail** | Email: a submission bridge (`mail-smtp`) that apps send through, sending via Cloudflare Email Sending, and the Inbox webmail on Cloudflare Workers. | `inbox.nxframework.com` |
-| **Storage** | An S3-compatible object store. Locally and on alpha it is SeaweedFS (`storage-s3`); elsewhere a provider's S3 (AWS S3, DigitalOcean Spaces, …). | `s3.nxframework.com` (local/alpha only) |
-| **Installer** | Turns one `secrets.env` into every stack's configuration and brings the platform up on a target. Not a running service. | — |
+| **[router](modules/router.md)** | The only public entry point: nginx terminating TLS for every name, plus the static landing page and its "Request access" form. | `nxframework.com` (apex) and every subdomain |
+| **[Product](modules/product.md)** | The root service — what the project is actually for. Runs as `product-app`. Full mode serves its UI and API; headless mode serves only `/api/*` and `/health`. | `app.nxframework.com` |
+| **[Support](modules/support.md)** | Error and health intake for every service, the staff desk that triages them, security alerts, and an optional autofix runner. | `support.nxframework.com` |
+| **[Cerberus](modules/cerberus.md)** | Billing: one Stripe account, products as revenue segments, invoices, usage, credit limits and lockout, an append-only ledger, and QuickBooks Online. Stored secrets are encrypted at rest. | `cerberus.nxframework.com` |
+| **[mail](modules/mail.md)** | Email: a submission bridge (`mail-smtp`) that apps send through, sending via Cloudflare Email Sending, and the Inbox webmail on Cloudflare Workers. | `inbox.nxframework.com` |
+| **[Storage](modules/storage.md)** | An S3-compatible object store. Locally and on alpha it is SeaweedFS (`storage-s3`); elsewhere a provider's S3 (AWS S3, DigitalOcean Spaces, …). | `s3.nxframework.com` (local/alpha only) |
+| **[Installer](modules/installer.md)** | Turns one `secrets.env` into every stack's configuration and brings the platform up on a target. Not a running service. | — |
 
 Every service except the Installer is a Docker image (`ghcr.io/nxproject/nxframework_<module>`)
 built from its own folder of the one repository and deployed by tag: `:alpha`, `:beta` or `:prod`.
@@ -122,12 +122,23 @@ The platform is built for workloads that may carry health or student records:
 - Billing credentials, tokens and sign-in seeds are encrypted at rest (AES-256-GCM).
 - Each environment's data stays in that environment; a local install never holds real data.
 - **Legal pages are the project's own files.** The documents are Markdown in `router/legal/`:
-  privacy, terms, cookies, refunds, data rights and accessibility. The router serves them at
-  `/legal/` on every site, and every login and the landing footer link to them.
+  privacy, terms, cookies, refunds, data rights, accessibility and security. The router serves
+  them at `/legal/` on every site, and every login and the landing footer link to them. A data
+  processing agreement and (with HIPAA) a Business Associate Agreement are built too, unlinked,
+  for customers who ask.
 - **No trackers.** Only strictly necessary cookies are used, and there are no analytics or
   advertising tools, so no consent banner is needed.
 - **Accessibility.** Every UI targets WCAG 2.2 AA (`knowledge/accessibility.md`).
-- **Licences.** `THIRD_PARTY_NOTICES.md` lists every third-party licence each image ships.
+- **Licences and SBOMs.** `THIRD_PARTY_NOTICES.md` lists every third-party licence each image
+  ships, and `sbom/` holds a CycloneDX software bill of materials per image.
+- **Card data stays with Stripe.** No screen asks for a card number, so the platform stays out
+  of card-data scope (PCI DSS SAQ A); a test in every app checks it.
+- **Security reports.** `/.well-known/security.txt` and a Security page tell researchers how to
+  report a weakness; [PATCHING](reference/PATCHING.md) and the
+  [incident runbook](reference/INCIDENT_RESPONSE.md) say what happens next.
+- **SOC 2 and ISO 27001.** The platform is not certified and cannot be: those cover your
+  company. [The controls map](reference/CONTROLS_MAP.md) shows, control by control, what the
+  framework already does and what you must still do.
 
 What the platform cannot do for you — a BAA with the cloud provider, a named security
 officer, backup retention, breach-notification contacts, FERPA/COPPA/SOPIPA obligations

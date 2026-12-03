@@ -16,6 +16,7 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 | Documents for AI | Every document as text — scans read by OCR, page by page — readable by AI agents over MCP | `documents: …, mcp` | [Documents for AI](kits/documents-for-ai.md) |
 | LLM | A self-hosted language model in your product's own containers, on every target | `ai: general`, `legal` or `medical` | [LLM](kits/llm.md) |
 | AI features | Summaries, chat and other AI features on that model, with switches, budgets and an audit | comes with `ai:` | [AI features](kits/ai-features.md) |
+| Snippets | Short triggers that expand to text as people type (`;sig` → a signature), shared per tenant and personal per user | `snippets: yes` | [Snippets](kits/snippets.md) |
 | Service calls | Signed calls between the platform's modules | always (every module that talks to another) | [Service calls](kits/service-calls.md) |
 
 ## How a kit is attached

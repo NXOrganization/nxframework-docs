@@ -12,16 +12,22 @@ Every full app uses exactly one UI kit; today that is `ui_default`. A headless s
   urgent items with acknowledge and escalation, announcements, and **help for every field and
   button** on the page shown.
 - **The relay** (`cc-relay.js`): a front desk passes a call or message to the right person on a record.
+- **AI labels** (`cc-ai.js`, apps with `ai:` only): "AI-generated" on AI answers, "Needs a person's
+  confirmation" on significant ones, and a notice at the start of every AI chat.
 - **A help check** (`tools/check-help.js`): the app's tests fail while any field or button has no help.
+- **A card-field check** (`tools/check-no-card-fields.js`): the app's tests fail if its screens ever
+  ask for a card number, expiry date or security code. Cards are entered only on Stripe's pages
+  or in Stripe's own fields, so your platform never handles card data (PCI DSS: the simplest
+  self-assessment, SAQ A).
 
 ## Turning it on
 
 Nothing to do: every full app gets it. It is copied into the app's `ui/shared/` (and the help
-check into `tools/`).
+and card-field checks into `tools/`).
 
 ## Checking it
 
-The app's tests include a drift test for the copied files and `check-help`. In the running app:
+The app's tests include a drift test for the copied files, `check-help` and `check-no-card-fields`. In the running app:
 the bell is there, its help explains the field you point at, and no browser popup ever appears.
 
 ## Another look?

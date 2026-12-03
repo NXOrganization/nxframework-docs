@@ -1,0 +1,172 @@
+# Product
+
+Product is your own application: the service the project exists for. The framework ships an
+empty, ready slot for it. You describe the product in one text file, and `/new-module` builds it
+there with sign-in, tenants, error reporting, storage and billing already wired in.
+
+| | |
+|---|---|
+| Address | `https://app.nxframework.com` (on this machine: `https://app.nxframework.localhost`) |
+| Folder | `Product/`. Its spec is `Product/functionality.txt` |
+| Containers | `product-app` (the app), `product-db` (its MongoDB). Optional: `product-converter` (documents for AI) and `product-llm` with its helpers (a self-hosted model) |
+| Image | `ghcr.io/nxproject/nxframework_product` |
+| Settings | `PRODUCT_*` keys in `Installer/secrets.env`; the `product` block in `workspace.json` (folder, subdomain, mode) |
+| Until it is built | `app.` shows a maintenance page |
+
+## What it does for you
+
+**Two modes.** You pick one when you set up the project, and the spec's `archetype` says the same:
+
+| Mode | `archetype:` | What `app.<domain>` serves |
+|---|---|---|
+| full | `app` | the UI and the API: login with two-factor codes, tenants, your pages |
+| headless | `headless` | only `/api/*` and `/health`; any other address goes to the landing page |
+
+**What the platform gives it** ([user guide, 3.7](USER_GUIDE.md#_37-what-the-platform-gives-the-product)), so
+you never build these yourself:
+
+- **Sign-in** (full mode). Email plus a 6-digit code from an authenticator app, with a setup email
+  that carries the QR code. The platform owner is `ADMIN_USER`. On this machine the code is
+  always `999999` (knowledge/sign-in.md).
+- **Tenants.** Every product is multi-tenant. A product for one organization simply has one
+  tenant. Each tenant has its own database and its own id (like `1A2B3-CXY4Z`); the platform owner
+  creates tenants ([user guide, Tenant ids and the system office](USER_GUIDE.md#tenant-ids-and-the-system-office)).
+- **Errors go to Support.** The product reports caught errors with `reportHandled` (in the
+  browser, `nx.reportHandled`), and server faults are forwarded too. Each report is scrubbed of
+  personal data and appears in [Support](modules/support.md) under "Product".
+- **Billing through Cerberus.** With a `billing:` line, the product works out what to charge and
+  sends it to Cerberus, which handles Stripe and invoices. The product never holds a Stripe key.
+  If Cerberus reports a tenant as locked (unpaid), that tenant can still read but not save
+  (knowledge/tenant-billing.md).
+- **Files in S3 storage**, in the product's own bucket (`product` by default). Locally that is
+  SeaweedFS; on servers your provider's S3 ([user guide, 2.9](USER_GUIDE.md#_29-object-storage)).
+  User files never go to the container's disk.
+- **Data** in `product-db`: one system database plus one database per tenant.
+- **Mail.** The installer writes the product's mail settings (`EMAIL_*`) into its env file: your
+  own mail provider, or the platform's mail bridge if you add `product` to `MAIL_SMTP_APPS`. The
+  bridge has no BAA, so use it only when nothing the product mails can carry health or legal case
+  content. On this machine every email lands in Mailpit at `http://localhost:8025`.
+- **Kits**: ready-made parts (documents, record features, AI, snippets, …) copied in only when the
+  spec asks for them ([Kits](kits/README.md)).
+- **Its place on the platform**: the `app.` address and certificate, the landing-page card, its
+  install stack, image updates by Watchtower, and its signing keys with Support and Cerberus.
+
+## What you set
+
+**The spec, `Product/functionality.txt`.** A header of `key: value` lines (`name`, `archetype`,
+`shell`, `phi`, `billing`, `documents`, `ai`, `record features`, `languages`, …), then your
+description: who uses it, the roles, the record, the screens and the data it holds. The framework
+ships a placeholder that starts with `REPLACE THIS FILE`; until you replace it, the product counts
+as "not specified yet". The format and every option are in
+[user guide, 3.1–3.4](USER_GUIDE.md#_31-the-spec-file), with a worked example in
+[3.5](USER_GUIDE.md#_35-example).
+
+**In `Installer/secrets.env`:**
+
+| Key | What it does |
+|---|---|
+| `PRODUCT_MODE` | `full` or `headless`. The router reads it to decide what `app.` serves |
+| `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The platform owner: the system office's admin |
+| `PRODUCT_DB_PASSWORD` | Minted. The database keeps the password it was created with, so pin it |
+| `PRODUCT_JWT_SECRET` | Minted. Signs sign-in sessions; pin it |
+| `PRODUCT_S3_BUCKET` | The bucket (default `product`) |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET` | Storage on beta and production (empty locally) |
+| `CRB_NXFRAMEWORK_STRIPE_KEY` and the other Stripe keys | Billing, held by Cerberus only ([user guide, 2.10](USER_GUIDE.md#_210-stripe-quickbooks-online-and-anthropic)) |
+| `PRODUCT_CONVERTER`, `PRODUCT_LLM` (and its `PRODUCT_LLM_*` keys) | `on` runs the documents-for-AI converter or the self-hosted model ([Documents for AI](kits/documents-for-ai.md), [LLM](kits/llm.md)) |
+| `RESET_ON_BOOT` | Danger, test environments only: `true` asks the product to wipe its data once on its next boot, if your product supports it |
+| `PRODUCT_<ANYTHING>` | Your own settings. Every `PRODUCT_*` key reaches the product unchanged |
+
+The signing keys between the product and Support or Cerberus (`NXS_PRODUCT__*`, `NXS_*__PRODUCT_*`,
+`CRB_PRODUCT_*`) are minted by the installer; leave them empty.
+
+## Everyday jobs
+
+### Build the product the first time
+
+1. Write `Product/functionality.txt` ([user guide, 3.2](USER_GUIDE.md#_32-the-format)).
+2. Open `Product` in VS Code, start a Claude session, and type `/new-module`. Answer what it asks,
+   check the summary, and confirm. It builds nothing before you do
+   ([user guide, 3.6](USER_GUIDE.md#_36-build-it-with-new-module)).
+3. It writes the module's `CLAUDE.md` (the rules it follows) and `_my_stuff/PROJECT_OVERVIEW.md`,
+   registers the product with the platform, and ends with `/audit-codebase` and `/audit-api`.
+4. Run it: `/install alpha --local-build`, then sign in at `https://app.nxframework.localhost`
+   with your `ADMIN_USER` email and `999999`.
+
+You get a clean base, not your features. The spec's `Features to build next` list is the backlog.
+
+### Add a feature
+
+One feature per Claude session in `Product`: describe it, let Claude build and test it, check it
+in the running app, review the diff, then `/make-it-so` and `/commit-session`. The full loop is
+[user guide, 4.6](USER_GUIDE.md#_46-the-daily-loop).
+
+### Add a kit or an option later
+
+Add the line to `functionality.txt` (for example `record features: notes`), then ask Claude in a
+`Product` session to apply the matching rule, for example "apply knowledge/record-features.md".
+The rules are listed in knowledge/INDEX.md. Adding billing later is a
+supported step. Switching `desk` and `sidebar` rebuilds the UI; switching `app` and `headless` is
+in effect a new module ([user guide, 3.11](USER_GUIDE.md#_311-changing-your-mind-later)).
+
+### Add a setting of your own
+
+1. Add `PRODUCT_<NAME>=value` to `Installer/secrets.env` (per environment: `PROD__PRODUCT_<NAME>`).
+2. Apply it: `/install reconfig product <env>`.
+3. The product reads it from its environment.
+
+### Publish and promote
+
+1. `/make-it-so` in `Product` publishes the image as `:alpha`.
+2. `/promote product beta` (or `prod`) moves that same image on. On a server, Watchtower picks it
+   up; the first time, run `/install <env>` ([user guide, 2.12](USER_GUIDE.md#_212-emails-and-the-first-remote-install)).
+3. After the first deploy, make sure Support watches the product
+   ([Support: Watch the product](modules/support.md#watch-the-product-once-it-is-deployed)).
+
+### Show it to someone elsewhere
+
+`/share` puts your local install on a temporary public link and prints a sign-in code for it
+(`999999` does not work through a share). See
+[Sharing a local install](USER_GUIDE.md#sharing-a-local-install).
+
+## Checking it works
+
+- `https://app.<domain>/health` answers, and its `build.commit` equals the commit you published
+  (`git rev-parse --short HEAD`). Pushed is not the same as running.
+- Full mode: you can sign in. Headless: `/health` answers, and the bare address goes to the
+  landing page.
+- A forced error shows up in Support under "Product", with no personal data in it.
+- On the host: `docker logs product-app`.
+
+## When something goes wrong
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `app.` shows a maintenance page | The product isn't built or deployed, or `product-app` is down | Build it (`/new-module`), then `/install alpha --local-build`; on a server, check `docker logs product-app` |
+| `/new-module` says the product is "not specified yet" | The placeholder spec is still there | Replace `Product/functionality.txt` |
+| `/install` lists the product as STALE or unpublished | The image is older than the folder, or was never published | `/make-it-so` in `Product`, then `/promote` for beta or production ([user guide, 5.2](USER_GUIDE.md#_52-installing-and-reconfiguring)) |
+| `999999` is refused | Not a local install, or you came in through a share | Use the authenticator code, or the share's own code |
+| No setup email on a server | The mailbox settings `EMAIL_*` are empty | Fill them in and run `/install reconfig product <env>` |
+| `product-db` refuses the app after a reinstall | `PRODUCT_DB_PASSWORD` changed, but the database keeps its first one | Put the original value back in `secrets.env` |
+| A tenant can read but every save fails | Cerberus reports the tenant as locked for billing | Settle the account in Cerberus; the lock lifts when Cerberus says so |
+| The product's errors are not in Support | The desk opens on "Not handled"; production reports to beta's Support | Set the kind filter to **Handled**; look in beta's Support for production |
+| The browser at `app.` jumps to the landing page | Headless mode | Expected: only `/api/*` and `/health` are served |
+| Data vanished after an install | `RESET_ON_BOOT=true` was left on | Set it back to `false` |
+
+**Backups.** On a server, the on-demand database capture tool also dumps `product-db`
+(`product-mongo.archive.gz`; [user guide, The database capture tool](USER_GUIDE.md#the-database-capture-tool)).
+It is for test data and moves between environments, not a backup system: plan the product's
+production backups with the rest ([5.4](USER_GUIDE.md#_54-backups)).
+
+## More detail
+
+- Specifying and building it: [user guide, chapter 3](USER_GUIDE.md#_3-creating-the-application);
+  working on it day to day: [chapter 4](USER_GUIDE.md#_4-working-with-the-application)
+- More than one product: [user guide, 3.8](USER_GUIDE.md#_38-more-than-one-product)
+- The rules it follows: knowledge/INDEX.md, especially
+  tenancy, error-reporting,
+  storage, tenant-billing,
+  headless-service and
+  platform-registration
+- [Kits](kits/README.md) and [the standard product UI](USER_GUIDE.md#_39-the-standard-product-ui)
+- Once built: `Product/CLAUDE.md` (written by `/new-module`) and `Product/_my_stuff/generated_docs/`
+  (written by `/document-codebase`) for the maintainer view

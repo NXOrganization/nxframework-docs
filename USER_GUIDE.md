@@ -83,7 +83,8 @@ it, in the order you need it. Later, jump to the chapter for the job at hand.
 | [Appendix](#appendix-where-things-live) | everyone | where every file and folder lives |
 
 What the platform is (the modules, how a request flows, environments, compliance posture) is
-in [OVERVIEW.md](OVERVIEW.md). Detail most readers never need is in [reference/](reference/);
+in [OVERVIEW.md](OVERVIEW.md); each module has a user guide in [modules/](modules/README.md) (click a
+module name in the overview). Detail most readers never need is in [reference/](reference/);
 this guide links to the exact section when you do. Each module's maintainer docs are in
 `<module>/_my_stuff/generated_docs/`.
 
@@ -440,7 +441,7 @@ asked, in three short rounds:
 |---|---|
 | 1 | the project's **name**; where **alpha, beta and production** each run (this machine, a cloud provider, or a Linux box); the public **root domain** (or "later") |
 | 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **business address** (or "later") and an optional phone, shown on your legal pages; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; (the product always lives in `Product/` at `app.<domain>`; its own name comes from its spec) |
-| 3 | the **environment domains** and, for each real server, its **host and SSH login** (shown as drafts to accept or change); **billing** (Stripe + QuickBooks, Stripe only, none yet); **compliance scope** (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional); the Support **autofix runner** (off/on); whether to **install the commands** into `~/.claude` now |
+| 3 | the **environment domains** and, for each real server, its **host and SSH login** (shown as drafts to accept or change); **billing** (Stripe + QuickBooks, Stripe only, none yet); **compliance scope** (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional); **where your users are** (EU/UK, California or other US states, Brazil, Canada, India, Costa Rica, other: it picks the privacy laws your legal pages cover, and never limits who can sign up); the Support **autofix runner** (off/on); whether to **install the commands** into `~/.claude` now |
 
 "You decide" is accepted for most questions; the drafted value is then used and marked as a
 default.
@@ -464,7 +465,7 @@ stopped.
 | **Git** | ONE new repository at the root (root files and every module folder), one initial commit, **no remote yet**. It asks for your git name and email if git has none |
 | **Commands** | the project's `claude_commands` (and skills) merged into `%USERPROFILE%\.claude`, with diffs shown and replaced files backed up as `*.bak-<date>`, or left as a TO_DO item if you chose "later" |
 | **`README.md`** | its framework introduction replaced by your project's |
-| **`router/legal/legal.json`** | your business details, the effective date and the flags from your billing and compliance answers; the legal documents are built once to prove they render ([legal pages](#legal-pages-notices-and-launch-checks)) |
+| **`router/legal/legal.json`** | your business details, the effective date and the flags from your billing, compliance and user-region answers; the legal documents are built once to prove they render ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | **`TO_DO.md`** | at the root: every manual step left, with your real values filled in |
 
 It ends with a short summary and the next command, usually `/install alpha --local-build`.
@@ -701,7 +702,8 @@ For each environment on a real server (provider details in [5.1](#_51-targets-an
 - **Beta and production** run no local store. Create the bucket(s) on the provider's
   S3-compatible store (Spaces, S3, Google Cloud Storage, or Azure through an S3 gateway), with CORS, server-side
   encryption and versioning. Put the keys in `<PFX>__S3_ENDPOINT`, `<PFX>__S3_REGION`,
-  `<PFX>__S3_ACCESS_KEY` and `<PFX>__S3_SECRET`.
+  `<PFX>__S3_ACCESS_KEY` and `<PFX>__S3_SECRET`, and a second key limited to the product's bucket in
+  `<PFX>__PRODUCT_S3_ACCESS_KEY` / `<PFX>__PRODUCT_S3_SECRET` (on alpha the install makes that one).
 
 ### 2.10 Stripe, QuickBooks Online and Anthropic
 
@@ -715,9 +717,24 @@ For each environment on a real server (provider details in [5.1](#_51-targets-an
 
 `<CONST>` is your slug in capitals (for example `CRB_NXFRAMEWORK_STRIPE_KEY`).
 
+**Renewal reminders and cancelling.** US law (ROSCA, California's Automatic Renewal Law) expects
+a notice before a yearly renewal or before a free trial turns paid, and cancelling online as
+easily as signing up. Cerberus sends the notice: for a plan of a year or more, and for a trial,
+it emails the client's billing address (the product, the amount, the date and how to cancel),
+once per renewal. Monthly plans get no notice. Today's Cerberus sells monthly plans only, so
+nothing is sent yet. Before you sell a yearly plan or a trial:
+
+1. In the Stripe dashboard, turn on **Upcoming renewal events** (Billing → Subscriptions and
+   emails), so Stripe tells Cerberus ahead of each renewal.
+2. Make sure Cerberus can send mail (the `EMAIL_*` keys); without them the notice is not
+   delivered and Support gets an alert.
+3. Check your product's tenant settings has **Cancel** next to the plan, one step plus a
+   confirm (tenant billing rule 8).
+
 **QuickBooks Online**, only for Stripe + QBO: create an Intuit developer app with the redirect
-URI `https://cerberus.<domain>/qbo/callback`. Its credentials are entered per entity in the
-Cerberus console, not in `secrets.env`.
+URI `https://cerberus.<domain>/qbo/callback`. Its credentials are set per entity through
+Cerberus' admin API (the console has no QuickBooks screen), not in `secrets.env`: the steps are
+in [the Cerberus guide](modules/cerberus.md#connect-quickbooks-online).
 
 **Anthropic**, only if the autofix runner is on: `ANTHROPIC_PLATFORM_KEY`. The runner works on
 servers only.
@@ -727,10 +744,18 @@ servers only.
 The platform's technical safeguards are always on ([OVERVIEW.md](OVERVIEW.md#compliance-posture)).
 The paperwork is yours. `TO_DO.md` lists only the regimes in `workspace.json` `compliance`; with
 none declared it says so, and if the product later holds health, education or children's data,
-edit `compliance` and add the matching steps.
+edit `compliance` and add the matching steps. `compliance` also holds the privacy laws of where
+your users are (`gdpr`, `ccpa`, `lgpd`, `pipeda`, `dpdp`, `cr8968`), from the `/use-framework`
+region question; each adds its own TO_DO steps (below).
+
+Customers who ask for a **SOC 2** report or an **ISO 27001** certificate are asking about your
+company, not only the software. [The controls map](reference/CONTROLS_MAP.md) lists each common
+control, what the framework already does for it (with the file or rule), what you must still do,
+and the evidence an auditor will want.
 
 - **Always:** a named security officer (`SECURITY_OFFICER_EMAILS`); encryption at rest (disk or
-  LUKS, S3 server-side encryption); a backup retention policy; breach-notification contacts.
+  LUKS, S3 server-side encryption); a backup retention policy; breach-notification contacts, and
+  the roles in the incident runbook ([5.5](#_55-security-incidents)).
 - **HIPAA:** a BAA with the cloud provider and with every processor that may touch PHI (AWS,
   Azure and Google Cloud offer one; **check DigitalOcean's current BAA position before any PHI goes there**; a
   Linux box has none, so you own every safeguard). PHI never goes through Cloudflare Workers or
@@ -747,6 +772,20 @@ edit `compliance` and add the matching steps.
   the district's, deleted at contract end, breach notice to parents).
 - **Student data, any regime:** a signed data-privacy agreement with each district (many states
   publish a standard one).
+- **Privacy laws of where your users are** (each contact is a line under "Who we are" in
+  `router/legal/privacy.md`; fill it in or remove it):
+  - **GDPR:** decide with counsel whether you need an EU representative (no establishment in the
+    EU) and a data protection officer, and name them or remove their lines; with UK users, a UK
+    representative too. A record of processing activities, a data processing agreement with each
+    processor, and Standard Contractual Clauses for transfers.
+  - **CCPA and other US states:** check whether their thresholds apply to you. Nothing is sold or
+    shared, and Global Privacy Control is honoured; if that ever changes, act on the signal first.
+  - **LGPD (Brazil):** name the encarregado. **PIPEDA (Canada):** name the privacy officer; with
+    users in Quebec, check Law 25 too. **DPDP (India):** name the grievance contact; under-18s need a
+    parent's consent. **Law 8968 (Costa Rica):** name the person responsible for the databases, and
+    check whether they must be registered with PRODHAB.
+  - **Anywhere else:** the pages have no section for that law. Ask counsel, then add one behind a
+    new flag.
 
 #### Legal pages, notices and launch checks
 
@@ -757,27 +796,47 @@ for you, and the Inbox's sign-in page reads the same list. You never edit HTML a
 page into a module.
 
 - **What ships:** Privacy Policy, Terms of Service, Cookie Policy, Refund Policy (only while
-  billing is on), Data & Compliance (US state and GDPR rights) and an Accessibility Statement.
+  billing is on), Data & Compliance (the privacy rights of each law that applies, and how fast you answer a request), an Accessibility Statement, and Security and Vulnerability Disclosure (how to report a weakness and what you promise to do: [5.6](#_56-vulnerability-reports-and-patching)).
+  Two more are built but **not linked anywhere**, for you to send to a Customer that asks: a
+  **Data Processing Agreement** (`/legal/dpa.html`; the Terms promise one on request) and, when
+  HIPAA is in scope, a **Business Associate Agreement** (`/legal/baa.html`; signed before any PHI is
+  put in). Both are templates with bracketed values that counsel must fill and review before you
+  offer them.
+  The router also serves `/.well-known/security.txt` on every site, the standard file security
+  researchers look for, with your security contact and a link to that page.
   Each is a starting template, and each page shows a "template, not reviewed" banner until you
   say otherwise.
 - **`legal.json`:**
   - `business`: your entity, registered address, contact email and an optional phone. These are
     shown on every page and in the landing footer, and `/use-framework` fills them in.
+    `securityEmail` is where vulnerability reports go (the Security page and `security.txt`);
+    left empty, reports go to the contact email.
   - `effective`: the date the documents take effect.
   - `reviewed`: set it to `true` once counsel has approved the documents. The banner then goes,
     and the build refuses `true` without an address.
   - `flags`: `billing`, `hipaa`, `cmia`, `ferpa`, `coppa` and `sopipa`. They switch the documents'
     conditional sections and the refund page on or off, so keep them in step with
     `workspace.json` `compliance` and your billing choice.
+  - The privacy-law flags say where your users are: `gdpr` (EU, EEA, UK, Switzerland), `ccpa`
+    (California and the other US state privacy laws), `lgpd` (Brazil), `pipeda` (Canada), `dpdp`
+    (India) and `cr8968` (Costa Rica). Each turns on that law's section of Data & Compliance (legal
+    basis, rights, how to ask) and its row in the response-time table, plus its contact line and
+    transfer note in the Privacy Policy. A `legal.json` without them gets `gdpr` and `ccpa` on and
+    the rest off. `/use-framework` sets them from where your users are. With `gdpr` on, fill in or remove the EU representative and DPO lines under "Who
+    we are"; the other laws have a contact line of their own to fill. The Global Privacy Control
+    paragraph is always shown: the signal is honoured, and since nothing is sold or shared it
+    changes nothing.
   - `documents`: the list of pages. Each entry has a name, a title, a short link text, where the
-    link shows (`login`, `landing`) and an optional `when` flag.
+    link shows (`login`, `landing`), an optional `when` flag, and `"unlisted": true` for a page
+    that is built but linked from nowhere (the DPA and BAA).
 - **Editing a document:**
   - Write plain Markdown: `##` and `###` headings, paragraphs, `-` and `1.` lists, tables,
     `**bold**`, `*italic*` and links.
-  - `{{NAME}}`, `{{ENTITY}}`, `{{ADDRESS}}`, `{{EMAIL}}`, `{{PHONE}}`, `{{EFFECTIVE}}` and
-    `{{DOMAIN}}` are filled in for you.
+  - `{{NAME}}`, `{{ENTITY}}`, `{{ADDRESS}}`, `{{EMAIL}}`, `{{SECURITY_EMAIL}}`, `{{PHONE}}`,
+    `{{EFFECTIVE}}` and `{{DOMAIN}}` are filled in for you (`{{SECURITY_EMAIL}}` falls back to the
+    contact email when `securityEmail` is empty).
   - A section that applies only sometimes goes between `<!-- if billing -->` and
-    `<!-- endif -->` (`if not coppa` and `if hipaa|cmia` work too).
+    `<!-- endif -->` (`if not coppa`, `if hipaa|cmia` for any of, and `if gdpr & billing` for all of, work too).
   - Fill every bracketed value, such as `[State/Country]`. List them with
     `grep -n '\[[^]]*\]' router/legal/*.md`.
 - **Adding a document:** add its `.md` file and an entry in `documents`. To remove one, delete
@@ -788,7 +847,11 @@ page into a module.
   document never ships. `/make-it-so` in `router` publishes the change.
 - **Third-party licences:** `node Installer/third-party-notices.mjs` writes
   `THIRD_PARTY_NOTICES.md`, the list of every package, vendored library, base image and font each
-  image ships, with its licence. `--check` tells you when the list is out of date.
+  image ships, with its licence. It also writes a **software bill of materials** (SBOM) per image,
+  `sbom/<image>.cdx.json` in the CycloneDX format, which customers and security scanners read.
+  `--check` tells you when any of them is out of date, and `/make-it-so` will not build until
+  they are current. Commit them with the change: the SBOM of an image is the file at the commit
+  its `git-<sha>` tag names.
   - Read its **Needs review** list before launch.
   - The document converter (`kits/mcp-kit/converter`, used only by modules that declare `mcp` in
     `documents:`) ships PyMuPDF. PyMuPDF is AGPL-3.0 unless you buy a commercial licence from
@@ -820,10 +883,22 @@ registry (`ghcr.io/<namespace>`), and a new project's registry is empty. So:
 3. `/target <env> <target>` if not done yet, then `/install <env>`. It first lists each
    module's image as fresh, STALE or unpublished ([5.2](#_52-installing-and-reconfiguring)); every
    module you deploy should be fresh.
-4. Check `https://<domain>`, `https://app.<domain>`, `https://support.<domain>/health`,
-   `https://cerberus.<domain>/health` and `https://app.<domain>/health`.
+4. Check `https://<domain>`, `https://app.<domain>/health`, `https://support.<domain>/health`
+   and `https://cerberus.<domain>/health`.
+   - **Where errors land:** alpha and beta each report to their own Support. Production reports
+     to **beta's** Support (production has no fixer of its own), unless there is no reachable
+     beta (no `BETA_DOMAIN`, or beta on a local machine), in which case it keeps its own. So
+     watch beta's Support desk for production's errors, and pin the same service-auth key for
+     production → beta's Support (the `secrets.env.template` comments say which).
 5. Once the product is deployed, set the `product` row to `monitor: true` in
    `Support/server/systems.js`.
+6. In the Support desk (admins), under **Settings → Reply webhooks**, give each system the
+   address that takes Support's replies (`<SYS>_WEBHOOK_URL`); without one, **Reply** on that
+   system's messages is unavailable. The desk's other admin views: **Users** (add staff; **New
+   authenticator** for someone who lost theirs, which signs them out and emails a new setup),
+   **Fix jobs** (the autofix queue, read-only: approve or reject from the emailed links, or resend
+   them) and **Incidents** ([5.5](#_55-security-incidents)). Details:
+   [the Support guide](modules/support.md).
 
 ### 2.13 Changing things later
 
@@ -915,7 +990,7 @@ placeholder (it starts with `REPLACE THIS FILE`) by hand.
 
 | Step | What it takes from the file |
 |---|---|
-| `/use-framework` | the product **mode** (full or headless), the landing-page tagline (one line), and the draft of the **compliance** question (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional) |
+| `/use-framework` | the product **mode** (full or headless), the landing-page tagline (one line), and the drafts of the **compliance** question (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional) and of **where the users are** |
 | `/new-module` | everything: the options below, the description and the feature backlog. It asks for anything missing, writes the answers back into the file's header, and builds the product from it |
 
 While the placeholder is in place, both treat the product as "not specified yet".
@@ -1076,9 +1151,20 @@ appointment types, the workflow's steps). Details: [Kits → Record features](ki
 
 `ai: general`, `legal` or `medical` (or `none`). Your product gets a **language model in its own
 containers** — on every target, never an outside AI service — and AI features on it with
-switches, budgets and a record of every use. The profile picks the default model for each host's
+switches, budgets and a record of every use. Every AI answer is labelled "AI-generated", every AI
+chat says it is an AI, and an answer that could decide something significant about a person is
+applied only after a person accepts it. The profile picks the default model for each host's
 GPU; **legal and medical work needs a GPU host**, and a model must be pinned (and some licences
 accepted) before it is used. Details: [Kits → LLM](kits/llm.md) and [Kits → AI features](kits/ai-features.md).
+
+#### Snippets
+
+`snippets: yes` (or `no`, the default). People type a short trigger such as `;sig` in any text field
+and it becomes the snippet's text. The tenant keeps a shared list in its settings and each user
+may add their own; plain text, with today's date and a few other safe extras. It comes from the
+**espanso kit** (`kits\espanso-kit\`), which is **GPL-3.0-or-later**: its source must stay available
+to the people your app serves it to, which your counsel confirms before launch. Details:
+[Kits → Snippets](kits/snippets.md).
 
 #### Dashboard
 
@@ -1333,7 +1419,7 @@ Never build these yourself:
 |---|---|---|
 | Errors and health | `reportHandled` / `nx.reportHandled` → Support, scrubbed at both ends | log personal data, or let a fault die at stdout |
 | Money | push a billable event (charge, usage, subscription) to Cerberus; react to its signed money events | hold a Stripe key or move money in the product |
-| Email | send through the `mail-smtp` bridge with the app's own login | talk to an email provider directly |
+| Email | the `EMAIL_*` settings the installer writes: the `mail-smtp` bridge with the product's own login when `MAIL_SMTP_APPS` lists `product` (only if nothing it mails can carry health or legal case content: the bridge has no BAA), else your own provider | talk to an email provider from code, or hard-code mail settings |
 | Files | the S3 port the scaffold wires | write user files to the container's disk |
 | Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy) | run a database of your own, or keep tenants apart only by a field |
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
@@ -1414,6 +1500,7 @@ next re-copy.
 | [Documents for AI](kits/documents-for-ai.md) | `documents: … mcp` | every document as text (scans by OCR), for AI over MCP |
 | [LLM](kits/llm.md) | `ai:` | a self-hosted model in the product's own containers |
 | [AI features](kits/ai-features.md) | `ai:` | AI features with switches, budgets and an audit |
+| [Snippets](kits/snippets.md) | `snippets: yes` | short triggers that expand to text as people type (GPL-3.0-or-later) |
 | [Service calls](kits/service-calls.md) | always | signed calls between modules |
 
 All of them: [Kits](kits/README.md).
@@ -1664,10 +1751,12 @@ Claude read the playbook first.
 - **Audit fixes** are marked `Fixed` only after the failure scenario has been re-run and no longer
   fires. Otherwise they are `Fixed (unverified)`.
 - **The kits have their own tests**: `node --test kits/ui_default/tests`, `node --test kits/doc-kit/tests`
-  (and `npm ci && npm test` in `kits/doc-kit/server/`),
+  (and `npm ci && npm test` in `kits/doc-kit/server/` and in `kits/espanso-kit/`),
   `node --test kits/mcp-kit/tests` and
   `node --test kits/service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
-  file differs from the kit, and `check-help`, which fails while any field or button has no help.
+  file differs from the kit, `check-help`, which fails while any field or button has no help, and
+  `check-no-card-fields`, which fails if a screen asks for a card number, expiry or security code
+  (cards are entered only on Stripe's pages or in its own fields).
   Change a kit in the kit folder, run its tests, then re-copy it into the apps; never edit an app's
   copy. `/audit-codebase` run from inside a kit folder audits just that kit.
 - **On a server**, `/audit-end-to-end` clicks through the deployed site the same way.
@@ -1699,7 +1788,8 @@ pushed anywhere; reset a local stack and reseed rather than "fixing" its data by
   `PROD_TARGET`, `PROD_DOMAIN`), and any other key can be overridden for one environment as
   `<ENV>__<KEY>` (double underscore), for example `PROD__S3_ENDPOINT` or
   `ALPHA__CRB_NXFRAMEWORK_STRIPE_KEY`. `install.bat` is the only thing that turns it into each
-  stack's environment file (`app.env`).
+  stack's environment file (`app.env`; on the host it is `~/<stack>/.env`, plus `mail.env` for the
+  router's mailer and `smtp.env` for `mail-smtp`).
 - **Several sets of settings: profiles.** The same file can hold whole alternative sets — a demo
   with its own admin, security officers and targets, a second client, a training copy — as
   **profiles** (`PROFILE_<NAME>__<KEY>` lines, or `PROFILE_<NAME>__<ENV>__<KEY>` for one
@@ -1714,6 +1804,21 @@ pushed anywhere; reset a local stack and reseed rather than "fixing" its data by
   handoff. A new key goes into `Installer\secrets.env.template` (name and comment only), then
   `/review-install`. To share secrets with a second site, seal and publish them
   ([1.4](#owner-prepare-a-new-site)).
+- **Blocking countries (optional).** If your counsel tells you not to serve some countries (export
+  controls, sanctions), list their ISO two-letter codes in `BLOCK_COUNTRIES` in `secrets.env`
+  (for example `BLOCK_COUNTRIES=AA,BB`; `<ENV>__BLOCK_COUNTRIES` for one environment) and run
+  `/install <env>`. The router then answers visitors from those countries with **451 Unavailable
+  For Legal Reasons** on every site, while `/legal/` and `/.well-known/` stay readable by
+  everyone. Empty (the default) blocks nobody; the framework names no countries.
+  - The country comes from Cloudflare's `CF-IPCountry` header, so it works only for traffic
+    through Cloudflare (every server site; a local install has no country and is never blocked).
+    For a block nobody can step around, also add a Cloudflare WAF rule (Security → WAF →
+    Custom rules: *Country is in* your list → Block).
+  - Never list a country your own servers, Stripe or another service calls you from: Stripe's
+    webhooks and a product's error reports would get 451 too.
+  - A typo (anything but two letters or a letter and a digit) stops `/install` before it changes
+    anything. Check on the server: `curl -sk -o /dev/null -w '%{http_code}' -H 'CF-IPCountry: AA'
+    --resolve <domain>:443:127.0.0.1 https://<domain>/` answers `451` for a listed code.
 - **`:latest` is retired.** Nothing creates or pushes it.
 - **Don't build with `--no-cache` by habit.** It changes the digest of an unchanged dependency
   layer and forces every server into a full re-pull.
@@ -1815,7 +1920,7 @@ set up by `install.bat`. That is why a target can change at any time.
 | `aws` | EC2, Ubuntu LTS | S3 | Let's Encrypt | Production | Yes, under the AWS BAA, HIPAA-eligible services only |
 | `azure` | Virtual Machine, Ubuntu LTS | Blob via an S3-compatible gateway, or S3-compatible storage | Let's Encrypt | Production | Yes, under Microsoft's BAA, in-scope services only |
 | `gcp` | Compute Engine VM, Ubuntu LTS | Cloud Storage (its S3-compatible XML API, HMAC keys) | Let's Encrypt | Production | Yes, under Google Cloud's BAA, covered services only |
-| `linux` | Any Linux host you manage (on-prem, colocation, VPS) | SeaweedFS (`storage-s3`) on the host, or any S3-compatible endpoint | Let's Encrypt | Full control | Yes, if **you** provide every safeguard (no provider BAA) |
+| `linux` | Any Linux host you manage (on-prem, colocation, VPS) | SeaweedFS (`storage-s3`) on the host (alpha only), or any S3-compatible endpoint | Let's Encrypt | Full control | Yes, if **you** provide every safeguard (no provider BAA) |
 
 #### Local: this machine
 
@@ -2231,15 +2336,17 @@ ls -l /var/backups/nxframework/               # what you have captured
 |---|---|---|---|
 | Support | `support-db` | mariadb:10.11 | `support-mariadb.sql.gz` |
 | Cerberus | `cerberus-db` | postgres:16-alpine | `cerberus-postgres.sql.gz` |
+| Product | `product-db` | mongo:7.0 | `product-mongo.archive.gz` |
 
-Plus a `MANIFEST.txt`. A stack that isn't on the host is skipped, not failed. When the product
-gets a database, add it to `install.bat` §8c and to this table.
+Plus a `MANIFEST.txt`. A stack that isn't on the host is skipped, not failed. A new database
+container goes into `install.bat` §8c and this table.
 
 - **Databases only.** Document bytes live in object storage (SeaweedFS `storage-s3` on alpha, S3 or
   an S3-compatible store elsewhere), not on database volumes, and are not captured.
 - **Credentials never touch disk.** MariaDB's root password is read from the container's own
   environment inside the exec'd shell; Postgres dumps over the container's local socket as
-  `$POSTGRES_USER`.
+  `$POSTGRES_USER`; MongoDB's root password goes to `mongodump` in a temporary file on the
+  container's memory disk, removed right after.
 - **Encryption keys are deliberately not captured.** They live in each app's `app.env`; storing
   them beside the data would let one stolen archive yield both ciphertext and key. The converse
   trap: **a capture restored without those keys gives unreadable ciphertext, and looks like a
@@ -2254,11 +2361,12 @@ gets a database, add it to `install.bat` §8c and to this table.
 ```bash
 gunzip -c support-mariadb.sql.gz | docker exec -i support-db mariadb -uroot -p"$PW"
 gunzip -c cerberus-postgres.sql.gz | docker exec -i cerberus-db psql -U postgres
+gunzip -c product-mongo.archive.gz | docker exec -i product-db sh -c \n  'mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin'
 ```
 
 This was verified on 2026-07-16 by a round trip against the real engines (seeded data → capture →
 restore into fresh empty containers → exact values returned), with both failure paths tested.
-That is the bar.
+The MongoDB capture was verified the same way on 2026-12-03. That is the bar.
 
 > Why a tool and not a timer: it was first built as a nightly systemd timer, after a
 > disaster-recovery document was found to prescribe nightly off-host dumps that nothing performed.
@@ -2271,8 +2379,16 @@ That is the bar.
 
 The webmail (the mail module's Inbox, on Cloudflare D1 and R2) is not covered by the capture
 tool. `install.bat` §7q installs a separate nightly `mail-inbox-backup` timer on the server that
-exports the Inbox database and copies its mail objects to the `mail-inbox-backup` bucket, keeping
-each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
+deploys the Inbox (`MAIL_INBOX_DEPLOY_ENV`). It exports the Inbox database and copies its mail
+objects to the `mail-inbox-backup` bucket (`MAIL_INBOX_BACKUP_S3_BUCKET`) in that environment's
+object store, keeping each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
+
+- **Built-in store** (alpha on a server): the install makes the bucket and a key limited to it; set
+  `MAIL_INBOX_BACKUP_S3_SECRET`.
+- **Provider store** (`S3_ENDPOINT`): create the bucket and a key that can read, write, list and
+  delete in it and nowhere else, and set `MAIL_INBOX_BACKUP_S3_ACCESS_KEY` and
+  `MAIL_INBOX_BACKUP_S3_SECRET` (never the `S3_*` or `PRODUCT_S3_*` key). The install proves the key
+  lists the bucket before it installs the timer.
 
 - It needs `MAIL_CF_BACKUP_TOKEN` in `secrets.env`: a Cloudflare token with **D1 Edit only**
   ([2.7](#_27-domain-cloudflare-and-email), step 6). It is kept on the server, which is why it must
@@ -2281,6 +2397,55 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
   timer.
 - Failures reach Support (`InboxBackupUnitFailed`, and the backup's own reports). Details:
   `mail/_my_stuff/generated_docs/operations.md`.
+
+### 5.5 Security incidents
+
+When personal information may have been exposed, changed or lost, follow
+[reference/INCIDENT_RESPONSE.md](reference/INCIDENT_RESPONSE.md). It covers:
+
+- **Roles,** to name before launch: the incident lead, the security officer
+  (`SECURITY_OFFICER_EMAILS`), counsel and an executive.
+- **The first hour,** and how to **contain** an incident with the platform's own levers: stop one
+  module's container (the router shows its maintenance page), switch a feature or AI off, rotate a
+  secret through `secrets.env` and `/install`, roll an image back with `/promote`.
+- **The evidence to keep:** Support's error log, the tenants' audit trails, the system access
+  log, request logs, snapshots, and the image tags that were running.
+- **The clocks,** for every law the legal pages can cover (GDPR 72 hours, HIPAA at most 60 days,
+  LGPD 3 business days, the US states' "most expedient", …), and who is told: the tenant, for
+  data we process for it; the authorities and the people, for our own.
+- **Notice templates** for an authority, a tenant and the people affected.
+- **Support's incident register**, the **Incidents** tab in Support (admins only): open an
+  incident with the time you became aware and what it touched (laws, systems, kinds of data,
+  tenants); the list shows each one's next deadline and the 72-hour mark. On an incident's page,
+  mark it contained, close or reopen it, record decisions and the notices you sent (a notice to the
+  right recipient under a law marks that law's deadline met), and read its timeline. Text is
+  scrubbed of personal details: describe what happened and whose tenant, never who. Every change
+  is audited.
+
+Counsel decides who is notified and when; the runbook gives them the facts. The legal pages' Data
+& Compliance page tells the public the same commitments, for the flags you have on.
+
+### 5.6 Vulnerability reports and patching
+
+Anyone who finds a security weakness can find out how to tell you: every site serves
+`/.well-known/security.txt` with your security contact (`router/legal/legal.json`
+`business.securityEmail`), and the legal pages include a **Security and Vulnerability
+Disclosure** page. That page makes promises, so keep them:
+
+- **Answer each report within 3 business days**, then reproduce it and rate it (critical, high,
+  medium, low).
+- **If personal data may have been exposed, it is an incident:** follow [5.5](#_55-security-incidents).
+- **Fix and ship:** a critical issue within 7 days, a high one within 30 days, others in the next
+  release. `/audit-npm` fixes vulnerable dependencies; `/make-it-so` ships the image to alpha,
+  and `/promote` moves it to beta and production.
+- **Base images:** Support, Cerberus and mail pin exact Node images, so a fix in Node reaches you
+  only when you raise the pin. Check when you run `/audit-npm`.
+
+The whole process, the timelines and the laws that may apply (the EU Cyber Resilience Act, NIS2):
+[reference/PATCHING.md](reference/PATCHING.md).
+
+`security.txt` carries an expiry date, as the standard requires. The router sets it 180 days
+ahead (`SECURITY_TXT_DAYS`) each time it starts and keeps moving it forward while it runs.
 
 ---
 
@@ -2299,9 +2464,10 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\Documentation\index.html`, `.nojekyll` | A [docsify](https://docsify.js.org) viewer that serves the Documentation folder as a website (e.g. GitHub Pages), opening on this guide |
 | `<root>\.github\workflows\publish-docsify.yml` | **The framework's repository only.** A project made from the framework does not have it (`/use-framework` deletes it, `/framework-update` never brings it in) and never publishes or updates the framework's documentation; the job also skips itself in any other repository. GitHub Action: on every push to `main` that touches `Documentation/`, copies that folder (and nothing else) into the public Pages repo `nxproject/nxframework-docs` (site: https://nxproject.github.io/nxframework-docs/), then fixes the copy's links for docsify: links that leave `Documentation/` or point into the private repo keep their words but lose the link, subfolder links and numbered-heading anchors are corrected, folders get an index page, and missing targets are reported as warnings. Needs the Actions secret `PAGES_DEPLOY_TOKEN` (a fine-grained PAT with Contents read/write on that repo only) |
 | `<root>\Documentation\OVERVIEW.md` | What the platform is |
+| `<root>\Documentation\modules\` | One user guide per module: [router](modules/router.md), [Product](modules/product.md), [Support](modules/support.md), [Cerberus](modules/cerberus.md), [mail](modules/mail.md), [Storage](modules/storage.md), [Installer](modules/installer.md): what it does for you, what you set, everyday jobs, checks and fixes |
 | `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
 | `<root>\Documentation\examples\` | Worked examples: [stores/](examples/stores/), a whole first project from spec to build plan ([3.5](#_35-example)) |
-| `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md) |
+| `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md), [the incident runbook](reference/INCIDENT_RESPONSE.md), [patching and vulnerability reports](reference/PATCHING.md), [the controls map for SOC 2 and ISO 27001](reference/CONTROLS_MAP.md) |
 | `<root>\Documentation\kits\` | The kits, for people building and running products: what each gives, how to turn it on, its settings and how to check it ([3.10](#_310-kits-optional-building-blocks)) |
 | `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`); empty in a new clone or fork |
 | `<root>\knowledge\` | The knowledge base: the rules every module follows, one file each (INDEX) |
@@ -2315,6 +2481,7 @@ each copy for `MAIL_INBOX_BACKUP_RETENTION_DAYS` (1–3650).
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | `<root>\THIRD_PARTY_NOTICES.md` | Every third-party package, library, base image and font each image ships, with its licence; regenerate with `node Installer/third-party-notices.mjs` |
+| `<root>\sbom\` | One SBOM per image (`<image>.cdx.json`, CycloneDX 1.5), written by the same command |
 | `<root>\<Module>\CLAUDE.md` | That module's rules for Claude |
 | `<root>\<Module>\_my_stuff\` | Notes, playbooks, audits and generated docs. Never shipped in an image |
 | `<root>\<Module>\_my_stuff\generated_docs\` | That module's maintainer documentation |

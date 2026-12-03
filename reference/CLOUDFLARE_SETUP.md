@@ -13,7 +13,8 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 
 **Design this checklist relies on**
 - The domain's nameservers are **Cloudflare**, so **all DNS is edited in Cloudflare**. The registrar only holds the
-  registration (and, while it is still the `EMAIL_*` fallback, the fallback SMTP provider).
+  registration (and, if the domain already has a mailbox provider that `EMAIL_*` uses as its fallback sender, that
+  provider). A domain with no mail yet has no fallback: skip every step below that names one.
 - **Inbound:** Cloudflare Email Routing. Each routed address is a rule **Send to a Worker → `orange-inbox-email`**.
   `support@` (the domain catch-all mailbox) and `admin@` each land in their own Inbox mailbox. There is no forwarding
   to outside mailboxes.
@@ -54,7 +55,7 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
   - **Nameservers stay "Custom DNS: Cloudflare"** (don't change them);
   - **Auto-Renew ON**;
   - **Registrar Lock ON**.
-- [ ] **B2. Mark the fallback sender.** While the fallback SMTP provider is still the `EMAIL_*` fallback (`mail/CLAUDE.md` rule 5), the
+- [ ] **B2. Mark the fallback sender** (only if there is one). While a fallback SMTP provider is still the `EMAIL_*` fallback (`mail/CLAUDE.md` rule 5), the
   mailbox in `EMAIL_USER` must keep working. **Do not delete it, and do not change its password** (or if you must,
   update `EMAIL_PASS` in `secrets.env` and re-run the install).
 - [ ] **B3. Don't cancel anything at the registrar** until nothing sends through the fallback SMTP provider on any box.
@@ -83,7 +84,8 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
   ```
   v=spf1 include:_spf.mx.cloudflare.net include:<fallback-provider-spf> ~all
   ```
-  Keep `include:<fallback-provider-spf>` while the fallback SMTP provider is the `EMAIL_*` fallback. Never two SPF records.
+  Include `include:<fallback-provider-spf>` only while a fallback SMTP provider is the `EMAIL_*` fallback; with none, the
+  record is `v=spf1 include:_spf.mx.cloudflare.net ~all`. Never two SPF records.
 - [ ] **D3. Keep the fallback's DKIM** 🟢. Don't touch the fallback provider's `default._domainkey` record while it sends.
 - [ ] **D4. DMARC** 🟢 (`p=none` only reports and never blocks, so this can be done any time). *DNS* → *Records* →
   **Add record**: Type **TXT**, Name **`_dmarc`**, TTL **Auto**, Content
@@ -95,7 +97,7 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 - [ ] **D6. Later.** Once nothing sends through the fallback SMTP provider, remove `include:<fallback-provider-spf>` and the
   `default._domainkey` record, then cancel the fallback SMTP provider.
 
-**Don't route or certify `mail.<DOMAIN>`** while it still points at the fallback SMTP provider: its HTTP-01 answer would fail the
+**Don't route or certify `mail.<DOMAIN>`** if it points at an outside mail provider: its HTTP-01 answer would fail the
 whole certificate lineage. `inbox.nxframework.com` is a **Worker custom domain** only, never a box vhost or certificate SAN.
 
 ---
