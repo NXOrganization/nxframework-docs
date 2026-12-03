@@ -21,6 +21,9 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 | Phone calls | A 📞 button beside every phone number: your phone rings first, then you are connected; each call billed to the tenant | `providers: voice_carrier` | [Phone calls](kits/voice-kit.md) |
 | AI phone calls | An AI assistant calls the person about a record, says it is an AI, and leaves a draft you review and apply | `providers: voice_carrier, voice_agent` | [AI phone calls](kits/voice-kit.md#ai-phone-calls) |
 | Dictation | A 🎤 beside text boxes: speak and the words appear; billed per minute | `providers: speech_to_text` | [Dictation](kits/voice-kit.md#dictation) |
+| Text messages | Texts from templates with the opt-out line, a consent registry, STOP/START/HELP, replies on the right tenant; billed per segment | `providers: sms_carrier` | [Text messages](kits/sms-kit.md) |
+| Letters by post | A record's document mailed as printed letters (First-Class, Certified), one per recipient and never twice, with an address check; billed per letter | `providers: mail_lob` | [Letters by post](kits/mail-kit.md) |
+| A paired phone | Each user pairs their phone by QR code; "From phone" puts photos into a record's documents; optional calls and texts from the phone; an Android app with your product's name | `record features: phone` | [A paired phone](kits/phone-kit.md) |
 | Service calls | Signed calls between the platform's modules | always (every module that talks to another) | [Service calls](kits/service-calls.md) |
 
 ## How a kit is attached

@@ -6,7 +6,8 @@ works alone, and together they feed each other (a ready workflow step becomes a 
 shows on the timeline).
 
 ```
-record features: notes, activities, appointments, workflow     (documents come with the documents line)
+record features: notes, activities, appointments, workflow, phone     (documents come with the documents line;
+                                                                 phone: see A paired phone, phone-kit.md)
 ```
 
 They appear as tabs in the record's detail page.

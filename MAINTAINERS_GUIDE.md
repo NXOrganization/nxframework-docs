@@ -56,6 +56,7 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | Path | What it is |
 |---|---|
 | `Installer/`, `router/`, `Support/`, `Cerberus/`, `mail/`, `Product/` | The modules (folders, not repos). Each has a `CLAUDE.md` (rules for working in it), its own `.gitignore` / `.gitattributes` (git applies them inside the folder), and `_my_stuff/generated_docs/` (maintainer docs from `/document-codebase`). Each image is built from its module folder. The product folder's name is `workspace.json` `product.folder`. |
+| `imaging/` | The optional imaging module: a headless DICOMweb service (`src/core/*` pure engine with injected ports, `src/server/*` Express with `nx-hmac v2` per caller and the tenant in the signed path `/api/dicomweb/<tenant>/…`, S3 bytes, Postgres index, bounded parse workers, the Support channel) and `client/` (the signed client a product copies). Off until a project turns it on (rule `knowledge/imaging.md`). |
 | `Documentation/` | `OVERVIEW.md` (its module names link to `modules/`), `modules/` (one user guide per module: what it does, what you set, everyday jobs, checks; update a module's guide when its settings or jobs change), `USER_GUIDE.md` (one guide, five chapters: getting the framework, setting up your project, creating the application, working with it, operations), this `MAINTAINERS_GUIDE.md`, `examples/` (worked examples kept as written on their day, e.g. `stores/`: a whole first project from spec to build plan, linked from user guide §3.5), and `reference/` (`DEVSITE_REFERENCE.md`, `FORK_PLAYBOOK.md`, `CLOUDFLARE_SETUP.md`, `SHARE_TUNNEL.md`, `INCIDENT_RESPONSE.md`, `PATCHING.md`, `CONTROLS_MAP.md`: update its file and rule references when a control moves), linked from the guide only where a deep dive is needed. |
 | `setenv.bat` | Prepares a Windows machine before `clone.bat`: checks for and (asking first) installs Git, the GitHub CLI, VS Code with the Claude Code extension, Node.js LTS, optionally Chrome, and WSL 2 with Docker Engine (its Docker step follows `Installer/wsl-docker.ps1`: keep them in step). `setenv.bat check` only reports. Stored CRLF byte for byte (`-text`), like `clone.bat`. |
 | `setenv.sh` | The Linux twin of `setenv.bat` (keep the two in step): the same tools, plus PowerShell 7 (`pwsh`, for `deploy.ps1`) and Docker Engine, installed with apt or dnf from each tool's own package source after asking; run as the user (sudo for installs; refuses root unless `SETENV_ALLOW_ROOT=1`). No desktop session → VS Code and Chrome optional. `bash setenv.sh check` only reports. LF, like every `.sh`. |
@@ -82,6 +83,9 @@ private `github.com/nxproject/nxframework`. Every path below is a folder or file
 | `kits/service-kit/` | Signed service-to-service calls (`nx-hmac.cjs`, rule `knowledge/service-auth.md`). |
 | `kits/billing-kit/` | A product's provider charges and metered usage, reported signed to Cerberus through a durable outbox (`cost()` / `usage()` / `flush()`; rule `knowledge/provider-costs.md`). ai-kit reports each call's tokens through it. |
 | `kits/voice-kit/` | Phone calls through Twilio: `server/twilio.js` (the carrier: calls, answer documents, signatures), `server/voice.js` (`createVoice`: click-to-call routes, webhooks, the CallSid → tenant index, billing per leg), `server/tcpa.js` (do-not-call, consent, calling hours for automated calls), `server/meter.js` (minutes to billing events), `server/elevenlabs.js` (signed URL, speech to text, the webhook signature), `server/agent.js` (`createAgent`: the AI call — signed media stream bridge, the custom-LLM route through ai-kit, the post-call webhook, drafts), `server/dictation.js` (`createDictation`), `ui/cc-click-to-call.js` (the 📞 button), `ui/cc-voice-agent.js` (consent and the draft review), `ui/cc-voice.js` (the 🎤 dictation). Rule `knowledge/voice.md`. |
+| `kits/sms-kit/` | Text messages through Twilio: `server/sms.js` (`createSms`: `send()` with the guard order, routes, webhooks, the number registry and shared-number routes, billing per segment), `server/consent.js` (the consent registry), `server/templates.js` (declared templates, tenant wording, the opt-out footer, segments), `ui/cc-sms.js` (send dialog, registry, template editor). Uses voice-kit's `server/twilio.js` (`sendMessage`, message callbacks) and `server/tcpa.js`. Rule `knowledge/sms.md`. |
+| `kits/mail-kit/` | Letters through Lob: `server/mail.js` (`createMail`: each piece claimed before Lob is called, the same-key retry of an unknown outcome, the signed webhook, billing once at the first in-mail event, routes, `release()`, the pending-price sweep), `server/lob.js` (the Lob client, address check, webhook signature), `server/prices.js` (a letter's price from the operator's sheet), `ui/cc-letters.js` (the composer). Rule `knowledge/physical-mail.md`. |
+| `kits/phone-kit/` | A paired phone: `server/devices.js` (pairing codes and devices, hashed, one live phone per user), `server/phone.js` (`createPhone`: the page's routes, the pairing page and claim, the phone's routes, the request queue, the photo upload through record-kits `documents.addFile`, the `/ws/phone` socket, pub/sub), `ui/cc-phone.js` (pairing window, "From phone" Documents tool, call and text). Rule `knowledge/phone-app.md`. `android/`: the Android app (Gradle: `core/` pure Kotlin with its JVM tests, `app/`; identity in `gradle.properties`; each project signs it with its own key and publishes it at `apps.<domain>`). |
 | `_handoffs/` | The file-based message channel between modules (`README.md`, `INDEX.md`). |
 | `workspace.json` | Project identity (`githubOrg` = GitHub owner, `repo`), the product folder, per-environment targets. |
 | `CLAUDE.md` | Workspace rules. |
@@ -187,7 +191,15 @@ Run all of it before calling a change done.
 - **Espanso kit** (when `kits/espanso-kit/` changed): `npm ci && npm test` in it; after a rebuild,
   `VERSION` carries the new sha256 (its test checks it).
 - **Record, LLM and AI kits:** `node --test kits/record-kits/tests`, `node --test kits/llm-kit/gateway/tests`,
-  `node --test kits/llm-kit/client/tests`, `node --test kits/ai-kit/tests`, `node --test kits/billing-kit/tests`, `node --test kits/voice-kit/tests`.
+  `node --test kits/llm-kit/client/tests`, `node --test kits/ai-kit/tests`, `node --test kits/billing-kit/tests`, `node --test kits/voice-kit/tests`, `node --test kits/sms-kit/tests`, `node --test kits/mail-kit/tests`, `node --test kits/phone-kit/tests`.
+- **Phone app** (when `kits/phone-kit/android/` changed): `./gradlew :core:test` in it (JDK 17; with the
+  Android SDK, `./gradlew test` and `./gradlew :app:assembleDebug`). Where no JDK 17 is available, say the
+  app was not built.
+- **Router WebSockets** (when a proxy snippet or the `app.` vhost changed): `bash router/test/websocket.test.sh`
+  (static checks; with Docker, real handshakes through the image against a stand-in product on a throwaway
+  `mdtest-ws-net` network, in both `PRODUCT_MODE`s).
+- **Apps downloads** (when the router's `apps.` host or `APPS_DOWNLOADS` changed): `bash router/test/apps-downloads.test.sh`
+  (static checks; with Docker it builds the router image and runs `nginx -t` and real requests, on and off).
 - **Converter** (when `kits/mcp-kit/converter/` changed): `node --test kits/mcp-kit/converter/tests`, then
   `sudo bash kits/mcp-kit/converter/tests/image.test.sh` (builds the image and runs it hardened, with no
   network, on generated PDFs, scans, DOCX and HTML).
@@ -197,6 +209,9 @@ Run all of it before calling a change done.
   build of the shipped `router/legal/`), plus `node --test` in `router/mailer` (the landing page).
 - **Third-party notices and SBOMs:** `node Installer/third-party-notices.mjs --check` must exit 0 (it
   covers `THIRD_PARTY_NOTICES.md` and every `sbom/*.cdx.json`); read any new **Needs review** item.
+- **Imaging** (when `imaging/` changed): `npm test` in it (the service, the client, service auth, the
+  `nx-hmac.cjs` drift, the catch lint), then `npm run test:pg` (the Postgres parity suite on a throwaway
+  `mdtest-imaging-pg` from the cached `postgres:16-alpine`; it refuses if that container exists).
 - **Tests:** `npm test` in `Support`, `mail/nx` (serial) and `Cerberus` (needs a throwaway
   Postgres on 127.0.0.1:54329, user/password `cerb`/`pgpw`, database `cerberus`; one test is
   known to be flaky under Docker on Windows, so re-run it before investigating).
@@ -313,6 +328,7 @@ in this order, longest and most specific first:
 | 1 | `github.com/nxproject/nxframework`, `github.com:nxproject/nxframework`, `repos/nxproject/nxframework`, a bare `nxproject/nxframework` (never `…/nxframework_<image>`), `nxframework-claude-config`, `GITHUB_ORG=nxproject`, `GITHUB_REPO=nxframework`, `"githubOrg": "nxproject"`, `"repo": "nxframework"` | the project's `<owner>/<repo>` (repo defaults to the slug) |
 | 2 | `ghcr.io/nxproject/nxframework_` | `ghcr.io/<namespace>/<prefix>` |
 | 3 | devsite.bat's `set "ORG=…"`, `set "REPO=…"`, `set "GHCR_NS=…"`, `set "IMAGE_PREFIX=…"`, and the rows documenting them in `Documentation/reference/DEVSITE_REFERENCE.md` / `reference/FORK_PLAYBOOK.md` | the new identity |
+| 3b | `com.nxframework.phone` (the phone app's Android package id, `kits/phone-kit/android/gradle.properties`) | `com.<slug with - as _>.phone` |
 | 4 | `NXframework Entity` | the legal entity |
 | 5 | `nxframework.com` | the root domain |
 | 6 | `NXFRAMEWORK` | the slug as a constant (`CRB_NXFRAMEWORK_STRIPE_KEY` → `CRB_ACME_STRIPE_KEY`) |

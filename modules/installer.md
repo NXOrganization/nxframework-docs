@@ -58,8 +58,9 @@ The rest you fill as your `TO_DO.md` asks. The groups, in the template's order (
 | Product | `PRODUCT_MODE`, `PRODUCT_DB_PASSWORD`, `PRODUCT_CONVERTER`, `PRODUCT_LLM`, `PRODUCT_LLM_GPU` |
 | Object storage | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET`, `STORAGE_BUCKETS` |
 | Email and mail | `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `MAIL_CF_ACCOUNT_ID`, `MAIL_CF_SEND_TOKEN`, `MAIL_INBOX_ADMINS` |
-| Router | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ROUTER_CONTACT_TO`, `BLOCK_COUNTRIES` (optional country block) |
-| Service auth | `NXS_<CALLER>__<CALLEE>_KEY_ID` / `_SECRET` pairs, `NXS_REQUIRE_SIGNED` |
+| Router | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `ROUTER_CONTACT_TO`, `BLOCK_COUNTRIES` (optional country block), `APPS_DOWNLOADS` (optional `apps.` downloads host) |
+| imaging (optional) | `IMAGING` (on = the DICOMweb service imaging-app + imaging-db; empty = off), `IMAGING_BUCKET`, `IMAGING_S3_ACCESS_KEY` / `IMAGING_S3_SECRET`, `IMAGING_POSTGRES_PASSWORD`, `IMAGING_S3_SSE` / `IMAGING_S3_SSE_KMS_KEY_ID` / `IMAGING_ALLOW_UNENCRYPTED` (encryption at rest: an external store needs one of them) |
+| Service auth | `NXS_<CALLER>__<CALLEE>_KEY_ID` / `_SECRET` pairs (with `IMAGING=on` also `PRODUCT__IMAGING` and `IMAGING__SUPPORT`), `NXS_REQUIRE_SIGNED` |
 | Support and Cerberus | `SUPPORT_PROVISIONING_KEY`, `SUPPORT_PII_KEY`, `CERBERUS_DATA_KEY`, `CERBERUS_ADMIN_SECRET`, `CRB_NXFRAMEWORK_STRIPE_KEY` |
 | Operations | `UPDATE_INTERVAL`, `WATCHTOWER_ENABLE`, `HEALTH_MONITOR_ENABLE`, `AUTOFIX_ENABLE` |
 | Profiles | `ACTIVE_PROFILE`, and `PROFILE_<NAME>__<KEY>` lines |

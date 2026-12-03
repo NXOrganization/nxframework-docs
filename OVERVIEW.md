@@ -17,6 +17,7 @@ maintainer docs in `<module>/_my_stuff/generated_docs/`. Click a module name bel
 | **[Support](modules/support.md)** | Error and health intake for every service, the staff desk that triages them, security alerts, and an optional autofix runner. | `support.nxframework.com` |
 | **[Cerberus](modules/cerberus.md)** | Billing: one Stripe account, products as revenue segments, invoices, usage, credit limits and lockout, an append-only ledger, and QuickBooks Online. Stored secrets are encrypted at rest. | `cerberus.nxframework.com` |
 | **[mail](modules/mail.md)** | Email: a submission bridge (`mail-smtp`) that apps send through, sending via Cloudflare Email Sending, and the Inbox webmail on Cloudflare Workers. | `inbox.nxframework.com` |
+| **imaging** (optional) | A DICOMweb service for products that keep clinical images (X-ray, CT, MR, ultrasound): stores, finds and returns them for the product, one tenant per signed call; bytes in the object store, index in its own Postgres. Off until a project turns it on (`IMAGING=on`; [User guide](USER_GUIDE.md#imaging-optional-module), `imaging/README.md`). | none (internal only) |
 | **[Storage](modules/storage.md)** | An S3-compatible object store. Locally and on alpha it is SeaweedFS (`storage-s3`); elsewhere a provider's S3 (AWS S3, DigitalOcean Spaces, …). | `s3.nxframework.com` (local/alpha only) |
 | **[Installer](modules/installer.md)** | Turns one `secrets.env` into every stack's configuration and brings the platform up on a target. Not a running service. | — |
 

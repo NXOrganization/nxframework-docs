@@ -7,7 +7,7 @@ service by its address. It also serves the landing page, the legal pages and
 
 | | |
 |---|---|
-| Addresses | `https://nxframework.com` (the landing page) and `app.`, `support.`, `cerberus.` and `s3.` (`s3.` is used on alpha only) |
+| Addresses | `https://nxframework.com` (the landing page) and `app.`, `support.`, `cerberus.` and `s3.` (`s3.` is used on alpha only), and `apps.` when app downloads are on |
 | Containers | `router-app` (nginx) and `router-mail` (the "Request access" form's backend); on a server, `certbot` renews the certificate |
 | Image | `ghcr.io/nxproject/nxframework_router` (both containers run it) |
 | Source | the `router/` folder |
@@ -22,10 +22,11 @@ service by its address. It also serves the landing page, the legal pages and
   | Address | Goes to |
   |---|---|
   | `nxframework.com` | the landing page, built into the image |
-  | `app.nxframework.com` | the product (`product-app`) |
+  | `app.nxframework.com` | the product (`product-app`), including its live connections under `/ws/` (the paired phone, AI phone calls) |
   | `support.nxframework.com` | Support (`support-app`) |
   | `cerberus.nxframework.com` | Cerberus (`cerberus-app`) |
   | `s3.nxframework.com` | the built-in object store (`storage-s3`), alpha only: see [Storage](modules/storage.md) |
+  | `apps.nxframework.com` | app downloads (the phone app at `/phone`), only with `APPS_DOWNLOADS=on` |
   | any other name | a 503 "address unavailable" page |
 
   `inbox.` and `mail.` are not served here: they live on Cloudflare.
@@ -68,6 +69,7 @@ service by its address. It also serves the landing page, the legal pages and
 | Legal pages | `router/legal/legal.json` and one `.md` file per page | Business details, flags, and the list of pages. See [Legal pages, notices and launch checks](USER_GUIDE.md#legal-pages-notices-and-launch-checks). |
 | Security contact | `router/legal/legal.json` `business.securityEmail` | Where vulnerability reports go: shown in `security.txt` and on the Security page. Empty = `business.email`. |
 | `BLOCK_COUNTRIES` | `Installer/secrets.env` | Optional. ISO two-letter codes; visitors from them get **451** on every site except `/legal/` and `/.well-known/` ([user guide 4.10](USER_GUIDE.md#_410-environments-deploys-and-secrets)). Empty = nobody blocked. |
+| `APPS_DOWNLOADS` | `Installer/secrets.env` | Optional. `on` serves `https://apps.<domain>/<name>` as the Android app `<name>.apk` from the `apps-downloads` volume ([user guide 4.10](USER_GUIDE.md#_410-environments-deploys-and-secrets), [The phone app](USER_GUIDE.md#the-phone-app)). Empty = no such site. |
 | `SECURITY_TXT_DAYS` | the router's environment (`router/compose.yaml`, written by `install.bat`) | How many days ahead the `security.txt` `Expires:` date is set (default 180; outside 1 to 364 falls back to 180). |
 
 `install.bat` turns the `secrets.env` keys into the router's own settings files. You never edit
@@ -163,6 +165,9 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 | Request access says it could not confirm you are a person | The Turnstile widget does not list this apex | Add the hostname to the widget in Cloudflare |
 | Visitors get "not available in your country or region" (451) | Their country is in `BLOCK_COUNTRIES` | Intended; to change it, edit the list and `/install <env>` |
 | Router stops at start: `[country-block] BLOCK_COUNTRIES has '…'` | A code in the list is not two characters | Fix it in `secrets.env`, `/install <env>` |
+| `apps.<domain>/phone` answers 404 | No `phone.apk` in the `apps-downloads` volume | Copy it in (the app's README) |
+| `apps.<domain>` answers 503 "address unavailable" or a certificate warning | `APPS_DOWNLOADS` is not `on`, or the certificate was issued before it was | Set it, `/install <env>` |
+| Router stops at start: `17-apps-gate: APPS_DOWNLOADS must be on, off or empty` | A typo in the value | Fix it in `secrets.env`, `/install <env>` |
 | `security.txt` is missing (404) | The running image predates it | Publish the router |
 | `security.txt` shows the support address, not the security one | `business.securityEmail` is empty | Set it in `legal.json`, publish |
 | A legal page shows "template, not reviewed" | `reviewed` is `false` in `legal.json` | Set it to `true` once counsel has approved the pages (an address is required) |

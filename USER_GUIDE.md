@@ -1058,7 +1058,7 @@ name · shortcode · purpose
 | `worker` | `none` · `bullmq` | **headless only**: `none` answers requests inline; `bullmq` adds a background worker with its own queue for long or CPU-heavy jobs |
 | `phi` | `yes` · `no` | whether it holds protected health information. `yes` makes the HIPAA rules a build gate |
 | `billing` | `none` · `flat` · `per-seat` · `metered` (any combination) | whether and how tenants are billed through Cerberus. Metered asks which meter (e.g. AI tokens) |
-| `providers` | `none`, or any of `ai` · `voice_carrier` · `phone_number` · `voice_agent` · `speech_to_text` · `mail_lob` | **billed modules only**: the paid services the module uses for its tenants (AI, Twilio calls and numbers, an ElevenLabs voice agent, Lob post). Each one is reported to Cerberus and billed with your markup; `ai` comes with `ai:`. Asked only when the description mentions one (provider-costs) |
+| `providers` | `none`, or any of `ai` · `voice_carrier` · `phone_number` · `sms_carrier` · `voice_agent` · `speech_to_text` · `mail_lob` | **billed modules only**: the paid services the module uses for its tenants (AI, Twilio calls, numbers and texts, an ElevenLabs voice agent and dictation, Lob post). Each one is reported to Cerberus and billed with your markup; `ai` comes with `ai:`. Asked only when the description mentions one (provider-costs) |
 | `documents` | `none` · `pdf` · `docx` · `video` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
 | `companion` | `none`, or the other module and its endpoints | a full app paired with a headless service it calls |
 | `languages` | e.g. `en, pt` | the UI languages; list a public portal's separately if they differ |
@@ -1140,12 +1140,14 @@ word-processing.md.
 
 #### Record features
 
-`record features: notes, activities, appointments, workflow` — any of them, or `none`. Each adds a
+`record features: notes, activities, appointments, workflow, phone` — any of them, or `none`. Each adds a
 tab to the record: a **notes** feed (typed, pinned, private notes, edit history), **activities**
 (tasks with assignees and due dates, My tasks, the record's timeline), **appointments** (a calendar,
 reminders through the bell, `.ics` files, record dates that become appointments) and a
 **workflow** your product defines (steps, decisions, parallel paths, due dates, history). Documents
-come with the `documents` line. `/new-module` asks for the data each one needs (note types,
+come with the `documents` line. **phone** pairs each user's own phone: "From phone" in Documents
+takes a photo into the folder shown, and calls or texts can be placed from it ([A paired
+phone](kits/phone-kit.md)). `/new-module` asks for the data each one needs (note types,
 appointment types, the workflow's steps). Details: [Kits → Record features](kits/record-features.md).
 
 #### AI
@@ -1503,7 +1505,7 @@ next re-copy.
 |---|---|---|
 | [UI](kits/ui-default.md) | every full app | the standard look, popups, the assist button, page help |
 | [Documents](kits/documents.md) | `documents:` | PDF, Word and video tools; the record's folders and files |
-| [Record features](kits/record-features.md) | `record features:` | notes, activities, appointments, workflow |
+| [Record features](kits/record-features.md) | `record features:` | notes, activities, appointments, workflow (and phone: [A paired phone](kits/phone-kit.md)) |
 | [Documents for AI](kits/documents-for-ai.md) | `documents: … mcp` | every document as text (scans by OCR), for AI over MCP |
 | [LLM](kits/llm.md) | `ai:` | a self-hosted model in the product's own containers |
 | [AI features](kits/ai-features.md) | `ai:` | AI features with switches, budgets and an audit |
@@ -1513,8 +1515,73 @@ next re-copy.
 | [Phone calls](kits/voice-kit.md) | `providers: voice_carrier` | a 📞 button beside phone numbers: your phone rings, then you are connected; billed per minute |
 | [AI phone calls](kits/voice-kit.md#ai-phone-calls) | `providers: voice_carrier, voice_agent` | an AI assistant calls the person about a record, says it is an AI, and leaves a draft you review and apply |
 | [Dictation](kits/voice-kit.md#dictation) | `providers: speech_to_text` | a 🎤 beside text boxes: speak and the words appear; billed per minute |
+| [Text messages](kits/sms-kit.md) | `providers: sms_carrier` | texts from templates with the opt-out line, a consent registry, STOP/START/HELP; billed per segment |
+| [Letters by post](kits/mail-kit.md) | `providers: mail_lob` | a record's document mailed as printed letters through Lob, one per recipient and never twice; billed per letter from your price sheet |
+| [A paired phone](kits/phone-kit.md) | `record features: phone` | each user's own phone, paired by QR code: photos into a record's documents, calls and texts from the phone |
 
 All of them: [Kits](kits/README.md).
+
+#### The phone app
+
+With `record features: phone`, people pair an **Android app** that carries your product's name.
+It is in `kits/phone-kit/android/`, and each project builds, signs and publishes its own
+(its README has every command):
+
+1. **Check its settings** in `kits/phone-kit/android/gradle.properties`: `/use-framework` filled in
+   the package id (`com.<slug>.phone`, a hyphen becomes `_`), the name and your addresses. The
+   package id can never change after the first release.
+2. **Build** with JDK 17 and the Android SDK (Android Studio has both). `./gradlew :core:test`
+   runs the app's tests.
+3. **Sign** with your project's **own** key: make it once with `keytool`, put its passwords in
+   `keystore.properties` (never committed), and keep a copy of both somewhere safe outside the
+   machine. Every update must be signed with the same key, or every phone has to reinstall and
+   pair again. `./gradlew :app:assembleRelease` writes `dist/phone.apk`.
+4. **Publish** it at `https://apps.<domain>/phone`: turn on app downloads once
+   ([4.10](#_410-environments-deploys-and-secrets), `APPS_DOWNLOADS`), then copy the APK into the
+   `apps-downloads` volume. Raise `versionCode` for every new APK; phones then offer the update.
+
+#### Imaging (optional module)
+
+A product that keeps clinical images (X-ray, CT, MR, ultrasound: DICOM files) can use the
+framework's **imaging** module (`imaging/`): a service with no screens of its own that stores the
+images, finds them again by patient, date or type, and hands them back. Only your product's
+server talks to it, each call signed with the product's own key and limited to one tenant. The
+images themselves go to your S3 storage, and the search index to the module's own database.
+Your product shows them; a preview in the browser is labelled "not for diagnosis", with the
+original file as a download (rule: `knowledge/imaging.md`; the API: `imaging/README.md`).
+
+It is **off** until you turn it on:
+
+1. Choose **imaging: yes** in `/new-module` for the product (or set `IMAGING=on` in
+   `secrets.env` yourself; `<ENV>__IMAGING=on` for one environment). It copies the client into
+   the product and adds `imaging` to `workspace.json`.
+2. Publish the imaging image once (`/make-it-so` in `imaging/`), then `/install <env>`. The
+   install creates the service (`imaging-app`), its database (`imaging-db`, backed up nightly
+   with the others, [5.4](#_54-backups)), its bucket (`imaging`, or `IMAGING_BUCKET`), its own
+   storage key, and the signing keys between the product, imaging and Support. Support then
+   watches it and files its errors under **Imaging**.
+3. On an external S3 store (beta, production), create the bucket and a key limited to it first,
+   and set `IMAGING_S3_ACCESS_KEY` / `IMAGING_S3_SECRET`. Choose encryption at rest:
+   `IMAGING_S3_SSE=AES256` (or `aws:kms` with `IMAGING_S3_SSE_KMS_KEY_ID`), or, only when the
+   provider encrypts the bucket itself, `IMAGING_ALLOW_UNENCRYPTED=1`; with neither, the install
+   stops. The local store needs nothing (the install writes the opt-out: keep that disk encrypted).
+4. Deleting: the product deletes a study, or erases a whole tenant that leaves, through the
+   service (`knowledge/imaging.md`); the study is unfindable at once and never comes back from a
+   restore.
+
+The images themselves are in the bucket, which the nightly backup does not copy: protect it with
+the store's own versioning or replication (a local SeaweedFS: back up its volume). If the
+database is lost, the index can be rebuilt from the bucket (`imaging/README.md`). Turning it
+`off` again stops nothing that is running; the install only warns.
+
+Its limits keep one tenant, or one misbehaving caller, from blocking the others: each tenant gets
+a fair share of the upload and retrieve slots, a store has five minutes for a whole batch, an
+image whose descriptive fields are oversized is refused (the product shows it as refused), and a
+search that matches too much is refused until it is narrowed. One tenant's malformed uploads slow
+only that tenant's uploads, never the others'. A delete and an upload into the same study wait for
+each other, and the client waits out a busy service before repeating a delete. The settings and
+their defaults are in `imaging/README.md` (Limits, Configuration); the defaults suit a normal
+product.
 
 ### 3.11 Changing your mind later
 
@@ -1830,6 +1897,13 @@ pushed anywhere; reset a local stack and reseed rather than "fixing" its data by
   - A typo (anything but two letters or a letter and a digit) stops `/install` before it changes
     anything. Check on the server: `curl -sk -o /dev/null -w '%{http_code}' -H 'CF-IPCountry: AA'
     --resolve <domain>:443:127.0.0.1 https://<domain>/` answers `451` for a listed code.
+- **App downloads (optional).** `APPS_DOWNLOADS=on` in `secrets.env` (`<ENV>__APPS_DOWNLOADS`
+  for one environment), then `/install <env>`, opens `https://apps.<domain>/<name>`: the router
+  serves `<name>.apk` from the `apps-downloads` volume as an Android app download (the phone app
+  is `/phone`, [The phone app](#the-phone-app)). The certificate then covers `apps.<domain>` too,
+  so its DNS must point at the server first (the wildcard record does). Empty or `off` (the
+  default) means no such site; anything else stops `/install`. The router reads the volume
+  read-only; you put files in with a throwaway container (the app's README shows how).
 - **`:latest` is retired.** Nothing creates or pushes it.
 - **Don't build with `--no-cache` by habit.** It changes the digest of an unchanged dependency
   layer and forces every server into a full re-pull.
@@ -2348,6 +2422,7 @@ ls -l /var/backups/nxframework/               # what you have captured
 | Support | `support-db` | mariadb:10.11 | `support-mariadb.sql.gz` |
 | Cerberus | `cerberus-db` | postgres:16-alpine | `cerberus-postgres.sql.gz` |
 | Product | `product-db` | mongo:7.0 | `product-mongo.archive.gz` |
+| Imaging (only with `IMAGING=on`) | `imaging-db` | postgres:16-alpine | `imaging-postgres.sql.gz` |
 
 Plus a `MANIFEST.txt`. A stack that isn't on the host is skipped, not failed. A new database
 container goes into `install.bat` §8c and this table.
@@ -2372,6 +2447,7 @@ container goes into `install.bat` §8c and this table.
 ```bash
 gunzip -c support-mariadb.sql.gz | docker exec -i support-db mariadb -uroot -p"$PW"
 gunzip -c cerberus-postgres.sql.gz | docker exec -i cerberus-db psql -U postgres
+gunzip -c imaging-postgres.sql.gz | docker exec -i imaging-db psql -U postgres
 gunzip -c product-mongo.archive.gz | docker exec -i product-db sh -c \n  'mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin'
 ```
 
