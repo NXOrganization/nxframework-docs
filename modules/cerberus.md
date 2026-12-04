@@ -95,8 +95,14 @@ the security policy and operators (in the console).
 
 - **Local install:** enter `ADMIN_USER` and the code `999999` ([Local: this machine](USER_GUIDE.md#local-this-machine)).
 - **Server:** enter `ADMIN_USER`, click **email me the authenticator setup**, scan the QR code from
-  that email into your authenticator app, then sign in with its code. Leave **Trust this browser**
-  ticked on your own computer.
+  that email into your authenticator app, then sign in with its code.
+
+### Step away from the console
+
+After 30 minutes without activity (`SESSION_IDLE_MINUTES`) the console **locks** instead of
+signing you out: the screen is covered, and the page under it keeps what you were doing. Enter
+your current authenticator code to carry on. **Lock** in the header locks it at once. Five
+wrong codes sign you out; the session still ends 12 hours after sign-in.
 
 ### Add an operator
 

@@ -2537,6 +2537,28 @@ The whole process, the timelines and the laws that may apply (the EU Cyber Resil
 `security.txt` carries an expiry date, as the standard requires. The router sets it 180 days
 ahead (`SECURITY_TXT_DAYS`) each time it starts and keeps moving it forward while it runs.
 
+### 5.7 Signing in and the idle lock
+
+Every sign-in on the platform (Support, the Cerberus console, the Inbox, the product) is **one
+screen**: email and the current authenticator code together. There are no passwords, and no
+"trust this browser": each sign-in needs a code.
+
+**Stepping away locks the station; it does not sign you out.** After a stretch without activity
+(`SESSION_IDLE_MINUTES`, 30 minutes; the Inbox's `APP_SESSION_IDLE_MINUTES`, 120) the screen is
+covered by a lock and the page under it keeps what you were doing, a half-typed form included.
+Enter your **current authenticator code** to carry on (on a local install, `999999`). **Lock** in
+the header (Support, the Cerberus console; the Inbox's settings menu) locks it at once.
+
+- The server holds the lock: while locked, the session answers nothing but the unlock, so the
+  cookie is useless to anyone at the desk.
+- Five wrong codes end the session, and the sign-in screen comes back.
+- The session still ends 12 hours after sign-in (`SESSION_TTL_HOURS`), locked or not, and on
+  sign-out.
+- If your account's sign-in is locked by wrong codes (yours or someone else's), unlocking waits
+  too; an admin can clear it (Cerberus: `bootstrap-unlock`, [modules/cerberus.md](modules/cerberus.md)).
+
+The rule every app follows: knowledge/session-lock.md.
+
 ---
 
 ## Appendix: where things live

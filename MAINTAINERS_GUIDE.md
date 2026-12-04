@@ -218,6 +218,10 @@ Run all of it before calling a change done.
 - **Tests:** `npm test` in `Support`, `mail/nx` (serial) and `Cerberus` (needs a throwaway
   Postgres on 127.0.0.1:54329, user/password `cerb`/`pgpw`, database `cerberus`; one test is
   known to be flaky under Docker on Windows, so re-run it before investigating).
+  The session lock (knowledge/session-lock.md) has a test in each:
+  `Cerberus/test/session-lock.test.js`, `Support/test/sessionLock.db.test.js` (skips without a
+  throwaway MariaDB, `SUPPORT_TEST_DB_*`) and `mail/nx/test/inboxSessionLock.test.mjs` (patch 0016).
+  Each idle-lock change also wants a browser run with `SESSION_IDLE_MINUTES=1`.
 - **Containers:** `docker compose config` on each compose file; build the router image
   and run `nginx -t` on the rendered template in both `PRODUCT_MODE`s (the image's `legal` stage
   renders `router/legal/` too, so a broken document fails the build). On Windows, run docker
