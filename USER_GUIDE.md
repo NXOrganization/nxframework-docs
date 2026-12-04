@@ -97,7 +97,7 @@ have a copy for a new project, a second development site of an existing one, or 
 organization's own fork.
 
 **First, on a Windows machine: `setenv.bat`.** Before any of the three scripts, download
-`setenv.bat` from the repo page
+[`setenv.bat`](https://github.com/nxproject/nxframework/blob/main/setenv.bat) from the repo page
 (signed in: **Download raw file**) and double-click it. It checks for each tool the workflow
 needs and, asking first, installs what is missing:
 
@@ -117,7 +117,7 @@ needs and, asking first, installs what is missing:
   needs a Claude plan that includes Claude Code; and add "Claude in Chrome" from the Chrome Web
   Store, then run `/chrome` in Claude Code.
 - Tools `winget` just installed may need a **new window** before they work.
-- **Linux:** download `setenv.sh`
+- **Linux:** download [`setenv.sh`](https://github.com/nxproject/nxframework/blob/main/setenv.sh)
   the same way and run it as your own user: `bash setenv.sh` (it uses `sudo` for the installs), or
   `bash setenv.sh check` to only report. It checks the same tools and installs the missing ones
   with apt or dnf from each tool's own package source: Git, the GitHub CLI, VS Code with the Claude
@@ -167,7 +167,7 @@ If you got an invite:
 
 | | **clone**: a new project | **devsite**: a second development site | **fork**: another organization takes ownership |
 |---|---|---|---|
-| **Download** | `clone.bat` (Windows) or `clone.sh` (Linux/macOS), repo root | `Installer/devsite.bat` (Windows) or `Installer/devsite.sh` (Linux) | `Installer/fork.bat` (Windows) or `Installer/fork.sh` (Linux) |
+| **Download** | [`clone.bat`](https://github.com/nxproject/nxframework/blob/main/clone.bat) (Windows) or [`clone.sh`](https://github.com/nxproject/nxframework/blob/main/clone.sh) (Linux/macOS), repo root | [`Installer/devsite.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/devsite.bat) (Windows) or [`Installer/devsite.sh`](https://github.com/nxproject/nxframework/blob/main/Installer/devsite.sh) (Linux) | [`Installer/fork.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/fork.bat) (Windows) or [`Installer/fork.sh`](https://github.com/nxproject/nxframework/blob/main/Installer/fork.sh) (Linux) |
 | **What you get** | A fresh **copy** (no `.git`, no link back) with new local keys and an empty `_handoffs/` mailbox, which `/use-framework` turns into your own project | A **clone** of the same workspace you push to, plus its secrets and Claude memory | Your org's **own repo** `NEWORG/<repo>` (all branches and tags, rebranded), your workspace with an empty `_handoffs/` mailbox, and the owner's notes |
 | **Owner does first** | invites your GitHub account with **Read** access on the repo: **Settings → Collaborators** on GitHub (or one of the other ways in [1.3](#owner-invite-someone-for-a-copy)); no package access, nothing sealed | `devsite seal-secrets` + `devsite publish` once, then `devsite invite <user>` (push access) and grant **Write** on the `devsite-workspace` package (and the app packages they deploy) | `fork stage` → review → `fork seal` → `fork publish-handoff`, then `fork invite <admin>` (read access) and grant **Read** on the `fork-handoff` package |
 | **You run** | `clone.bat [folder]` or `bash clone.sh [folder]` | double-click `devsite.bat` in an empty folder (`devsite setup`), or `bash devsite.sh` | create the organization `NEWORG`, then `fork take NEWORG` (`bash fork.sh take NEWORG` on Linux) |
@@ -2577,7 +2577,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\clone.bat`, `clone.sh` | A fresh copy for a new project, Windows and Linux/macOS ([1.3](#_13-clone-a-new-project-of-your-own)) |
 | `<root>\Documentation\USER_GUIDE.md` | This guide |
 | `<root>\Documentation\index.html`, `.nojekyll` | A [docsify](https://docsify.js.org) viewer that serves the Documentation folder as a website (e.g. GitHub Pages), opening on this guide |
-| `<root>\.github\workflows\publish-docsify.yml` | **The framework's repository only.** A project made from the framework does not have it (`/use-framework` deletes it, `/framework-update` never brings it in) and never publishes or updates the framework's documentation; the job also skips itself in any other repository. GitHub Action: on every push to `main` that touches `Documentation/`, copies that folder (and nothing else) into the public Pages repo `nxproject/nxframework-docs` (site: https://nxproject.github.io/nxframework-docs/), then fixes the copy's links for docsify: links that leave `Documentation/` or point into the private repo keep their words but lose the link, subfolder links and numbered-heading anchors are corrected, folders get an index page, and missing targets are reported as warnings. Needs the Actions secret `PAGES_DEPLOY_TOKEN` (a fine-grained PAT with Contents read/write on that repo only) |
+| `<root>\.github\workflows\publish-docsify.yml` | **The framework's repository only.** A project made from the framework does not have it (`/use-framework` deletes it, `/framework-update` never brings it in) and never publishes or updates the framework's documentation; the job also skips itself in any other repository. GitHub Action: on every push to `main` that touches `Documentation/`, copies that folder (and nothing else) into the public Pages repo `NXOrganization/nxframework-docs` (site: https://nxorganization.github.io/nxframework-docs/), then fixes the copy's links for docsify: links that leave `Documentation/` or point into the private repo keep their words but lose the link, subfolder links and numbered-heading anchors are corrected, folders get an index page, and missing targets are reported as warnings. Needs the Actions secret `PAGES_DEPLOY_TOKEN` (a fine-grained PAT with Contents read/write on that repo only) |
 | `<root>\Documentation\OVERVIEW.md` | What the platform is |
 | `<root>\Documentation\modules\` | One user guide per module: [router](modules/router.md), [Product](modules/product.md), [Support](modules/support.md), [Cerberus](modules/cerberus.md), [mail](modules/mail.md), [Storage](modules/storage.md), [Installer](modules/installer.md): what it does for you, what you set, everyday jobs, checks and fixes |
 | `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
