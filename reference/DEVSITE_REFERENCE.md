@@ -20,7 +20,7 @@ from `<root>\workspace.json`:
 
 | Variable in devsite.bat | `workspace.json` key | Meaning | Placeholder |
 |---|---|---|---|
-| `ORG` | `githubOrg` | GitHub account (a user or an org) that owns the repo. The key name is kept for compatibility. | `nxproject` |
+| `ORG` | `githubOrg` | GitHub account (a user or an org) that owns the repo. The key name is kept for compatibility. | `NXOrganization` |
 | `REPO` | `repo` | The one repo that holds the whole workspace | `nxframework` |
 | `GHCR_NS` | `ghcrNamespace` | GHCR account or org that owns the images | `nxproject` |
 | `IMAGE_PREFIX` | `imagePrefix` | Put in front of every image name (may be empty) | `nxframework_` |
@@ -249,7 +249,7 @@ other site the new one.
 
 1. Installs the GitHub CLI if it is missing.
 2. Signs in if needed, then checks that the signed-in account is an **admin of
-   `nxproject/nxframework`** (the owner account, or an org owner or repo admin); otherwise it stops.
+   `NXOrganization/nxframework`** (the owner account, or an org owner or repo admin); otherwise it stops.
 3. Adds `<username>` as a collaborator on the repo. The person accepts at
    https://github.com/notifications.
 
@@ -299,7 +299,7 @@ Claude config repo (run `/commit-session` in `~\.claude`).
 - It refuses in the framework skeleton (`workspace.json` with `"skeleton": true`, or one that
   does not parse). The framework is never published; publish from a project made with
   `/use-framework`.
-- The bundle is linked to the `nxproject/nxframework` repo on GitHub.
+- The bundle is linked to the `NXOrganization/nxframework` repo on GitHub.
 - When it finishes, it prints the link to the `GHCR_NS` account's packages.
 
 ---
@@ -336,7 +336,7 @@ A shortcut whose target does not exist yet is skipped with a note.
 
 ## The repo
 
-One private repo, `github.com/nxproject/nxframework`, holds the root files and these
+One private repo, `github.com/NXOrganization/nxframework`, holds the root files and these
 module folders:
 
 | Folder | Role |
@@ -400,11 +400,11 @@ undoing the other's work, are in the user guide:
 | `no Docker engine in WSL` | WSL 2 or Docker Engine is missing, the WSL install asked for a reboot, or Docker Desktop's WSL integration owns `docker` in the distro while Desktop is stopped | Do what the line above it says (install, reboot, start Desktop or turn its integration off for the distro), then run it again |
 | `A tool could not be installed or found` | winget failed, or an installer needs a reboot | Reboot or open a new window, then run it again |
 | `wrong password, or <file> is damaged` | Wrong password, or an older or partial file | Check the password with the owner (by phone). Ask them to seal and publish again, then `devsite sync`. |
-| `GitHub CLI is signed in as "<user>", who is not an admin of nxproject/nxframework` | `devsite invite` was run with an account that cannot add collaborators | `gh auth login` as the owner account (or an admin of the repo), then run it again |
+| `GitHub CLI is signed in as "<user>", who is not an admin of NXOrganization/nxframework` | `devsite invite` was run with an account that cannot add collaborators | `gh auth login` as the owner account (or an admin of the repo), then run it again |
 | `not fast-forwarded - local commits or conflicting edits` | You have local work, or the branch has diverged | Open the workspace and pull or merge in VS Code |
 | `.claude: not fast-forwarded - local edits to commands/skills` | You edited a Claude command or skill and have not committed it | `/commit-session` in `~\.claude`, then `devsite sync` |
-| `nxproject/nxframework-claude-config not found or not shared - Claude config not synced` | The owner has no Claude config repo, or has not shared it with you | Nothing, if none is shared. Otherwise accept the invitation, then run `devsite sync` |
-| `.claude: fetch failed - is nxproject/nxframework-claude-config shared with this GitHub account?` | The repo exists but could not be fetched (for example it is still empty) | Ask the owner; then run `devsite sync` |
+| `NXOrganization/nxframework-claude-config not found or not shared - Claude config not synced` | The owner has no Claude config repo, or has not shared it with you | Nothing, if none is shared. Otherwise accept the invitation, then run `devsite sync` |
+| `.claude: fetch failed - is NXOrganization/nxframework-claude-config shared with this GitHub account?` | The repo exists but could not be fetched (for example it is still empty) | Ask the owner; then run `devsite sync` |
 | `Run devsite.bat from a folder on a local drive` | The script was started from a network path | Copy it to a local folder, such as `C:\devsite-setup` |
 | `/make-it-so` stops with "HEAD is missing N commit(s)" | `main` has work you do not have | `git merge origin/main`, then deploy again |
 | Claude cannot see `_handoffs` | A project's `.claude/settings.json` points to a fixed `_handoffs` path | Use `<root>\_handoffs` with plain file tools, or change that path to your drive |

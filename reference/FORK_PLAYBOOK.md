@@ -7,14 +7,14 @@
 **Tagline:** One handover: the new organization's own copy of all code and development notes.
 
 `devsite.bat` adds a developer to **this** project. The developer works in
-`github.com/nxproject/nxframework`, and both sites stay in sync from then on.
+`github.com/NXOrganization/nxframework`, and both sites stay in sync from then on.
 
 Three names matter throughout, all read from devsite.bat (and `workspace.json`):
 
 | Name | devsite.bat | Placeholder | Holds |
 |---|---|---|---|
-| **Source owner** | `ORG` | `nxproject` | A GitHub user or org. It owns the workspace repo and the Claude config repo, and may own unrelated repos that the fork never touches. |
-| **Workspace repo** | `REPO` | `nxframework` | The root files and every module folder, as `github.com/nxproject/nxframework`; the Claude config repo is `nxproject/nxframework-claude-config` |
+| **Source owner** | `ORG` | `NXOrganization` | A GitHub user or org. It owns the workspace repo and the Claude config repo, and may own unrelated repos that the fork never touches. |
+| **Workspace repo** | `REPO` | `nxframework` | The root files and every module folder, as `github.com/NXOrganization/nxframework`; the Claude config repo is `NXOrganization/nxframework-claude-config` |
 | **Image account + prefix** | `GHCR_NS`, `IMAGE_PREFIX` | `nxproject`, `nxframework_` | The images, as `ghcr.io/nxproject/nxframework_<name>` |
 
 A **fork** is a one-time handover. The new organization gets its own independent copy of
@@ -24,7 +24,7 @@ anything without affecting the other.
 
 | | devsite (new developer) | Fork (new organization) |
 |---|---|---|
-| GitHub | Collaborator on `github.com/nxproject/nxframework` | Own org: `github.com/NEWORG/<REPO>` |
+| GitHub | Collaborator on `github.com/NXOrganization/nxframework` | Own org: `github.com/NEWORG/<REPO>` |
 | Images | `ghcr.io/nxproject/nxframework_*` | `ghcr.io/NEWORG/*` (no prefix), rebuilt from the fork |
 | Secrets | Owner's `secrets.env`, sealed | Own `secrets.env`, built by `fork take` with fresh generated keys and empty credentials — none of the owner's values |
 | Servers | Owner's | Own |
@@ -46,7 +46,7 @@ GitHub work **with its own account**; the owner never joins NEWORG. Nothing is e
 | 1 | Phase 0 decisions, `fork check` (phase 1) | Create the organization NEWORG (phase 2a) |
 | 2 | `fork stage` → review → `fork seal` (phase 6) | |
 | 3 | `fork publish-handoff` — pushes the sealed hand-off as the **private** package `ghcr.io/nxproject/nxframework_fork-handoff:current` | |
-| 4 | `fork invite <admin>` — **read** access to `nxproject/nxframework` (and the Claude config repo, if any); then grant **Read** on `nxframework_fork-handoff` (and any pinned image) on the package page it prints | Accept the invitation (email or https://github.com/notifications) |
+| 4 | `fork invite <admin>` — **read** access to `NXOrganization/nxframework` (and the Claude config repo, if any); then grant **Read** on `nxframework_fork-handoff` (and any pinned image) on the package page it prints | Accept the invitation (email or https://github.com/notifications) |
 | 5 | Give the **seal password** by phone or another channel — never by email | Download `Installer/fork.bat` from the repo page (signed in, **Download raw file**; SmartScreen: **More info → Run anyway**) into any folder |
 | 6 | | `fork take NEWORG --plan`, then `fork take NEWORG` (phases 3–5 and 7) |
 | 7 | Phase 9: remove the admin's access, delete the package | The rest of phase 7 |
@@ -66,7 +66,7 @@ Settle these before running any command. The defaults are the recommended choice
 
 | Decision | Default | Alternative |
 |---|---|---|
-| **Copy or transfer** | **Copy (mirror).** The owner keeps `github.com/nxproject/nxframework` and continues working. | GitHub "Transfer repository" moves the repo away from the owner. Use it only if the owner is leaving the project entirely. **Never use the Fork button.** A fork of a private repo stays linked to the original and is deleted when access is revoked. |
+| **Copy or transfer** | **Copy (mirror).** The owner keeps `github.com/NXOrganization/nxframework` and continues working. | GitHub "Transfer repository" moves the repo away from the owner. Use it only if the owner is leaving the project entirely. **Never use the Fork button.** A fork of a private repo stays linked to the original and is deleted when access is revoked. |
 | **Git history** | **Keep the full history.** Commit messages and blame are development notes too. | Squash to one "initial import" commit per repo. Choose this only if the secret scan in Phase 1 finds something you cannot rotate. |
 | **History papers** (`_framework/`, only if the repo or its history has it) | **Never handed over.** They are removed from the fork's files and history ([the history papers](#the-history-papers-_framework)). | — |
 | **Repos in scope** | The workspace repo plus the Claude config repo (see the scope table below) | Add any other repos the new org wants by hand. |
@@ -80,8 +80,8 @@ Settle these before running any command. The defaults are the recommended choice
 
 | Group | Repo | In the fork? |
 |---|---|---|
-| **Workspace**, `REPO` in devsite.bat | `nxproject/nxframework`: the root files and the module folders Installer, router, Support, Cerberus, mail, Product | **Yes** |
-| **Claude config**, `CLAUDE_REPO` in devsite.bat | `nxproject/nxframework-claude-config`: global CLAUDE.md, commands, skills, and their generated docs. Optional: when it does not exist, fork.bat notes it and skips it. | **Yes** |
+| **Workspace**, `REPO` in devsite.bat | `NXOrganization/nxframework`: the root files and the module folders Installer, router, Support, Cerberus, mail, Product | **Yes** |
+| **Claude config**, `CLAUDE_REPO` in devsite.bat | `NXOrganization/nxframework-claude-config`: global CLAUDE.md, commands, skills, and their generated docs. Optional: when it does not exist, fork.bat notes it and skips it. | **Yes** |
 | **Not part of the workspace** | Every other repo of the source owner, anything outside the workspace root, and any side project listed in `$Personal` in fork.bat (empty by default) | **No.** Confirm this list. |
 
 Outside git, the fork gets `_archive`, the root files git does not track, the
@@ -130,7 +130,7 @@ Double-clicking it, or running `fork help`, lists the commands.
   `"skeleton": true` (or does not parse), `mirror`, `push`, `images`, `publish-handoff` and `take`
   refuse. Make a project from the framework with `/use-framework` and fork that project.
 - **`fork take` needs only fork.bat.** Downloaded alone, it starts from its built-in source
-  (`nxproject/nxframework`, images `ghcr.io/nxproject/nxframework_`), then reads everything
+  (`NXOrganization/nxframework`, images `ghcr.io/nxproject/nxframework_`), then reads everything
   else from the source repo itself (`Installer/devsite.bat`, `workspace.json`,
   `Installer/install.bat`). It signs in with `gh auth login --web` and checks access with
   `gh repo view`; without access it prints what to ask the owner for (the admin's GitHub
@@ -542,7 +542,7 @@ the repo's other collaborators (development sites, `clone.bat` readers) do not i
 Keep it **private**. It prints its package settings page: **Manage access → Invite** the
 receiving admin with role **Read**.
 
-`fork invite <admin>` (signed in as an admin of `nxproject/nxframework`) gives that GitHub
+`fork invite <admin>` (signed in as an admin of `NXOrganization/nxframework`) gives that GitHub
 account **read** access to the workspace repo and to the Claude config repo when it exists, and
 prints the package pages to grant Read on (the hand-off, and any pinned image). GitHub emails the
 invitation; nothing else is sent. `fork take` checks the SHA-256 when it downloads the package.
@@ -555,7 +555,7 @@ SHA-256 so they can check it arrived intact.
 ## Phase 7: Receiving org bring-up (receiving lead)
 
 **Way A — `fork take`.** Accept the invitation, download `Installer/fork.bat` from
-`github.com/nxproject/nxframework` (signed in, **Download raw file**) into any folder, and run:
+`github.com/NXOrganization/nxframework` (signed in, **Download raw file**) into any folder, and run:
 
 ```
 fork take NEWORG --plan
@@ -680,11 +680,11 @@ Once phase 8 passes:
    Member for an agreed support period. If GitHub CLI was approved only for the handover (2c),
    the organization can revoke that too. The repos and images the platform owner created stay
    with the organization.
-2. The owner **removes the receiving org's people** from `github.com/nxproject/nxframework`, from
-   `github.com/nxproject/nxframework-claude-config`, and from every `ghcr.io/nxproject/nxframework_`
+2. The owner **removes the receiving org's people** from `github.com/NXOrganization/nxframework`, from
+   `github.com/NXOrganization/nxframework-claude-config`, and from every `ghcr.io/nxproject/nxframework_`
    package they were given during the handover, and **deletes the `nxframework_fork-handoff`
-   package** (way A). Check `gh api repos/nxproject/nxframework/collaborators`,
-   the same for `nxproject/nxframework-claude-config`, and each package's Manage access page. The
+   package** (way A). Check `gh api repos/NXOrganization/nxframework/collaborators`,
+   the same for `NXOrganization/nxframework-claude-config`, and each package's Manage access page. The
    owner account's other repos and images were never shared; leave them alone.
 3. The owner **rotates every credential** that was handed over deliberately, and every real one
    that the phase 1c scan found.
@@ -694,7 +694,7 @@ Once phase 8 passes:
 **Later updates, if wanted:** the fork stays compatible with the source repo. The repo name is
 unchanged, and the `fork-base` tag records the starting point. If both parties agree to share later
 work, the owner grants read access (`devsite invite <user> pull`), and the new organization adds
-`https://github.com/nxproject/nxframework.git` as an `upstream` remote and merges from `upstream/main`.
+`https://github.com/NXOrganization/nxframework.git` as an `upstream` remote and merges from `upstream/main`.
 Phase 4's commit is the only expected source of conflicts.
 
 ---

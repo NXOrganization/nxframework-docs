@@ -26,7 +26,7 @@ PLAYBOOK.md.
   `nxframework` / `nxframework.com`, read from `workspace.json`. Never hard-code a real
   name, domain, email, org or path (§8).
 - **The framework's GitHub account holds other repos and images.** The framework is the
-  repo `github.com/nxproject/nxframework` and the images `ghcr.io/nxproject/nxframework_<module>`.
+  repo `github.com/NXOrganization/nxframework` and the images `ghcr.io/nxproject/nxframework_<module>`.
   Never create or touch a repo or image in that account whose name does not start with
   `nxframework`, and never write an image name there without the `nxframework_` prefix.
 - **No references to any other workspace**: its name, paths, products, people, domains or
@@ -39,7 +39,7 @@ PLAYBOOK.md.
   thing that turns it into a stack's environment file. `secrets.env.template` holds key
   names only, never a value.
 - **One repo; images are named from the namespace.** The source is ONE private repo,
-  `github.com/nxproject/nxframework` (`workspace.json` `githubOrg` = the owner, a key name
+  `github.com/NXOrganization/nxframework` (`workspace.json` `githubOrg` = the owner, a key name
   kept for older readers, and `repo`). Images are
   `ghcr.io/<GHCR_NAMESPACE>/<IMAGE_PREFIX><module>`, here `ghcr.io/nxproject/nxframework_<module>`.
 - **Shared commands stay backward-compatible.** `claude_commands/` and `claude_skills/`
@@ -51,7 +51,7 @@ PLAYBOOK.md.
 ## 2. What is in the folder
 
 The whole folder is **one git repository** (`<root>\.git`, branch `main`), published as the
-private `github.com/nxproject/nxframework`. Every path below is a folder or file in it.
+private `github.com/NXOrganization/nxframework`. Every path below is a folder or file in it.
 
 | Path | What it is |
 |---|---|
@@ -337,7 +337,7 @@ in this order, longest and most specific first:
 | # | Form in the framework | Becomes |
 |---|---|---|
 | 0 | a drive-letter path to the master, in any case (`D:\NXFramework\…`, `d:/nxframework/…`) | `<root>\…` |
-| 1 | `github.com/nxproject/nxframework`, `github.com:nxproject/nxframework`, `repos/nxproject/nxframework`, a bare `nxproject/nxframework` (never `…/nxframework_<image>`), `nxframework-claude-config`, `GITHUB_ORG=nxproject`, `GITHUB_REPO=nxframework`, `"githubOrg": "nxproject"`, `"repo": "nxframework"` | the project's `<owner>/<repo>` (repo defaults to the slug) |
+| 1 | `github.com/NXOrganization/nxframework`, `github.com:NXOrganization/nxframework`, `repos/NXOrganization/nxframework`, a bare `NXOrganization/nxframework` (never `…/nxframework_<image>`), the docs site host `nxorganization.github.io/nxframework`, `nxframework-claude-config`, `GITHUB_ORG=NXOrganization`, `GITHUB_REPO=nxframework`, `"githubOrg": "NXOrganization"`, `"repo": "nxframework"` | the project's `<owner>/<repo>` (repo defaults to the slug). Every owner form also accepts the framework's previous owner name, for older framework text |
 | 2 | `ghcr.io/nxproject/nxframework_` | `ghcr.io/<namespace>/<prefix>` |
 | 3 | devsite.bat's `set "ORG=…"`, `set "REPO=…"`, `set "GHCR_NS=…"`, `set "IMAGE_PREFIX=…"`, and the rows documenting them in `Documentation/reference/DEVSITE_REFERENCE.md` / `reference/FORK_PLAYBOOK.md` | the new identity |
 | 3b | `com.nxframework.phone` (the phone app's Android package id, `kits/phone-kit/android/gradle.properties`) | `com.<slug with - as _>.phone` |
@@ -349,14 +349,15 @@ in this order, longest and most specific first:
 
 So, when you write:
 
-- **Mean the repo?** Use one of the forms in row 1 (`github.com/nxproject/nxframework`,
-  `nxproject/nxframework`), or `<owner>/<repo>` in prose. A bare `nxframework` is read as
+- **Mean the repo?** Use one of the forms in row 1 (`github.com/NXOrganization/nxframework`,
+  `NXOrganization/nxframework`), or `<owner>/<repo>` in prose. A bare `nxframework` is read as
   the slug. There are no per-module repos: a module is `<repo>/<Module>/`.
-- **Mean an image?** Write `ghcr.io/nxproject/nxframework_<module>`. A bare `nxproject`
+- **Mean an image?** Write `ghcr.io/nxproject/nxframework_<module>`. The image account and
+  the repo's owner can be different names (row 2 and row 1). A bare account or owner name
   survives the rewrite unchanged, so avoid it: the residue step must then decide by hand
-  whether it meant the owner or the GHCR account. Scripts derive the account from one
-  rewritten form (fork.bat: `$DefaultSource`; devsite.sh and fork.sh: `DEFAULT_SOURCE` and
-  `DEFAULT_IMAGES`) instead of spelling it out.
+  which one it meant. Scripts derive both from rewritten forms (fork.bat:
+  `$DefaultSource` and `$DefaultImages`; devsite.sh and fork.sh: `DEFAULT_SOURCE` and
+  `DEFAULT_IMAGES`) instead of spelling them out.
 - **Mean the company?** `NXframework Entity`.
 - **Mean a path on this machine?** Write `<root>`. Row 0 catches a master path that slipped
   into a report, but a path to any other folder is not rewritten.
@@ -373,13 +374,13 @@ So, when you write:
   and `makeRules` in `Installer/framework-update.mjs` (every later update). Change both in the
   same commit, and add the new form to the drift test's corpus (`Installer/test/`). The test fails
   if the two give different output.
-- A project's `workspace.json` keeps `framework.source` (`github.com/nxproject/nxframework`): the
+- A project's `workspace.json` keeps `framework.source` (`github.com/NXOrganization/nxframework`): the
   only place a project may name the framework, so that `/framework-update` knows where to fetch.
 
 ## 9. Framework only: publishing framework images
 
 Only when explicitly asked, and only to `ghcr.io/nxproject/nxframework_<module>`. The same
-holds for the repo: creating `nxproject/nxframework` (after checking the name is unused),
+holds for the repo: creating `NXOrganization/nxframework` (after checking the name is unused),
 pushing `main`, inviting people (`devsite invite <user> [pull]`, `fork invite <admin>`, see
 user guide chapter 1) and publishing the `nxframework_devsite-workspace` or
 `nxframework_fork-handoff` packages happen only on the user's explicit OK.

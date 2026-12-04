@@ -97,7 +97,7 @@ have a copy for a new project, a second development site of an existing one, or 
 organization's own fork.
 
 **First, on a Windows machine: `setenv.bat`.** Before any of the three scripts, download
-[`setenv.bat`](https://github.com/nxproject/nxframework/blob/main/setenv.bat) from the repo page
+`setenv.bat` from the repo page
 (signed in: **Download raw file**) and double-click it. It checks for each tool the workflow
 needs and, asking first, installs what is missing:
 
@@ -117,7 +117,7 @@ needs and, asking first, installs what is missing:
   needs a Claude plan that includes Claude Code; and add "Claude in Chrome" from the Chrome Web
   Store, then run `/chrome` in Claude Code.
 - Tools `winget` just installed may need a **new window** before they work.
-- **Linux:** download [`setenv.sh`](https://github.com/nxproject/nxframework/blob/main/setenv.sh)
+- **Linux:** download `setenv.sh`
   the same way and run it as your own user: `bash setenv.sh` (it uses `sudo` for the installs), or
   `bash setenv.sh check` to only report. It checks the same tools and installs the missing ones
   with apt or dnf from each tool's own package source: Git, the GitHub CLI, VS Code with the Claude
@@ -134,7 +134,7 @@ needs and, asking first, installs what is missing:
 
 ### 1.1 How access works
 
-The framework lives in ONE private GitHub repo, `github.com/nxproject/nxframework`: the root
+The framework lives in ONE private GitHub repo, `github.com/NXOrganization/nxframework`: the root
 files and every module folder. There are three ways in, and all three work the same way:
 
 - **Access is by GitHub invitation only.** The owner invites your GitHub account and GitHub
@@ -167,12 +167,12 @@ If you got an invite:
 
 | | **clone**: a new project | **devsite**: a second development site | **fork**: another organization takes ownership |
 |---|---|---|---|
-| **Download** | [`clone.bat`](https://github.com/nxproject/nxframework/blob/main/clone.bat) (Windows) or [`clone.sh`](https://github.com/nxproject/nxframework/blob/main/clone.sh) (Linux/macOS), repo root | [`Installer/devsite.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/devsite.bat) (Windows) or [`Installer/devsite.sh`](https://github.com/nxproject/nxframework/blob/main/Installer/devsite.sh) (Linux) | [`Installer/fork.bat`](https://github.com/nxproject/nxframework/blob/main/Installer/fork.bat) (Windows) or [`Installer/fork.sh`](https://github.com/nxproject/nxframework/blob/main/Installer/fork.sh) (Linux) |
+| **Download** | `clone.bat` (Windows) or `clone.sh` (Linux/macOS), repo root | `Installer/devsite.bat` (Windows) or `Installer/devsite.sh` (Linux) | `Installer/fork.bat` (Windows) or `Installer/fork.sh` (Linux) |
 | **What you get** | A fresh **copy** (no `.git`, no link back) with new local keys and an empty `_handoffs/` mailbox, which `/use-framework` turns into your own project | A **clone** of the same workspace you push to, plus its secrets and Claude memory | Your org's **own repo** `NEWORG/<repo>` (all branches and tags, rebranded), your workspace with an empty `_handoffs/` mailbox, and the owner's notes |
 | **Owner does first** | invites your GitHub account with **Read** access on the repo: **Settings → Collaborators** on GitHub (or one of the other ways in [1.3](#owner-invite-someone-for-a-copy)); no package access, nothing sealed | `devsite seal-secrets` + `devsite publish` once, then `devsite invite <user>` (push access) and grant **Write** on the `devsite-workspace` package (and the app packages they deploy) | `fork stage` → review → `fork seal` → `fork publish-handoff`, then `fork invite <admin>` (read access) and grant **Read** on the `fork-handoff` package |
 | **You run** | `clone.bat [folder]` or `bash clone.sh [folder]` | double-click `devsite.bat` in an empty folder (`devsite setup`), or `bash devsite.sh` | create the organization `NEWORG`, then `fork take NEWORG` (`bash fork.sh take NEWORG` on Linux) |
 | **Asks you** | the folder for the copy (default `%USERPROFILE%\nxframework`, must be new or empty); the path to your `functionality.txt` (Enter to skip); the **security officers**, who get security and breach alerts (one or more emails, comma-separated; default your git email); yes/no to install Git and the GitHub CLI if missing; yes/no before replacing a different `/use-framework` or `/target` you already have | Windows admin prompts for the tools it installs; yes/no to set up WSL 2 and Docker Engine if missing; your GitHub sign-in (browser); the **seal password**; your name and email for git commits, only if git has none | your GitHub sign-in (browser); to **type `NEWORG`** to confirm before anything is pushed; the **seal password**; your organization's **security officers** (one or more emails, comma-separated; the owner's are refused) |
-| **Does** | checks your access to `nxproject/nxframework`, downloads it and removes `.git` (a copy, not a checkout), generates the local secret keys, installs the two framework commands, offers to set up the local Docker engine (WSL 2 with Ubuntu, Docker Engine inside it) | installs Git, GitHub CLI, VS Code and Node.js; checks your access; clones the repo and the Claude config; sets up Docker Engine inside WSL 2; downloads the sealed workspace bundle and unseals it | mirrors the repo into `NEWORG` (all branches and tags, a `fork-base` tag), rebrands it to `NEWORG`, commits and pushes, clones it, downloads the sealed hand-off and puts it in place |
+| **Does** | checks your access to `NXOrganization/nxframework`, downloads it and removes `.git` (a copy, not a checkout), generates the local secret keys, installs the two framework commands, offers to set up the local Docker engine (WSL 2 with Ubuntu, Docker Engine inside it) | installs Git, GitHub CLI, VS Code and Node.js; checks your access; clones the repo and the Claude config; sets up Docker Engine inside WSL 2; downloads the sealed workspace bundle and unseals it | mirrors the repo into `NEWORG` (all branches and tags, a `fork-base` tag), rebrands it to `NEWORG`, commits and pushes, clones it, downloads the sealed hand-off and puts it in place |
 | **Creates** | the copy (`workspace.json` gets `"clonedFrom"` and `"clonedCommit"`); `Installer\secrets.env` with only the generated keys and `SECURITY_OFFICER_EMAILS` filled; `/use-framework` and `/target` in `%USERPROFILE%\.claude\commands` (an older one kept as `<name>.md.bak-<date>`) | the workspace at `C:\<WS_NAME>`; `%USERPROFILE%\.claude` (config and Claude memory); `Installer\secrets.env`; desktop shortcuts and `all-projects.code-workspace` | the workspace at `<drive>:\<WS_NAME>`; Claude memory under `%USERPROFILE%\.claude\projects`; `fork-export\received-<date>\` beside it with `secrets.env.template`, `SECRET_FILES.md`, `FORK_MANIFEST.txt` and `REVIEW.txt` (outside the repo) |
 | **Out of band** | nothing | the seal password | the seal password |
 | **Then** | open the folder in VS Code and run **`/use-framework`** ([chapter 2](#_2-setting-up-your-project)); it writes **`TO_DO.md`**, every manual step left | use `C:\<WS_NAME>\Installer\devsite.bat` from now on; `devsite sync` keeps both sites current | run `devsite.bat setup`, then fill `Installer\secrets.env` from the template and `SECRET_FILES.md` |
@@ -187,17 +187,17 @@ works in an existing project, so its `TO_DO.md` (if any) arrives with the repo.
 
 Read access is enough for a copy. Either:
 
-- **Web:** on `https://github.com/nxproject/nxframework` → **Settings → Collaborators → Add
+- **Web:** on `https://github.com/NXOrganization/nxframework` → **Settings → Collaborators → Add
   people**, enter their GitHub username, role **Read**; or
 - **GitHub CLI** (signed in as an admin of the repo):
-  `gh api -X PUT repos/nxproject/nxframework/collaborators/<user> -f permission=pull`; or
+  `gh api -X PUT repos/NXOrganization/nxframework/collaborators/<user> -f permission=pull`; or
 - `Installer\devsite.bat invite <user> pull`, which runs the same checks and prints the same
   messages as devsite. (Without `pull`, `devsite invite <user>` gives **push** access, for a
   second development site.)
 
 There is nothing to send: GitHub's invitation email is the only message. To take access away:
 **Settings → Collaborators → Remove**, or
-`gh api -X DELETE repos/nxproject/nxframework/collaborators/<user>`. A copy already made stays
+`gh api -X DELETE repos/NXOrganization/nxframework/collaborators/<user>`. A copy already made stays
 with them; it is theirs.
 
 #### Recipient: get your copy
@@ -210,7 +210,7 @@ You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
    [chapter 3](#_3-creating-the-application) says how to write it. You can skip it and replace
    `Product\functionality.txt` later, before `/new-module`.
 2. **Accept the invitation**: the GitHub email, or https://github.com/notifications.
-3. **Download `clone.bat`.** Open `https://github.com/nxproject/nxframework` (signed in), click
+3. **Download `clone.bat`.** Open `https://github.com/NXOrganization/nxframework` (signed in), click
    `clone.bat` in the file list, then **Download raw file**. On Linux or macOS download
    `clone.sh` instead.
 4. **Run it**: double-click, or from a terminal `clone.bat [folder]`. On Linux or macOS:
@@ -230,8 +230,8 @@ You need Windows 10 or 11 (or Linux/macOS with `clone.sh`) and a GitHub account.
    1. checks Git and the GitHub CLI;
    2. signs you in to GitHub in your browser if you are not signed in (`gh auth login --web`),
       and lets git use that sign-in (`gh auth setup-git`);
-   3. checks you can see `nxproject/nxframework`. If not, it stops with *"Ask the owner to invite
-      your GitHub account `<login>` to nxproject/nxframework (read access)"*. Accept the
+   3. checks you can see `NXOrganization/nxframework`. If not, it stops with *"Ask the owner to invite
+      your GitHub account `<login>` to NXOrganization/nxframework (read access)"*. Accept the
       invitation, or sign in with the right account (`gh auth logout -h github.com`), and run it
       again;
    4. downloads the repo into the folder and **removes `.git`**: a copy, not a checkout;
@@ -265,8 +265,8 @@ machine's Docker Engine; the steps below are written for Windows
 
 | What | How it moves |
 |---|---|
-| Source code (root files and every module folder), each module's `_my_stuff` notes, `_handoffs` | **GitHub**: the one repo, `github.com/nxproject/nxframework`. The workspace root **is** the clone (`<root>\.git`) |
-| Claude Code config (global `CLAUDE.md`, commands, skills) | **GitHub**: `github.com/nxproject/nxframework-claude-config`, cloned in place into `%USERPROFILE%\.claude`. Optional: skipped with a note when the repo does not exist |
+| Source code (root files and every module folder), each module's `_my_stuff` notes, `_handoffs` | **GitHub**: the one repo, `github.com/NXOrganization/nxframework`. The workspace root **is** the clone (`<root>\.git`) |
+| Claude Code config (global `CLAUDE.md`, commands, skills) | **GitHub**: `github.com/NXOrganization/nxframework-claude-config`, cloned in place into `%USERPROFILE%\.claude`. Optional: skipped with a note when the repo does not exist |
 | `Installer\secrets.env` and the Claude project memory | **Sealed** (`secrets.env.sealed`, `claude-memory.sealed`) in the GHCR bundle `ghcr.io/nxproject/nxframework_devsite-workspace:current`, unlocked with the seal password |
 | Root files git does not track | The same GHCR bundle |
 | The seal password | **Out of band**: phone or a password manager, never by email, never with a file |
@@ -283,7 +283,7 @@ You do this once for each new site.
 3. **Publish the workspace bundle**: `devsite publish`. It puts both sealed files in the bundle,
    and warns if `secrets.env.sealed` is missing.
 4. **Invite the person**: `devsite invite <their-username>` (push is the default), signed in with
-   an account that is an admin of `nxproject/nxframework`. Then, on each package page it lists,
+   an account that is an admin of `NXOrganization/nxframework`. Then, on each package page it lists,
    choose **Manage access → Invite**: **Write** on `devsite-workspace`, **Write** on the app
    packages they deploy with `/make-it-so`, **Read** on those they only pull.
    Tip: link each package to the repo once (**Package settings → Connect repository**, with
@@ -297,7 +297,7 @@ tell the other site the new one).
 #### New site: set it up
 
 1. **Check you are ready**: a GitHub account; the invitation to
-   `github.com/nxproject/nxframework` accepted (and to the Claude config repo, if the owner shares
+   `github.com/NXOrganization/nxframework` accepted (and to the Claude config repo, if the owner shares
    one); Windows 10 or 11 with winget (built in to current Windows).
 2. **Create an empty folder** on the drive where the work should live, for example
    `C:\devsite-setup`. Do not name it after the workspace (`WS_NAME`, default `nxframework`):
@@ -344,7 +344,7 @@ empty `_handoffs/` mailbox: the owner's handoff files do not go with it.
 
 | | devsite (new developer) | fork (new organization) |
 |---|---|---|
-| GitHub | Collaborator on `github.com/nxproject/nxframework` | Own org: `github.com/NEWORG/<REPO>` |
+| GitHub | Collaborator on `github.com/NXOrganization/nxframework` | Own org: `github.com/NEWORG/<REPO>` |
 | Images | `ghcr.io/nxproject/nxframework_*` | `ghcr.io/NEWORG/*` (no prefix), rebuilt from the fork |
 | Secrets | The owner's `secrets.env`, sealed | Its own: `fork take` builds it with freshly generated keys and empty credentials; none of the owner's values |
 | Servers | The owner's | Its own |
@@ -587,7 +587,7 @@ The platform's scripts reach GitHub with ONE classic personal access token (PAT)
 | `install.bat`, on every target | logging the Docker engine in to GHCR, to pull the private images; on a server it also writes Watchtower's login (`/etc/watchtower/config.json`, readable by root only) | `read:packages` |
 | `/install`'s image check ([5.2](#_52-installing-and-reconfiguring)) | reading which commit each published image was built from | `read:packages` |
 | `/make-it-so` | pushing images, through the login a local install made | `write:packages` |
-| `/commit-session` | pushing, when a plain `git push` cannot sign in | `repo` |
+| `/commit-session` | pushing, pulling `main` and cleaning up the session branch (ls-remote, delete, prune), when plain git cannot sign in | `repo` |
 | Support's autofix runner (servers, only when it is on) | cloning and pushing the repo, pushing images | `repo`, `write:packages` |
 
 It has to be a **classic** token: GHCR does not accept fine-grained tokens.
@@ -1640,7 +1640,7 @@ runs the whole platform.
 | **Claude Code (VS Code extension)** | All design, coding, testing, auditing and deploying, in a side panel next to the code |
 | **Claude Code CLI** (`claude`) | Headless runs only, such as `claude -p /code-review max --fix` |
 | **Docker Engine** (inside WSL 2 on Windows) | Builds every image, and runs the whole platform locally. Docker Desktop is not needed |
-| **Git + GitHub CLI** | The project is ONE private repo, `github.com/nxproject/nxframework`, with every module as a folder. `gh` handles sign-in and repo creation |
+| **Git + GitHub CLI** | The project is ONE private repo, `github.com/NXOrganization/nxframework`, with every module as a folder. `gh` handles sign-in and repo creation |
 | **GHCR** (`ghcr.io/nxproject/nxframework_<module>`) | The image registry. Servers pull from it |
 | **Node.js** | Runs tests and tooling locally. Each image pins its own Node version in its Dockerfile, so what runs in production is set by the Dockerfile, not by your machine |
 | **Chrome + Claude in Chrome** | Lets Claude click through the running app itself, locally or on a server ([2.5](#_25-run-it-on-this-machine), step 6) |
@@ -2568,7 +2568,7 @@ The rule every app follows: knowledge/session-lock.md.
 
 | Path | What it is |
 |---|---|
-| `<root>\` | The project: one git repo, `github.com/nxproject/nxframework` |
+| `<root>\` | The project: one git repo, `github.com/NXOrganization/nxframework` |
 | `<root>\workspace.json` | The project's identity (name, slug, domain, owner, repo, image prefix) and environment targets |
 | `<root>\CLAUDE.md` | The project-wide rules for Claude |
 | `<root>\TO_DO.md` | Every manual step still open (written by `/use-framework`) |
