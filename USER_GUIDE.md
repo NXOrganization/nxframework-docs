@@ -2544,14 +2544,17 @@ screen**: email and the current authenticator code together. There are no passwo
 "trust this browser": each sign-in needs a code.
 
 **Stepping away locks the station; it does not sign you out.** After a stretch without activity
-(`SESSION_IDLE_MINUTES`, 30 minutes; the Inbox's `APP_SESSION_IDLE_MINUTES`, 120) the screen is
+(30 minutes: `SESSION_IDLE_MINUTES`, the Inbox's `APP_SESSION_IDLE_MINUTES`) the screen is
 covered by a lock and the page under it keeps what you were doing, a half-typed form included.
 Enter your **current authenticator code** to carry on (on a local install, `999999`). **Lock** in
-the header (Support, the Cerberus console; the Inbox's settings menu) locks it at once.
+the header (Support, the Cerberus console; the Inbox's settings menu) locks it at once. Every
+module does this the same way, with the same screen and the same words: the timeout is one
+platform rule, not a per-module setting.
 
 - The server holds the lock: while locked, the session answers nothing but the unlock, so the
   cookie is useless to anyone at the desk.
-- Five wrong codes end the session, and the sign-in screen comes back.
+- Five wrong codes end the session, and the sign-in screen comes back. A code you already used
+  is refused but not counted, and so is a try while your account's sign-in is locked out.
 - The session still ends 12 hours after sign-in (`SESSION_TTL_HOURS`), locked or not, and on
   sign-out.
 - If your account's sign-in is locked by wrong codes (yours or someone else's), unlocking waits

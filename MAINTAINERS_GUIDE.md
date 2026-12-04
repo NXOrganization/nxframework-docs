@@ -222,6 +222,11 @@ Run all of it before calling a change done.
   `Cerberus/test/session-lock.test.js`, `Support/test/sessionLock.db.test.js` (skips without a
   throwaway MariaDB, `SUPPORT_TEST_DB_*`) and `mail/nx/test/inboxSessionLock.test.mjs` (patch 0016).
   Each idle-lock change also wants a browser run with `SESSION_IDLE_MINUTES=1`.
+- **Same sign-in and lock everywhere:** `node --test "knowledge/test/*.test.mjs"` reads every
+  module that has a sign-in (the Cerberus console, the Support desk, the Inbox patches, the UI kit's
+  bell) and fails when one drifts from sign-in or
+  session-lock: a default, a lock-screen word, the background header,
+  the window events. A change to the timeout is made to the rule and every module together.
 - **Containers:** `docker compose config` on each compose file; build the router image
   and run `nginx -t` on the rendered template in both `PRODUCT_MODE`s (the image's `legal` stage
   renders `router/legal/` too, so a broken document fails the build). On Windows, run docker
