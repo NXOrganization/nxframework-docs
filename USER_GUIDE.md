@@ -648,7 +648,10 @@ holds the registration. In order:
 2. **DNS records.** `A @` and `A *` → the host IP, for each environment's domain. Proxied gives
    DDoS protection and hides the IP, but the origin must then serve a valid certificate;
    DNS-only keeps Let's Encrypt's HTTP-01 check simple.
-3. **TLS mode:** SSL "Full (strict)".
+3. **TLS mode:** SSL "Full (strict)". The router speaks **TLS 1.3 only**, with post-quantum hybrid
+   key exchange (ML-KEM) whenever the other side supports it, as NSA's December 2026 advisory asks.
+   Cloudflare does both towards your server on its own, so there is nothing to switch on. Anything
+   that reaches the server directly, without Cloudflare, must support TLS 1.3.
 4. **Turnstile:** a site whose hostnames include each apex; its keys go to `TURNSTILE_*`.
 5. **Workers Paid plan** on the Cloudflare account. Email Sending requires it.
 6. **Mail tokens and account ID**, in the `# ── MAIL` section of `secrets.env`:

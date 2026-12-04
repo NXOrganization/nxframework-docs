@@ -198,6 +198,9 @@ Run all of it before calling a change done.
 - **Router WebSockets** (when a proxy snippet or the `app.` vhost changed): `bash router/test/websocket.test.sh`
   (static checks; with Docker, real handshakes through the image against a stand-in product on a throwaway
   `mdtest-ws-net` network, in both `PRODUCT_MODE`s).
+- **Router TLS** (when `router/nginx/conf.d/nx-tls.conf`, a `:443` vhost, the base image or a placeholder
+  certificate changed): `bash router/test/tls.test.sh` (static checks; with Docker it builds the image and
+  handshakes against every vhost: TLS 1.3 only, post-quantum hybrid preferred, P-384 fallback, weak groups refused).
 - **Apps downloads** (when the router's `apps.` host or `APPS_DOWNLOADS` changed): `bash router/test/apps-downloads.test.sh`
   (static checks; with Docker it builds the router image and runs `nginx -t` and real requests, on and off).
 - **Converter** (when `kits/mcp-kit/converter/` changed): `node --test kits/mcp-kit/converter/tests`, then
