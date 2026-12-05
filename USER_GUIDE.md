@@ -2047,9 +2047,9 @@ target and still works.)
 - **Several projects on one machine:** one project runs at a time (they share ports 80/443 and the
   container names), but each keeps **its own data**. Data volumes are named after the project
   (`<slug>-support-db-data`, …) and its stack folders sit under `~/<slug>/`. Installing project B
-  replaces A's running containers and says so, and stops the ones B does not replace (a stack A
-  has and B does not, such as A's product when B has none yet), so nothing of A's keeps answering
-  under B's names. A's data stays in A's volumes, and `/install alpha`
+  replaces A's containers and says so, including the ones B does not start (a stack A has and B
+  does not, such as A's product when B has none yet), so nothing of A's keeps answering under B's
+  names. A's data stays in A's volumes, and `/install alpha`
   from A's workspace brings A back as it was. Projects installed before this keep their original
   volume names and folders, so nothing is moved or lost. If an engine holds unnamed volumes that
   could belong to either of two projects, the install stops before changing anything and asks
