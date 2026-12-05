@@ -1062,7 +1062,7 @@ name · shortcode · purpose
 | `phi` | `yes` · `no` | whether it holds protected health information. `yes` makes the HIPAA rules a build gate |
 | `billing` | `none` · `flat` · `per-seat` · `metered` (any combination) | whether and how tenants are billed through Cerberus. Metered asks which meter (e.g. AI tokens) |
 | `providers` | `none`, or any of `ai` · `voice_carrier` · `phone_number` · `sms_carrier` · `voice_agent` · `speech_to_text` · `mail_lob` | **billed modules only**: the paid services the module uses for its tenants (AI, Twilio calls, numbers and texts, an ElevenLabs voice agent and dictation, Lob post). Each one is reported to Cerberus and billed with your markup; `ai` comes with `ai:`. Asked only when the description mentions one (provider-costs) |
-| `documents` | `none` · `pdf` · `docx` · `video` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
+| `documents` | `none` · `pdf` · `docx` · `video` · `combine` · `mcp` · `docboard` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
 | `companion` | `none`, or the other module and its endpoints | a full app paired with a headless service it calls |
 | `languages` | e.g. `en, pt` | the UI languages; list a public portal's separately if they differ |
 
@@ -1132,6 +1132,15 @@ it could not fill is listed for the user, never dropped.
   product, or license it from Artifex. The code comes
   from the **MCP kit** (`kits\mcp-kit\`); the rule is
   knowledge/document-mcp.md.
+- `docboard`: the documents of every record a user may open on one **Documents** page and as
+  **panels on the dashboard**. Each document gets labels (title, date, coloured tags with an
+  **inbox** tag for new documents, a type, a correspondent, your own custom fields); people filter
+  by them, save **views** (on the dashboard, in the menu, shared), and change many documents at
+  once (with **Mark reviewed** to clear the inbox). Lists and counts never show a document of a
+  record the person may not open. `/new-module` asks whether cards show first-page thumbnails.
+  The code comes from the **docboard kit** (`kits\docboard-kit\`); what users see is in
+  [Document dashboard](kits/docboard.md), the rule is
+  knowledge/document-dashboard.md.
 
 Documents belong to a record (or are templates). They are saved back automatically. Every
 save keeps the previous version. If two people edit the same document, the second is told
@@ -1511,6 +1520,7 @@ next re-copy.
 | [Documents](kits/documents.md) | `documents:` | PDF, Word and video tools; the record's folders and files |
 | [Record features](kits/record-features.md) | `record features:` | notes, activities, appointments, workflow (and phone: [A paired phone](kits/phone-kit.md)) |
 | [Documents for AI](kits/documents-for-ai.md) | `documents: … mcp` | every document as text (scans by OCR), for AI over MCP |
+| [Document dashboard](kits/docboard.md) | `documents: … docboard` | the documents of every record you may open on one page and as dashboard panels: tags, types, custom fields, saved views as a table or as cards with thumbnails, bulk edit |
 | [LLM](kits/llm.md) | `ai:` | a self-hosted model in the product's own containers |
 | [AI features](kits/ai-features.md) | `ai:` | AI features with switches, budgets and an audit |
 | [Snippets](kits/snippets.md) | `snippets: yes` | short triggers that expand to text as people type (GPL-3.0-or-later) |
@@ -1833,8 +1843,9 @@ Claude read the playbook first.
 - **Audit fixes** are marked `Fixed` only after the failure scenario has been re-run and no longer
   fires. Otherwise they are `Fixed (unverified)`.
 - **The kits have their own tests**: `node --test kits/ui_default/tests`, `node --test kits/doc-kit/tests`
-  (and `npm ci && npm test` in `kits/doc-kit/server/` and in `kits/espanso-kit/`),
-  `node --test kits/mcp-kit/tests` and
+  (and `npm ci && npm test` in `kits/doc-kit/server/` and in `kits/espanso-kit/`; `npm ci` in
+  `kits/docboard-kit/thumbs/` before the docboard tests, whose thumbnail tests are skipped without it),
+  `node --test kits/mcp-kit/tests`, `node --test kits/docboard-kit/tests` and
   `node --test kits/service-kit/tests`. Each app also has drift tests that fail when its copy of a kit
   file differs from the kit, `check-help`, which fails while any field or button has no help, and
   `check-no-card-fields`, which fails if a screen asks for a card number, expiry or security code
@@ -2605,6 +2616,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\kits\ui_default\` | The default UI kit every full app copies ([3.9](#_39-the-standard-product-ui)) |
 | `<root>\kits\doc-kit\` | The document tools (PDF, Word, video) an app copies when it declares `documents` ([Documents](#documents)) |
 | `<root>\kits\mcp-kit\` | The Markdown text of every record document and the MCP server AI agents read it through, copied when an app declares `mcp` ([Documents](#documents)) |
+| `<root>\kits\docboard-kit\` | The documents of every record on one page and on the dashboard (labels, saved views, bulk edit), copied when an app declares `docboard` ([Documents](#documents)) |
 | `<root>\kits\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
 | `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
