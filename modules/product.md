@@ -65,7 +65,8 @@ as "not specified yet". The format and every option are in
 
 | Key | What it does |
 |---|---|
-| `PRODUCT_MODE` | `full` or `headless`. The router reads it to decide what `app.` serves |
+| `PRODUCT_MODE` | `full` or `headless`. The router reads it to decide what the product's host serves |
+| `PRODUCT_SUBDOMAIN` | The product's host label (default `app`): `PUBLIC_BASE_URL` is `https://<label>.<domain>` |
 | `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The platform owner: the system office's admin |
 | `PRODUCT_DB_PASSWORD` | Minted. The database keeps the password it was created with, so pin it |
 | `PRODUCT_JWT_SECRET` | Minted. Signs sign-in sessions; pin it |

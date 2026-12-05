@@ -440,7 +440,7 @@ asked, in three short rounds:
 | Round | Questions |
 |---|---|
 | 1 | the project's **name**; where **alpha, beta and production** each run (this machine, a cloud provider, or a Linux box); the public **root domain** (or "later") |
-| 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **business address** (or "later") and an optional phone, shown on your legal pages; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; (the product always lives in `Product/` at `app.<domain>`; its own name comes from its spec) |
+| 2 | the **cloud provider** for each cloud answer (DigitalOcean, AWS, Azure, Google Cloud); **product mode** (full: UI + API, or headless: API only); the **slug**; the **legal entity**; the **business address** (or "later") and an optional phone, shown on your legal pages; the **GitHub owner and repo** (ONE private repo for the whole project, or "later": a provisional `<slug>/<slug>` that TO_DO tells you how to change); the **GHCR namespace and image prefix**; the **admin, support and security-officer emails** and the admin's name; the **product subdomain** (`app` unless you name another, e.g. the product's own name; the product always lives in `Product/`, and its own name comes from its spec) |
 | 3 | the **environment domains** and, for each real server, its **host and SSH login** (shown as drafts to accept or change); **billing** (Stripe + QuickBooks, Stripe only, none yet); **compliance scope** (HIPAA, CMIA, FERPA, COPPA, SOPIPA, each optional); **where your users are** (EU/UK, California or other US states, Brazil, Canada, India, Costa Rica, other: it picks the privacy laws your legal pages cover, and never limits who can sign up); the Support **autofix runner** (off/on); whether to **install the commands** into `~/.claude` now |
 
 "You decide" is accepted for most questions; the drafted value is then used and marked as a
@@ -1456,7 +1456,8 @@ separate company).
    `Clinic`). The first product's folder may be renamed too; `workspace.json` → `product.folder`
    records the first product's folder.
 2. **Write its `functionality.txt`** in that folder ([§3.1](#_31-the-spec-file)) and give it a
-   **subdomain** of its own (`app` belongs to the first product).
+   **subdomain** of its own (the first product has `workspace.json` `product.subdomain`, `app`
+   by default; to change it, edit that and `PRODUCT_SUBDOMAIN` in `secrets.env`, then `/install`).
 3. **Run `/new-module` in that folder** ([§3.6](#_36-build-it-with-new-module)). It builds the module
    and registers it with the platform: its stack in `install.bat`, Watchtower, its Support routing
    row, its Cerberus entity (when billed) and its `secrets.env` keys. It also puts it on the
