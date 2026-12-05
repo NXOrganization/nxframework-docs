@@ -1927,6 +1927,18 @@ it up at its next start, and `/complete-handoffs` drives the threads you started
 **Platform-wide changes** (a new module, a new configuration key, a new subdomain) go through
 `/new-module`, `/review-install`, `/install` and `/update-arch`, in that order.
 
+**A module that registers itself.** A module can instead carry a `platform.json` in its folder
+(its key, `converting` or `active`, its containers, volumes and bucket) and a compose template,
+`deploy/compose.yaml`, written with the platform's placeholders. Then nothing is added to
+`install.bat` by hand: `/install` compiles the file on your machine (Node.js is needed then),
+stops on a mistake with the file and the key named, and installs the module as its own stack.
+A `converting` module runs on alpha only, so you can bring a product over while beta and
+production stay as they are; set it to `active` when it is ready. Check the files without
+installing: `node Installer/platform-modules.mjs --root . --check`. The format and the
+placeholders: knowledge/platform-registration.md.
+Router vhosts, landing cards, secrets and the Support rows from `platform.json` come in later
+framework updates; until then those parts are still registered the way the rule describes.
+
 ### 4.12 A second site day to day
 
 Set-up is in [1.4](#_14-devsite-a-second-development-site).
@@ -2035,7 +2047,9 @@ target and still works.)
 - **Several projects on one machine:** one project runs at a time (they share ports 80/443 and the
   container names), but each keeps **its own data**. Data volumes are named after the project
   (`<slug>-support-db-data`, …) and its stack folders sit under `~/<slug>/`. Installing project B
-  replaces A's running containers and says so; A's data stays in A's volumes, and `/install alpha`
+  replaces A's running containers and says so, and stops the ones B does not replace (a stack A
+  has and B does not, such as A's product when B has none yet), so nothing of A's keeps answering
+  under B's names. A's data stays in A's volumes, and `/install alpha`
   from A's workspace brings A back as it was. Projects installed before this keep their original
   volume names and folders, so nothing is moved or lost. If an engine holds unnamed volumes that
   could belong to either of two projects, the install stops before changing anything and asks
@@ -2593,7 +2607,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\kits\mcp-kit\` | The Markdown text of every record document and the MCP server AI agents read it through, copied when an app declares `mcp` ([Documents](#documents)) |
 | `<root>\kits\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
-| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
+| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | `<root>\THIRD_PARTY_NOTICES.md` | Every third-party package, library, base image and font each image ships, with its licence; regenerate with `node Installer/third-party-notices.mjs` |
