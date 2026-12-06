@@ -9,6 +9,94 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — Every MongoDB's cache is capped; size each host (Stage 41)
+
+- **Who:** every project. It matters most to one with several MongoDBs on one host (the product's
+  plus its Mongo modules).
+- **What changed:**
+  - At the next install, every MongoDB starts with a cache cap instead of planning for about half
+    of the host's memory: `product-db` 0.5 GB (`PRODUCT_DB_CACHE_GB`), each module's `<key>-db`
+    0.25 GB (`MONGO_CACHE_GB`, or `<KEY>_DB_CACHE_GB` for one module).
+  - A `--wiredTigerCacheSizeGB` in a module's own compose `command` is now **replaced** by that
+    setting. The database's log says so in one line.
+  - Optional memory limits: `PRODUCT_DB_MEM_LIMIT`, `SUPPORT_DB_MEM_LIMIT`,
+    `CERBERUS_DB_MEM_LIMIT` and `<KEY>_DB_MEM_LIMIT` (empty = none).
+  - A module may not declare those names as its own secrets or settings, nor the product
+    `PRODUCT_DB_CACHE_GB` or `PRODUCT_DB_MEM_LIMIT`; the compile refuses them.
+  - Nothing in a module's compose has to change.
+- **Do:**
+  - If a module's compose passed its own `--wiredTigerCacheSizeGB`, move that value to
+    `<KEY>_DB_CACHE_GB` in `secrets.env` (or rely on `MONGO_CACHE_GB`), then take the flag out of
+    the compose.
+  - For beta and production, size each host and set the caps for it (USER_GUIDE 5.1, *Sizing a
+    host and its databases*), per environment with the `<ENV>__` prefix.
+  - A database whose working set is larger than 0.25 GB gets a larger cap.
+- **Check:**
+  - On an alpha install, run `docker exec <key>-db mongosh --quiet -u root -p <its DB_PASSWORD>
+    --authenticationDatabase admin --eval 'db.serverStatus().wiredTiger.cache["maximum bytes configured"]'`.
+    It shows the cap in bytes (0.25 GB = 268435456).
+  - `docker stats` shows each database's memory under its limit.
+
+## 2026-12-06 — An update no longer brings the framework's handoff threads
+
+- **Who:** a project that ran `/framework-update` before this change.
+- **What changed:** an update used to merge the framework's own `_handoffs/` into yours: its thread
+  files, its `completed/` folder and its `INDEX.md` rows. Now only `_handoffs/README.md` comes from
+  the framework; everything else in `_handoffs/` is your own.
+- **Do:** after this update, in a commit of your own, delete the framework's threads that an earlier
+  update copied in (`framework__project__…` and `project__framework__…` files you did not write or
+  receive yourself), and remove their rows from `_handoffs/INDEX.md`, keeping your own.
+- **Check:** `git log --diff-filter=A -- _handoffs/` shows which update commit added them; the next
+  `/framework-update` plan lists the framework's `_handoffs/` files as "not taken (project-owned)".
+
+## 2026-12-06 — Registration sends a module's configuration kinds; rebuild Cerberus first (Stage 39c)
+
+- **Who:** every project with a registered module that has a `cerberusEntity`.
+- **What changed:** install.bat now registers each such module with one more field, `configKinds`
+  (the module's `cerberusConfig`, base64; empty for a module that declares none). `cerberusConfig`
+  is a new top-level `platform.json` key. A Cerberus image from before this change refuses the
+  unknown field, so the registration warns and the module is not re-registered.
+- **Do:** after `/framework-update`, build and push Cerberus (`/make-it-so` for Cerberus) before you
+  run `/install`. To have Cerberus keep a module's configuration, add `"cerberusConfig"`
+  (`knowledge/platform-registration.md`, *Its configuration in Cerberus*). The module side is
+  `kits/service-kit/platformConfig.js` (`/new-module`, *Its configuration in Cerberus*).
+- **Check:** the install log says `Cerberus entity '<key>' registered`, with no warning, for every
+  module. A module with `cerberusConfig` appears on Cerberus's **Module configuration** page.
+
+## 2026-12-06 — Registration sends a module's key settings; rebuild Cerberus first (Stages 39b1, 39b2)
+
+- **Who:** every project with a registered module that has a `cerberusEntity`.
+- **What changed:** install.bat now registers each such module with four more fields
+  (`keysPrefix`, `keysBindings`, `keysScopes`, `keysScopeMode`, empty for a module that declares
+  no `keys`).
+  `cerberusEntity.keys` is no longer refused. A Cerberus image from before this change refuses the
+  unknown fields, so the registration warns and the module is not re-registered.
+- **Do:** after `/framework-update`, build and push Cerberus (`/make-it-so` for Cerberus) before you
+  run `/install`. To have Cerberus issue a module's API keys, add `"keys": { "prefix", "bindings",
+  "scopes" }` to its `cerberusEntity` (`knowledge/platform-registration.md`, *Its Cerberus entity*),
+  and `"scopeMode": "one"` when each key carries exactly one scope (`scope` is then a string on the
+  wire). The module side is `kits/service-kit/platformKeys.js` (`/new-module`, *Its API keys*); the
+  module's `.env` now has `CERBERUS_URL` and `CERBERUS_ENTITY` for its reports and reconcile.
+- **Also:** Cerberus's outbox now stops at once (dead-letter) when a module answers 409 or 422 to one of
+  its own events (`<module>.apikey.*`, `<module>.<event>.set|removed|status`). It used to retry them
+  for a day. Money events still retry.
+- **Check:** the install log says `Cerberus entity '<key>' registered`, with no warning, for every
+  module. A module with `keys` appears on Cerberus's **Module keys** page.
+
+## 2026-12-06 — `NX_APPEND_ONLY` splits on whitespace; a chain can start after existing rows
+
+- **Who:** a module with `"appendOnly"` that copied the service kit's start-up snippet, which split
+  `NX_APPEND_ONLY` on `/s+/` (the letter s), and a module that rewrote a collection's older rows to
+  bring them into the chain.
+- **What changed:** the snippet now splits on `/\s+/`. `ensureChain(db, c, { startAfterSeq: N })`
+  starts a chain after the rows a collection already holds, without touching them; Support is told
+  once that they are not covered.
+- **Do:** change `/s+/` to `/\s+/` where you read `NX_APPEND_ONLY`. A module that has not yet brought
+  old rows in uses `startAfterSeq` instead of rewriting them; one whose rows are already chained
+  changes nothing (the option would refuse its head).
+- **Check:** `grep -rn "split(/s+/)" <module folder>` finds nothing; a collection name containing an
+  `s` (such as `_sessions_log`) appears whole in Support's **Chains**.
+
 ## 2026-12-06 — A registered module's Cerberus entity comes from `platform.json` (Stage 39a1)
 
 - **Who:** a project that registers a module's Cerberus entity by hand in `install.bat` (a recorded

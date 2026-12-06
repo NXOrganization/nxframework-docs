@@ -938,7 +938,8 @@ it by itself. `/framework-update` brings it in:
    - **you deleted it**: the framework changed a file you removed
 
    It also lists what it leaves alone: framework-only files, and your own `workspace.json`,
-   `TO_DO.md` and product folder. And it shows the **upgrade notes** the update brings
+   `TO_DO.md`, product folder, rate lines and handoff mailbox (only the mailbox's `README.md`
+   comes from the framework, never its threads or `INDEX.md`). And it shows the **upgrade notes** the update brings
    ([reference/UPGRADE_NOTES.md](reference/UPGRADE_NOTES.md)): a change your own code may have to
    follow, such as a value the framework no longer gives your product. Nothing changes until you
    say **Apply**.
@@ -2004,7 +2005,8 @@ Its database). A MongoDB module can also
 list collections that must never change (`"appendOnly"`): their rows are chained by hash so that a
 change is detected within the hour and reaches Support's security desk as a `ledger-integrity` alert; Support
 keeps each chain's anchors and prune records and lists them under **Chains**
-([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). A module that sends mail (a new tenant Owner's setup link, alerts) says `"mail": true`: its env
+([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). A collection that
+already holds rows starts its chain after them, leaving them as they are and not covered. A module that sends mail (a new tenant Owner's setup link, alerts) says `"mail": true`: its env
 file then gets the same `EMAIL_*` settings Support and the product get. On this machine that is
 always Mailpit, with the local certificate authority the module must trust for the mail
 connection (`EMAIL_TLS_CA_B64`), so a module can create tenants in a local install. On a server it
@@ -2019,7 +2021,60 @@ It needs no billing secret in `secrets.env`: the two signed pairs between the mo
 its only credential, and the installer adds them. If Cerberus is not up yet, the install says so and
 the next install registers it (Its Cerberus entity).
 A module you registered in Cerberus by hand before this moves to the key at its next
-`/framework-update`. The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+`/framework-update`. Add `"tenants": true` when Cerberus should also create and retire the module's tenants.
+A platform owner (`ADMIN_USER`, or one listed in `ADMIN_OWNERS`) then finds the module on the Cerberus
+console's **Module tenants** page:
+- **Create** takes a name, an optional billing client and the founding Owner (email, first and last
+  name). The module makes the tenant and sends the Owner its setup email.
+- **Retire** asks for your current authenticator code.
+- If the module refuses (an email already in use, say), its reason is shown as it sent it.
+- If the module is down, or its answer cannot be verified, the tenant stays **pending**. **Retry** sends
+  the same request, so the tenant is never made twice.
+
+The module answers two signed routes for this, and takes Cerberus's events at its receiver path. The
+service kit gives it all three (`kits/service-kit/platformTenants.js`), and `/new-module` wires them:
+the module writes only its own site creation, teardown and audit
+(Its Cerberus entity).
+
+A module whose partners call it with API keys declares them too:
+`"keys": { "prefix": "acme_live_", "bindings": ["tenant", "vendor"], "scopes": ["orders.read"] }`.
+Add `"scopeMode": "one"` when each key carries exactly one of those scopes (the module then reads
+`scope` as one word, not a list). An owner then issues and revokes those keys on Cerberus's
+**Module keys** page:
+- **Issue** asks for a name, what the key is bound to (one tenant, one vendor lane, or the whole
+  platform when the module allows it), its scopes and an optional expiry date. It also asks for your
+  current authenticator code.
+- **The key is shown once.** Copy it then: Cerberus keeps only its first characters and a fingerprint,
+  and sends the module what it needs to check it.
+- **Revoke** stops a key once the module applies it. A revoked key is never issued again.
+- **Keys the module made or revoked itself** appear on the same page, marked as the module's.
+
+The module checks a key with the service kit (`kits/service-kit/platformKeys.js`, wired by
+`/new-module`). It keeps its own copy of the keys' records (never the keys), so a key keeps working
+while Cerberus is down. Once a day it compares its copy with Cerberus's; a key Cerberus no longer lists
+keeps working and is reported to Support, and only a revoke stops it.
+
+A module can also keep some of its configuration in Cerberus (its webhooks, its partners, its
+thresholds), so an owner edits it on Cerberus's console with a record of every change. It lists the
+kinds in `"cerberusConfig"` beside its `cerberusEntity`, each with the shape of one item:
+`[ { "kind": "webhooks", "event": "webhook", "id": "name", "ops": ["set", "status", "removed"],
+"schema": { … } } ]`
+(Its configuration in Cerberus).
+The owner then finds the module on the **Module configuration** page:
+- Pick the module and the kind. The page lists the items and makes the form from the kind's shape.
+- **Save** makes a new version. **History** shows every version: who changed what, and when, or
+  "the module" for a change it made itself.
+- **Status** and **Remove** appear when the kind allows them.
+- **A secret field** (a signing secret, say) is write-only. Once saved it is never shown again; leave
+  it blank on an edit to keep it. Cerberus keeps it, and sends it to the module, only sealed for that
+  module. If you rotate the module's Cerberus pair, enter the secret again.
+- If someone else changed the item since you opened it, the save is refused; reload and save again.
+
+The module applies the changes with the service kit (`kits/service-kit/platformConfig.js`, wired by
+`/new-module`). Like its keys, it keeps its own copy, so it works while Cerberus is down, and
+compares it with Cerberus's once a day.
+
+The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
@@ -2310,6 +2365,52 @@ The `linux` target.
   S3-compatible endpoint over https.
 - **Compliance:** there is no provider BAA. You own physical security, disk encryption (LUKS),
   backups and their retention, and patching.
+
+#### Sizing a host and its databases
+
+Every environment runs on one host, so its memory has to hold everything at once. The figures
+below are a rough guide. Check them on a running install with `docker stats`.
+
+| What | Plan for about |
+|---|---|
+| The framework's stacks (router, Support and its MariaDB, Cerberus and its Postgres, mail, the monitors) | 1.5 GB |
+| The product (`product-app`) | 0.25 GB |
+| Each MongoDB (`product-db`, a module's `<key>-db`) | its cache + 0.25 GB |
+| Each registered module's app | 0.25 GB |
+| Each Postgres of a module | 0.25 GB |
+| The document converter (`PRODUCT_CONVERTER=on`) | 1 GB |
+| A local model (`PRODUCT_LLM`) | the model's size + 1 GB (or a GPU host, below) |
+
+Then leave about a quarter of the host free for the operating system, Docker and spikes.
+Example: the framework, the product (cache 0.5 GB) and two Mongo modules (cache 0.25 GB each) come
+to about 1.5 + 0.25 + 0.75 + 2 × (0.25 + 0.5) = 4 GB, so a 4 GB host is tight and a 6–8 GB one is
+comfortable.
+
+- **Local** (alpha): your workstation (16 GB works, 32 GB is comfortable; *4.2*). The default caps
+  keep every MongoDB small, so you rarely change anything here.
+- **DigitalOcean, AWS, Azure, Google Cloud:** the 4 GB sizes named above (2 vCPU / 4 GB,
+  t3.medium, B2s, e2-medium) fit the framework, the product and one or two modules. Go to 8 GB for
+  more modules, the converter or a busy production.
+- **A self-managed Linux box:** the same arithmetic, against the memory you give the platform.
+
+**The settings** (in `secrets.env`, per environment with the `<ENV>__` prefix, applied at the next
+install or `reconfig`):
+
+- **Without them, each MongoDB plans its cache for about half of the host's memory.** Several
+  MongoDBs on one host would then plan for more memory than the host has. So every one is capped:
+  - `PRODUCT_DB_CACHE_GB` is the product's (default 0.5);
+  - `MONGO_CACHE_GB` is each registered module's (default 0.25, MongoDB's smallest);
+  - `<KEY>_DB_CACHE_GB` sets one module's (e.g. `ORDERS_DB_CACHE_GB=1`).
+
+  Raise a cap for a database whose working set (its often-read data and indexes) is larger: a cache
+  that is too small makes reads go to disk. Lower ones leave room for more modules.
+- **Memory limits (optional):** `PRODUCT_DB_MEM_LIMIT`, `SUPPORT_DB_MEM_LIMIT`,
+  `CERBERUS_DB_MEM_LIMIT` and `<KEY>_DB_MEM_LIMIT` (`512m`, `2g`; empty means no limit) stop one
+  database from taking the host's memory from the rest. Set a limit to at least the cache plus
+  0.25 GB, or the database is killed under load.
+
+A bad value (a cache under 0.25 or not a number, a limit without its unit) stops the install and
+names the key. A module's own `--wiredTigerCacheSizeGB` is replaced by the setting.
 
 #### A GPU host for AI
 

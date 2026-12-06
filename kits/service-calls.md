@@ -38,6 +38,11 @@ that a retention rule must remove are replaced by stubs that keep the links, and
 removal is recorded. The record of each check, and of each removal, is kept outside the module's
 database, in Support, so whoever can write the database cannot also rewrite the evidence.
 
+A collection that already holds rows when its module first uses the chain starts the chain **after**
+them (`ensureChain` with `startAfterSeq`, the kit's README). The
+older rows are left exactly as they are, and they are not covered: Support receives one low
+`ledger-integrity` message saying how many rows came before the chain.
+
 What you see in Support:
 
 - **Chains** (admins): each module's chains, with the last anchored row, the last check, and every
@@ -50,3 +55,26 @@ A `ledger-integrity` alert can mean someone changed the records: treat it as a p
 incident ([Incident response](reference/INCIDENT_RESPONSE.md)), not as a bug to clear. A restore of
 the module's database from an older backup raises it too (the head goes back): say so in the
 incident record when that is the cause.
+
+## Tenants and events from Cerberus
+
+A module that Cerberus bills (`"cerberusEntity"` in its `platform.json`) takes Cerberus's events at
+its receiver path. With `"tenants": true`, it also lets a platform owner create and retire its tenants
+from Cerberus's **Module tenants** page. The service kit's `platformTenants.js` gives the module all of
+this, and `/new-module` wires it in. Every call is signed and accepted from Cerberus only, and every
+answer the module gives is signed. A request Cerberus sends twice makes one tenant, and an event
+delivered twice is applied once. The module's own audit records which owner acted. The module writes
+only what is its own: how a tenant is created and removed, and what it does with each event.
+
+Two more files work the same way, also wired in by `/new-module`:
+- **`platformKeys.js`**, for a module that partners call with API keys (`"keys"` in its
+  `cerberusEntity`). Owners issue and revoke the keys on Cerberus's **Module keys** page. The module
+  keeps a copy of their records (never the keys themselves), checks each key a caller presents, and
+  keeps working while Cerberus is down.
+- **`platformConfig.js`**, for a module that keeps settings in Cerberus (`"cerberusConfig"`). Owners
+  edit them on Cerberus's **Module configuration** page. The module keeps a copy of every item, and a
+  secret stays sealed until the module uses it.
+
+Each copy is compared with Cerberus's once a day. Something Cerberus no longer lists is kept and
+reported, never dropped
+(Its configuration in Cerberus).
