@@ -68,6 +68,7 @@ as "not specified yet". The format and every option are in
 |---|---|
 | `PRODUCT_MODE` | `full` or `headless`. The router reads it to decide what the product's host serves |
 | `PRODUCT_SUBDOMAIN` | The product's host label (default `app`): `PUBLIC_BASE_URL` is `https://<label>.<domain>` |
+| `PRODUCT_ALIASES` | Optional extra host labels for the same container (e.g. `filing`), for a product with two faces. Each is served exactly like the main label. The product receives every host, main first, as `PRODUCT_HOSTS` (`app.<domain>,filing.<domain>`): pick the shell by `Host`, and accept each as the product's own origin. Mail links and `security.txt` keep the main label |
 | `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The first platform owner: an owner of the system office |
 | `ADMIN_OWNERS` | More platform owners, each exactly what `ADMIN_USER` is: `"email,First,Last; email,First,Last"` |
 | `PRODUCT_DB_PASSWORD` | Minted. The database keeps the password it was created with, so pin it |

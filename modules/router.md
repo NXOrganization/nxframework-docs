@@ -61,6 +61,7 @@ service by its address. It also serves the landing page, the legal pages and
 |---|---|---|
 | `ALPHA_DOMAIN`, `BETA_DOMAIN`, `PROD_DOMAIN` | `Installer/secrets.env` | The apex domain of each environment. Every address is built from it. |
 | `PRODUCT_SUBDOMAIN` | `Installer/secrets.env` | The product's host label (default `app`): the product lives at `<label>.<domain>`. The vhost, the certificate, the landing card and the S3 CORS origin follow it. Not `support`, `cerberus`, `s3`, `apps`, `smtp`, `inbox`, `mail` or `www`. |
+| `PRODUCT_ALIASES` | `Installer/secrets.env` | Optional extra labels for the product (e.g. `filing`): each is another name of the product's vhost (same headers, limits, legal pages, maintenance page), a name on the certificate and an S3 CORS origin. The landing card keeps the main label. Same rules as `PRODUCT_SUBDOMAIN`, not that label again. |
 | `PRODUCT_MODE` | `Installer/secrets.env` | `full` (default): the product's host serves its screens and API. `headless`: only `/api/*` and `/health`; other paths go to the landing page, and the card shows "API only". |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | `Installer/secrets.env` | The Cloudflare Turnstile widget for Request access. Its hostnames must include each apex. Empty on a local install = Cloudflare's test keys. Empty on a server = the form says requests are unavailable. |
 | `ROUTER_CONTACT_TO` | `Installer/secrets.env` | Who receives access requests (default `EMAIL_USER`). |

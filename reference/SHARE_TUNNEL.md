@@ -30,7 +30,8 @@ The platform uses Cloudflare's **quick tunnels**:
 ## How the platform sets one up
 
 `/share <module>` (product when no module is given), or `.\deploy.ps1 share <module>` from the
-`Installer\` folder, does everything. Nothing is installed on Windows: `cloudflared`
+`Installer\` folder, does everything. A product with extra hosts (`PRODUCT_ALIASES`) shares one
+of them with `/share product <label>`; the product has one share at a time. Nothing is installed on Windows: `cloudflared`
 runs as a container in the same Docker engine as the platform (inside WSL on Windows).
 
 ```

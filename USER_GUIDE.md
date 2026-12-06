@@ -1448,6 +1448,7 @@ Never build these yourself:
 | Files | the S3 port the scaffold wires | write user files to the container's disk |
 | Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy). It is a one-node replica set, so writes that must land together can use a transaction (`session.withTransaction`) | run a database of your own, or keep tenants apart only by a field |
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
+| Its addresses | `PRODUCT_HOSTS` in its env file: every host the product answers on, the main one (`PRODUCT_SUBDOMAIN`, `app.` by default) first, then each extra label in `PRODUCT_ALIASES`. A product with two faces on one container (a filing tool for some tenants, the whole application for others) picks its shell by the request's `Host` from that list and accepts each as its own origin. `PUBLIC_BASE_URL` stays the main host: links in emails use it | read the host from a header the browser can set (`X-Forwarded-Host`), or start a second container for the second face |
 | Talking to another module | a **signed** request (`nx-hmac v2`, from `kits/service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
 
 **How module-to-module calls are protected.** Each pair of modules that talk (the product and
@@ -1471,6 +1472,12 @@ separate company).
 2. **Write its `functionality.txt`** in that folder ([§3.1](#_31-the-spec-file)) and give it a
    **subdomain** of its own (the first product has `workspace.json` `product.subdomain`, `app`
    by default; to change it, edit that and `PRODUCT_SUBDOMAIN` in `secrets.env`, then `/install`).
+   A second **face of the same product** is not a second product: list its label in
+   `workspace.json` `product.aliases` and `PRODUCT_ALIASES` in `secrets.env` (e.g. `filing`), then
+   `/install`. The router serves it exactly like the main host, from the same container, and it
+   goes on the certificate and the storage CORS list; a server also needs its DNS record unless
+   the `A *` wildcard covers it. The install stops on a label the platform or a module already
+   uses.
 3. **Run `/new-module` in that folder** ([§3.6](#_36-build-it-with-new-module)). It builds the module
    and registers it with the platform: its stack in `install.bat`, Watchtower, its Support routing
    row, its Cerberus entity (when billed) and its `secrets.env` keys. It also puts it on the
@@ -1813,7 +1820,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
-| Show a local install to someone elsewhere | `/share [product\|support\|cerberus]` · `/share stop [<module>\|all]` · `/share status` | Local target only. Shows a Cloudflare link and the share's sign-in code (typed in place of the authenticator code); product by default. Test data only ([Sharing a local install](#sharing-a-local-install)) |
+| Show a local install to someone elsewhere | `/share [product [<label>]\|support\|cerberus]` · `/share stop [<module>\|all]` · `/share status` | Local target only. Shows a Cloudflare link and the share's sign-in code (typed in place of the authenticator code); product by default, or one of its extra hosts with `/share product <label>`. Test data only ([Sharing a local install](#sharing-a-local-install)) |
 | Sweep a whole module for bugs | `/audit-codebase` | Multi-agent; each finding verified by a skeptic, then fixed. Writes an HTML report to the module's `_my_stuff` |
 | Check every inbound endpoint | `/audit-api` | Validation, sanitization and rate limiting per endpoint, with a matrix report |
 | Check database indexes | `/audit-db` | Report only |
