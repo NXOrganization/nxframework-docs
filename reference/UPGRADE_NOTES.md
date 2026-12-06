@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — A registered module's Cerberus entity comes from `platform.json` (Stage 39a1)
+
+- **Who:** a project that registers a module's Cerberus entity by hand in `install.bat` (a recorded
+  local change), and any `platform.json` that already carries a `cerberusEntity` block (it used to be
+  checked as an object and ignored).
+- **What changed:** `"cerberusEntity": { "receiver": "<path>", "tenants": true|false }` is now acted on.
+  The installer registers entity `<key>` (role `standalone`, `outboundUrl`
+  `http://<key>-app:<port><receiver>`) with no secret, and adds the module's two pairs with `cerberus`.
+  Cerberus delivers its events signed with nx-hmac v2 only: `X-NX-Key` and `X-NX-Signature`, with **no
+  `X-Accounting-Signature`**. Any other key inside the block (or a block without `receiver`) now stops
+  the install.
+- **Do:** put the block in the module's `platform.json`, then take the hand-written registration out of
+  `install.bat` (and any `CRB_<KEY>_*` secrets). Check that the module's receiver verifies nx-hmac v2 as
+  callee `<key>`, caller `cerberus` (`kits/service-kit`), not the legacy header. Then `/install`.
+- **Check:** the install log says `Cerberus entity '<key>' registered (money-events → http://<key>-app:…)`;
+  Cerberus's console overview shows the module's outbound column ✓; `/framework-update drift` no longer
+  lists `install.bat` for it.
+
 ## 2026-12-06 — An app's own error answer reaches the browser; module mail (Stage 40)
 
 - **Who:** an app (the product, Support, Cerberus or a registered module) that answers 502, 503 or

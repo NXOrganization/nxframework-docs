@@ -1510,7 +1510,8 @@ reaching into each other's folders.
    `modules`. Nothing else changes, and nothing is committed until you say so.
 3. **The conversion report**, `<Folder>/_my_stuff/CONVERSION_REPORT.md`: every knowledge rule,
    met or a gap with file and line, and every call to Support, Cerberus, the legal pages, the
-   health route or the build identity that does not follow the platform's contract. Its last
+   health route or the build identity that does not follow the platform's contract (the module's
+   own browser relay, `POST /api/support/report`, is part of that contract, not an old path). Its last
    section splits the work into steps, one session each.
 4. **The gate**, `/import-product gate <Folder>`: no gap and no old name left, the module's tests,
    `/audit-api` and its flow on alpha pass, no framework file changed. Then the module becomes
@@ -2010,7 +2011,15 @@ connection (`EMAIL_TLS_CA_B64`), so a module can create tenants in a local insta
 is your mail provider, or the `mail-smtp` bridge with the module's own login when you add its key
 to `MAIL_SMTP_APPS` (only if nothing it mails can carry health or legal case content: the bridge
 has no BAA). Read it the way Support's mailer does
-(Its mail). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+(Its mail). A module that Cerberus bills says
+`"cerberusEntity": { "receiver": "/api/accounting/events" }` (the path its app takes Cerberus's
+events on). Each install then registers it in Cerberus under its key, with an internal address
+(`http://<key>-app:<port><path>`, no public route needed), whether or not the module runs yet.
+It needs no billing secret in `secrets.env`: the two signed pairs between the module and Cerberus are
+its only credential, and the installer adds them. If Cerberus is not up yet, the install says so and
+the next install registers it (Its Cerberus entity).
+A module you registered in Cerberus by hand before this moves to the key at its next
+`/framework-update`. The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
