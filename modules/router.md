@@ -31,7 +31,10 @@ service by its address. It also serves the landing page, the legal pages and
 
   `inbox.` and `mail.` are not served here: they live on Cloudflare.
 - **A front door that stays up.** If a service is down, updating or not deployed yet, its
-  address shows a maintenance page. The other addresses keep working.
+  address shows a maintenance page. The other addresses keep working. That page is only for when
+  the router cannot reach the service at all: whatever the service answers itself, an error such as
+  "the ledger is unavailable, nothing was done" included, reaches the browser unchanged, so the
+  screen can say what happened.
 - **Certificates.** On a server, Let's Encrypt issues one certificate for the domain and every
   subdomain, and the router picks up each renewal by itself. A local install uses a local
   certificate authority instead ([user guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine)).
@@ -158,7 +161,7 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| One address shows "temporarily unavailable" or "Under Maintenance" | Its service is down, updating, or not deployed yet | `sudo docker ps` for that container, then its logs. For `app.` before the product exists, this is expected. |
+| One address shows "temporarily unavailable" or "Under Maintenance" | The router cannot reach its service: down, updating, not deployed yet, or too slow to answer (the service's own error answers are passed through, never replaced) | `sudo docker ps` for that container, then its logs. For `app.` before the product exists, this is expected. |
 | A name shows "This address isn't available" | No address is set up for that name (a typo, or a subdomain the router does not serve) | Use a served name. A new subdomain is a maintainer change. |
 | Certificate warning on every address (server) | Still on the start-up self-signed certificate: DNS not pointed yet, or issuance failed | Check the `A @` and `A *` records, then re-run `/install <env>`. The install prints the exact certbot command when it fails. |
 | Certificate warning on a local install | The local certificate authority is not trusted | [User guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine), step 3 |

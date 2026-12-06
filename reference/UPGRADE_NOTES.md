@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — An app's own error answer reaches the browser; module mail (Stage 40)
+
+- **Who:** an app (the product, Support, Cerberus or a registered module) that answers 502, 503 or
+  504 itself and counted on the router to show its maintenance page instead; and a registered module
+  that sends mail with settings of its own (`<KEY>_SMTP_*`, a file spool in production).
+- **What changed:** the router shows the maintenance page only when it cannot reach the app (the
+  name does not resolve, the connection is refused, it times out). Anything the app answers, its own
+  503 included, now reaches the browser with its body and `Content-Type`. A module with
+  `"mail": true` in its `platform.json` gets the platform's `EMAIL_*` block (Mailpit with the local CA
+  on this machine; on a server the direct mailbox, or its own mail-smtp login when `MAIL_SMTP_APPS`
+  names it).
+- **Do:** an app that wants the maintenance look while it starts up answers with a page of its own
+  (or lets the request fail to connect). A module that mails: add `"mail": true`, read `EMAIL_*` as
+  `Support/server/auth/mailer.js` does (with `EMAIL_TLS_CA_B64` as an extra CA for SMTP only), drop
+  its own SMTP settings and any production file spool, then `/install`.
+- **Check:** a JSON 503 from the app shows as JSON in the browser's network panel; on a local install
+  the module's setup mail arrives in Mailpit (`http://localhost:8025`).
+
 ## 2026-12-06 — The product signs in to its database as `product-app` (Stage 38c)
 
 - **Who:** product code that builds its own MongoDB connection string from `PRODUCT_DB_PASSWORD`,

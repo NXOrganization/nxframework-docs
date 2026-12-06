@@ -1832,7 +1832,8 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Prove the live app works | `/audit-end-to-end` | Drives the real site, fixes, reviews, deploys and re-verifies until clean |
 | Start a new module | `/new-module <name> app` or `headless` | Waits for your sign-off on `functionality.txt` first ([3.6](#_36-build-it-with-new-module)) |
 | Refresh the architecture diagram | `/update-arch` | Re-verifies every cross-module edge from source |
-| Finish this module's open handoffs | `/complete-handoffs` | Can run under `/loop` until the mailbox is clear |
+| Answer the handoffs waiting on you (or say "handle handoffs") | `/handle-handoffs [recipient …]` | Reads every thread addressed to this module (or, at the root, the whole workspace), decides each ask with reasons (asks you only for real decisions), does small work or plans larger work, writes the reply and its `INDEX.md` row |
+| Finish this module's open handoffs | `/complete-handoffs` | The threads you started. Can run under `/loop` until the mailbox is clear |
 
 **Other tools in the same panel:**
 
@@ -1973,7 +1974,9 @@ stays focused. When one module needs something from another (the Product needs a
 price, say), don't edit across folders from the wrong session. Post a **handoff**: a dated
 Markdown file in `_handoffs\` plus a row in `_handoffs\INDEX.md`
 (`_handoffs/README.md` has the format). The other module's session picks
-it up at its next start, and `/complete-handoffs` drives the threads you started to completion.
+it up at its next start with `/handle-handoffs` (or the words "handle handoffs"): it decides each ask,
+does or plans the work and posts the reply. `/complete-handoffs` drives the threads you started to
+completion.
 
 **Platform-wide changes** (a new module, a new configuration key, a new subdomain) go through
 `/new-module`, `/review-install`, `/install` and `/update-arch`, in that order.
@@ -2000,7 +2003,14 @@ Its database). A MongoDB module can also
 list collections that must never change (`"appendOnly"`): their rows are chained by hash so that a
 change is detected within the hour and reaches Support's security desk as a `ledger-integrity` alert; Support
 keeps each chain's anchors and prune records and lists them under **Chains**
-([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). A module that sends mail (a new tenant Owner's setup link, alerts) says `"mail": true`: its env
+file then gets the same `EMAIL_*` settings Support and the product get. On this machine that is
+always Mailpit, with the local certificate authority the module must trust for the mail
+connection (`EMAIL_TLS_CA_B64`), so a module can create tenants in a local install. On a server it
+is your mail provider, or the `mail-smtp` bridge with the module's own login when you add its key
+to `MAIL_SMTP_APPS` (only if nothing it mails can carry health or legal case content: the bridge
+has no BAA). Read it the way Support's mailer does
+(Its mail). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
