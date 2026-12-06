@@ -77,7 +77,8 @@ capitals, `NXFRAMEWORK` here):
 | `CRB_PRODUCT_INBOUND_SECRET`, `CRB_PRODUCT_OUTBOUND_SECRET` | The product's channel with Cerberus | `/use-framework` |
 | `NXS_PRODUCT__CERBERUS_*`, `NXS_CERBERUS__PRODUCT_*`, `NXS_CERBERUS__SUPPORT_*` | Signing keys between Cerberus, the product and Support | `/use-framework` |
 | `PRODUCT_CERBERUS_EVENTS_URL` | Where the product receives Cerberus's signed events (default `http://product-app:3000/api/accounting/events`) | leave empty |
-| `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The first console admin | `/use-framework` |
+| `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The first console admin (the first platform owner) | `/use-framework` |
+| `ADMIN_OWNERS` | More console admins: every platform owner is seeded (`"email,First,Last; …"`) | leave empty |
 
 Without the Stripe key, Cerberus runs but bills nothing; the install says so. Generated keys and
 how to rotate them: Installer/README.md.

@@ -871,7 +871,10 @@ page into a module.
 
 **The addresses:**
 
-- `ADMIN_USER`: the seeded admin of Support and Cerberus, and the Let's Encrypt contact;
+- `ADMIN_USER`: the first platform owner (seeded as an admin of Support, Cerberus, the product and
+  every module with a sign-in) and the Let's Encrypt contact;
+- `ADMIN_OWNERS` (optional): more platform owners, each exactly what `ADMIN_USER` is, as one quoted
+  value `"a@x.com,First,Last; b@y.com,First,Last"`;
 - `support@`: the From address and the catch-all mailbox;
 - the security officer: breach alerts.
 
@@ -1253,10 +1256,11 @@ are hard to misread (there is no I, L, O or U). Nobody types or chooses it, and 
 Quote it when you talk to support. Tenants that existed before tenant ids were added get one
 automatically, and nothing else about them changes. The full rule is knowledge/tenancy.md.
 
-The **system office** is the product's own operator. Its owner is the **platform owner**, the
-admin named by `ADMIN_USER` in `secrets.env`, shown as "Owner (platform owner)" in its users list.
-Nobody can change or remove that entry; to hand the ownership to someone else, change
-`ADMIN_USER`. Besides the owner, the system office can have **system admins**, who help each
+The **system office** is the product's own operator. Its owners are the **platform owners**: the
+admin named by `ADMIN_USER` in `secrets.env` and each one listed in `ADMIN_OWNERS`, each shown as
+"Owner (platform owner)" in its users list. Nobody can change or remove those entries; to hand an
+ownership to someone else, change `ADMIN_USER` or the `ADMIN_OWNERS` list (the old entry stays a
+system admin an owner may demote or remove). Besides the owners, the system office can have **system admins**, who help each
 tenant set itself up and support it afterwards:
 
 - After signing in, a system admin is asked **which tenant to work in**: the system office, or
@@ -1442,7 +1446,7 @@ Never build these yourself:
 | Money | push a billable event (charge, usage, subscription) to Cerberus; react to its signed money events | hold a Stripe key or move money in the product |
 | Email | the `EMAIL_*` settings the installer writes: the `mail-smtp` bridge with the product's own login when `MAIL_SMTP_APPS` lists `product` (only if nothing it mails can carry health or legal case content: the bridge has no BAA), else your own provider | talk to an email provider from code, or hard-code mail settings |
 | Files | the S3 port the scaffold wires | write user files to the container's disk |
-| Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy) | run a database of your own, or keep tenants apart only by a field |
+| Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy). It is a one-node replica set, so writes that must land together can use a transaction (`session.withTransaction`) | run a database of your own, or keep tenants apart only by a field |
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
 | Talking to another module | a **signed** request (`nx-hmac v2`, from `kits/service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
 
@@ -1973,7 +1977,9 @@ production stay as they are; set it to `active` when it is ready. Check the file
 installing: `node Installer/platform-modules.mjs --root . --check`. The format and the
 placeholders: knowledge/platform-registration.md.
 The same file gives the module its own database (`"database": "postgres"` or `"mongo"`, in its
-own stack), a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+own stack; a MongoDB is a one-node replica set, so the module can use transactions, and the
+installer adds that to the module's compose itself:
+Its database), a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections

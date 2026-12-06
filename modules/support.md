@@ -68,7 +68,8 @@ the install warns you to pin them in `secrets.env`, so do.
 
 | Key | What it does |
 |---|---|
-| `ADMIN_USER` | The first Support admin (also Cerberus's and the product's). Required |
+| `ADMIN_USER` | The first Support admin (also Cerberus's and the product's): the first platform owner. Required |
+| `ADMIN_OWNERS` | More platform owners: each is seeded as a Support admin and receives the admin alerts, like `ADMIN_USER` |
 | `SECURITY_OFFICER_EMAILS` | Who receives security alerts. Empty means the admins get them |
 | `SUPPORT_PII_KEY` | *Minted.* The key behind user pseudonyms. A new value stops new reports matching old ones, so keep it |
 | `SUPPORT_DB_PASSWORD`, `SUPPORT_DB_ROOT_PASSWORD` | *Minted.* Support's database |

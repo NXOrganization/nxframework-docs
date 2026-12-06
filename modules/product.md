@@ -26,7 +26,7 @@ there with sign-in, tenants, error reporting, storage and billing already wired 
 you never build these yourself:
 
 - **Sign-in** (full mode). Email plus a 6-digit code from an authenticator app, with a setup email
-  that carries the QR code. The platform owner is `ADMIN_USER`. On this machine the code is
+  that carries the QR code. The platform owners are `ADMIN_USER` and each `ADMIN_OWNERS` entry. On this machine the code is
   always `999999` (knowledge/sign-in.md).
 - **Tenants.** Every product is multi-tenant. A product for one organization simply has one
   tenant. Each tenant has its own database and its own id (like `1A2B3-CXY4Z`); the platform owner
@@ -41,7 +41,8 @@ you never build these yourself:
 - **Files in S3 storage**, in the product's own bucket (`product` by default). Locally that is
   SeaweedFS; on servers your provider's S3 ([user guide, 2.9](USER_GUIDE.md#_29-object-storage)).
   User files never go to the container's disk.
-- **Data** in `product-db`: one system database plus one database per tenant.
+- **Data** in `product-db`: one system database plus one database per tenant. It is a one-node
+  replica set (`rs0`), so the product can use transactions.
 - **Mail.** The installer writes the product's mail settings (`EMAIL_*`) into its env file: your
   own mail provider, or the platform's mail bridge if you add `product` to `MAIL_SMTP_APPS`. The
   bridge has no BAA, so use it only when nothing the product mails can carry health or legal case
@@ -67,7 +68,8 @@ as "not specified yet". The format and every option are in
 |---|---|
 | `PRODUCT_MODE` | `full` or `headless`. The router reads it to decide what the product's host serves |
 | `PRODUCT_SUBDOMAIN` | The product's host label (default `app`): `PUBLIC_BASE_URL` is `https://<label>.<domain>` |
-| `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The platform owner: the system office's admin |
+| `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The first platform owner: an owner of the system office |
+| `ADMIN_OWNERS` | More platform owners, each exactly what `ADMIN_USER` is: `"email,First,Last; email,First,Last"` |
 | `PRODUCT_DB_PASSWORD` | Minted. The database keeps the password it was created with, so pin it |
 | `PRODUCT_JWT_SECRET` | Minted. Signs sign-in sessions; pin it |
 | `PRODUCT_S3_BUCKET` | The bucket (default `product`) |
@@ -147,7 +149,8 @@ in effect a new module ([user guide, 3.11](USER_GUIDE.md#_311-changing-your-mind
 | `/install` lists the product as STALE or unpublished | The image is older than the folder, or was never published | `/make-it-so` in `Product`, then `/promote` for beta or production ([user guide, 5.2](USER_GUIDE.md#_52-installing-and-reconfiguring)) |
 | `999999` is refused | Not a local install, or you came in through a share | Use the authenticator code, or the share's own code |
 | No setup email on a server | The mailbox settings `EMAIL_*` are empty | Fill them in and run `/install reconfig product <env>` |
-| `product-db` refuses the app after a reinstall | `PRODUCT_DB_PASSWORD` changed, but the database keeps its first one | Put the original value back in `secrets.env` |
+| `product-db` refuses the app after a reinstall, or stays unhealthy | `PRODUCT_DB_PASSWORD` changed, but the database keeps its first one (its healthcheck signs in, so it never becomes healthy) | Put the original value back in `secrets.env` |
+| `product-db` stays unhealthy with the right password | The replica set is not a writable primary yet | `docker inspect --format '{{json .State.Health}}' product-db` shows what the healthcheck said |
 | A tenant can read but every save fails | Cerberus reports the tenant as locked for billing | Settle the account in Cerberus; the lock lifts when Cerberus says so |
 | The product's errors are not in Support | The desk opens on "Not handled"; production reports to beta's Support | Set the kind filter to **Handled**; look in beta's Support for production |
 | The browser at `app.` jumps to the landing page | Headless mode | Expected: only `/api/*` and `/health` are served |
