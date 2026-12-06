@@ -7,3 +7,4 @@
 - [Incident response: the first 72 hours](reference/INCIDENT_RESPONSE.md)
 - [Patching and vulnerability handling](reference/PATCHING.md)
 - [Sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md)
+- [Upgrade notes](reference/UPGRADE_NOTES.md)

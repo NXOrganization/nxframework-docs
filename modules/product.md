@@ -42,7 +42,10 @@ you never build these yourself:
   SeaweedFS; on servers your provider's S3 ([user guide, 2.9](USER_GUIDE.md#_29-object-storage)).
   User files never go to the container's disk.
 - **Data** in `product-db`: one system database plus one database per tenant. It is a one-node
-  replica set (`rs0`), so the product can use transactions.
+  replica set (`rs0`), so the product can use transactions. The product connects with `MONGO_URL`
+  only, as the user `product-app`, which may read, write and create or drop databases but cannot
+  manage users or the server. Neither database password is in the product's env file: both sit
+  in the stack's `.db.env`, which only the container start reads.
 - **Mail.** The installer writes the product's mail settings (`EMAIL_*`) into its env file: your
   own mail provider, or the platform's mail bridge if you add `product` to `MAIL_SMTP_APPS`. The
   bridge has no BAA, so use it only when nothing the product mails can carry health or legal case
@@ -71,14 +74,15 @@ as "not specified yet". The format and every option are in
 | `PRODUCT_ALIASES` | Optional extra host labels for the same container (e.g. `filing`), for a product with two faces. Each is served exactly like the main label. The product receives every host, main first, as `PRODUCT_HOSTS` (`app.<domain>,filing.<domain>`): pick the shell by `Host`, and accept each as the product's own origin. Mail links and `security.txt` keep the main label |
 | `ADMIN_USER`, `ADMIN_FIRST`, `ADMIN_LAST` | The first platform owner: an owner of the system office |
 | `ADMIN_OWNERS` | More platform owners, each exactly what `ADMIN_USER` is: `"email,First,Last; email,First,Last"` |
-| `PRODUCT_DB_PASSWORD` | Minted. The database keeps the password it was created with, so pin it |
+| `PRODUCT_DB_PASSWORD` | Minted. The root password of `product-db` (user `product`), for the installer's own steps; it never reaches the product. The database keeps the password it was created with, so pin it |
+| `PRODUCT_DB_APP_PASSWORD` | Minted. The password of `product-app`, the user `MONGO_URL` signs in as. Pin it too; a changed value is put back in step at the database's next start |
 | `PRODUCT_JWT_SECRET` | Minted. Signs sign-in sessions; pin it |
 | `PRODUCT_S3_BUCKET` | The bucket (default `product`) |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET` | Storage on beta and production (empty locally) |
 | `CRB_NXFRAMEWORK_STRIPE_KEY` and the other Stripe keys | Billing, held by Cerberus only ([user guide, 2.10](USER_GUIDE.md#_210-stripe-quickbooks-online-and-anthropic)) |
 | `PRODUCT_CONVERTER`, `PRODUCT_LLM` (and its `PRODUCT_LLM_*` keys) | `on` runs the documents-for-AI converter or the self-hosted model ([Documents for AI](kits/documents-for-ai.md), [LLM](kits/llm.md)) |
 | `RESET_ON_BOOT` | Danger, test environments only: `true` asks the product to wipe its data once on its next boot, if your product supports it |
-| `PRODUCT_<ANYTHING>` | Your own settings. Every `PRODUCT_*` key reaches the product unchanged |
+| `PRODUCT_<ANYTHING>` | Your own settings. Every `PRODUCT_*` key reaches the product unchanged, except the two database passwords |
 
 The signing keys between the product and Support or Cerberus (`NXS_PRODUCT__*`, `NXS_*__PRODUCT_*`,
 `CRB_PRODUCT_*`) are minted by the installer; leave them empty.
@@ -151,6 +155,8 @@ in effect a new module ([user guide, 3.11](USER_GUIDE.md#_311-changing-your-mind
 | `999999` is refused | Not a local install, or you came in through a share | Use the authenticator code, or the share's own code |
 | No setup email on a server | The mailbox settings `EMAIL_*` are empty | Fill them in and run `/install reconfig product <env>` |
 | `product-db` refuses the app after a reinstall, or stays unhealthy | `PRODUCT_DB_PASSWORD` changed, but the database keeps its first one (its healthcheck signs in, so it never becomes healthy) | Put the original value back in `secrets.env` |
+| The install stops: "The product keeps its data in MongoDB (product-db), but the volume … holds PostgreSQL" (or MariaDB) | `product-db-data` was left by another engine | Follow the steps in the message: export what it holds, then keep it aside under another name or remove it, and run the install again. Nothing is deleted for you |
+| Product code cannot reach its database after a framework update | It built its own connection string from `PRODUCT_DB_PASSWORD`, which no longer reaches the product (framework Stage 38c) | Use `MONGO_URL` ([upgrade notes](reference/UPGRADE_NOTES.md)) |
 | `product-db` stays unhealthy with the right password | The replica set is not a writable primary yet | `docker inspect --format '{{json .State.Health}}' product-db` shows what the healthcheck said |
 | A tenant can read but every save fails | Cerberus reports the tenant as locked for billing | Settle the account in Cerberus; the lock lifts when Cerberus says so |
 | The product's errors are not in Support | The desk opens on "Not handled"; production reports to beta's Support | Set the kind filter to **Handled**; look in beta's Support for production |

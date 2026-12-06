@@ -36,5 +36,17 @@ collections in its `platform.json` (`"appendOnly"`, MongoDB modules only). The s
 a row is **detected**, though not prevented: the module's own database user can still write. Rows
 that a retention rule must remove are replaced by stubs that keep the links, and only after the
 removal is recorded. The record of each check, and of each removal, is kept outside the module's
-database, in Support, so whoever can write the database cannot also rewrite the evidence (Support's
-side of this is still being built).
+database, in Support, so whoever can write the database cannot also rewrite the evidence.
+
+What you see in Support:
+
+- **Chains** (admins): each module's chains, with the last anchored row, the last check, and every
+  prune record (when, which rows, why).
+- **Messages**: a security alert `ledger-integrity` when a chain is broken, or when a module's head
+  went back or was rewritten; a high message when a chain's hourly check has been silent for 3 hours,
+  or when a prune was refused (rows can be pruned only after a check has anchored them).
+
+A `ledger-integrity` alert can mean someone changed the records: treat it as a possible security
+incident ([Incident response](reference/INCIDENT_RESPONSE.md)), not as a bug to clear. A restore of
+the module's database from an older backup raises it too (the head goes back): say so in the
+incident record when that is the cause.

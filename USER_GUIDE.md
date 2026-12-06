@@ -903,7 +903,8 @@ registry (`ghcr.io/<namespace>`), and a new project's registry is empty. So:
    system's messages is unavailable. The desk's other admin views: **Users** (add staff; **New
    authenticator** for someone who lost theirs, which signs them out and emails a new setup),
    **Fix jobs** (the autofix queue, read-only: approve or reject from the emailed links, or resend
-   them) and **Incidents** ([5.5](#_55-security-incidents)). Details:
+   them), **Incidents** ([5.5](#_55-security-incidents)) and **Chains** (each module's append-only
+   records: the last anchored row, the last hourly check, every prune). Details:
    [the Support guide](modules/support.md).
 
 ### 2.13 Changing things later
@@ -937,7 +938,10 @@ it by itself. `/framework-update` brings it in:
    - **you deleted it**: the framework changed a file you removed
 
    It also lists what it leaves alone: framework-only files, and your own `workspace.json`,
-   `TO_DO.md` and product folder. Nothing changes until you say **Apply**.
+   `TO_DO.md` and product folder. And it shows the **upgrade notes** the update brings
+   ([reference/UPGRADE_NOTES.md](reference/UPGRADE_NOTES.md)): a change your own code may have to
+   follow, such as a value the framework no longer gives your product. Nothing changes until you
+   say **Apply**.
 3. **The merge.** It is an ordinary git merge, so your edits stay. Claude resolves each
    conflict so that both changes survive (e.g. a module you registered goes into the
    framework's new list) and asks you when they really disagree. A new key in
@@ -947,7 +951,7 @@ it by itself. `/framework-update` brings it in:
    exactly as it was) or **Leave it staged**. On commit, `framework.base` moves to the new
    commit, so the next update starts from there. Changed shared commands are merge-installed
    into `~/.claude`, and it tells you whether to reinstall (`/install`) or rebuild images
-   (`/make-it-so`).
+   (`/make-it-so`). Its report repeats the upgrade notes, so you can do what they ask.
 
 **Your own changes to framework code.** Your project may change the modules that came with the
 framework (Installer, router, Support, Cerberus, mail, the kits), but each such change is one
@@ -1446,7 +1450,7 @@ Never build these yourself:
 | Money | push a billable event (charge, usage, subscription) to Cerberus; react to its signed money events | hold a Stripe key or move money in the product |
 | Email | the `EMAIL_*` settings the installer writes: the `mail-smtp` bridge with the product's own login when `MAIL_SMTP_APPS` lists `product` (only if nothing it mails can carry health or legal case content: the bridge has no BAA), else your own provider | talk to an email provider from code, or hard-code mail settings |
 | Files | the S3 port the scaffold wires | write user files to the container's disk |
-| Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file; the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy). It is a one-node replica set, so writes that must land together can use a transaction (`session.withTransaction`) | run a database of your own, or keep tenants apart only by a field |
+| Data | `product-db`, the MongoDB the installer runs beside the product: `MONGO_URL` and `DB_NAME` in its env file (`MONGO_URL` signs in as `product-app`, which can read, write, create and drop databases but cannot manage users or the server; no database password is in the env file); the system-wide data in `DB_NAME`, each tenant in its own database named by its site id (tenancy). It is a one-node replica set, so writes that must land together can use a transaction (`session.withTransaction`) | run a database of your own, keep tenants apart only by a field, or build a connection string from `PRODUCT_DB_PASSWORD` (it no longer reaches the product: [upgrade notes](reference/UPGRADE_NOTES.md)) |
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
 | Its addresses | `PRODUCT_HOSTS` in its env file: every host the product answers on, the main one (`PRODUCT_SUBDOMAIN`, `app.` by default) first, then each extra label in `PRODUCT_ALIASES`. A product with two faces on one container (a filing tool for some tenants, the whole application for others) picks its shell by the request's `Host` from that list and accepts each as its own origin. `PUBLIC_BASE_URL` stays the main host: links in emails use it | read the host from a header the browser can set (`X-Forwarded-Host`), or start a second container for the second face |
 | Talking to another module | a **signed** request (`nx-hmac v2`, from `kits/service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
@@ -1994,7 +1998,9 @@ install stops because the module's `<key>-db-data` volume holds another database
 remove it, and install again; the installer never deletes it:
 Its database). A MongoDB module can also
 list collections that must never change (`"appendOnly"`): their rows are chained by hash so that a
-change is detected ([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+change is detected within the hour and reaches Support's security desk as a `ledger-integrity` alert; Support
+keeps each chain's anchors and prune records and lists them under **Chains**
+([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
@@ -2689,7 +2695,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\Documentation\modules\` | One user guide per module: [router](modules/router.md), [Product](modules/product.md), [Support](modules/support.md), [Cerberus](modules/cerberus.md), [mail](modules/mail.md), [Storage](modules/storage.md), [Installer](modules/installer.md): what it does for you, what you set, everyday jobs, checks and fixes |
 | `<root>\Documentation\MAINTAINERS_GUIDE.md` | Changing the platform code itself: where each kind of change goes, the verification gate, the end-to-end test |
 | `<root>\Documentation\examples\` | Worked examples: [stores/](examples/stores/), a whole first project from spec to build plan ([3.5](#_35-example)) |
-| `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md), [the incident runbook](reference/INCIDENT_RESPONSE.md), [patching and vulnerability reports](reference/PATCHING.md), [the controls map for SOC 2 and ISO 27001](reference/CONTROLS_MAP.md) |
+| `<root>\Documentation\reference\` | Deep dives: [devsite commands](reference/DEVSITE_REFERENCE.md), [the fork playbook](reference/FORK_PLAYBOOK.md), [upgrade notes](reference/UPGRADE_NOTES.md) (framework changes your own code may have to follow; `/framework-update` shows them), [the Cloudflare checklist](reference/CLOUDFLARE_SETUP.md), [sharing a local install through a Cloudflare tunnel](reference/SHARE_TUNNEL.md), [the incident runbook](reference/INCIDENT_RESPONSE.md), [patching and vulnerability reports](reference/PATCHING.md), [the controls map for SOC 2 and ISO 27001](reference/CONTROLS_MAP.md) |
 | `<root>\Documentation\kits\` | The kits, for people building and running products: what each gives, how to turn it on, its settings and how to check it ([3.10](#_310-kits-optional-building-blocks)) |
 | `<root>\_handoffs\` | The cross-module mailbox (`INDEX.md`, `README.md`); empty in a new clone or fork |
 | `<root>\knowledge\` | The knowledge base: the rules every module follows, one file each (INDEX) |

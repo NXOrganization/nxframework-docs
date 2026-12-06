@@ -27,6 +27,7 @@
 - Reference
   - [Devsite commands](reference/DEVSITE_REFERENCE.md)
   - [Fork playbook](reference/FORK_PLAYBOOK.md)
+  - [Upgrade notes](reference/UPGRADE_NOTES.md)
   - [Cloudflare checklist](reference/CLOUDFLARE_SETUP.md)
   - [Sharing a local install](reference/SHARE_TUNNEL.md)
   - [Security incidents](reference/INCIDENT_RESPONSE.md)

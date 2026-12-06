@@ -32,6 +32,10 @@ errors.
   crash-loop or stop.
 - **Keeps the incident register** (the **Incidents** tab, admins only): each security incident,
   what it touched, and the legal notification clocks that run from it.
+- **Witnesses the modules' append-only records** (the **Chains** tab, admins only). A module that
+  declares records nobody may change posts each one's latest row every hour; Support keeps them, and
+  each sanctioned removal. A changed or rewound record raises a `ledger-integrity` security alert; a
+  check silent for 3 hours raises a high message.
 - **Proposes fixes (optional).** With autofix on, a runner on the server asks Claude to fix a
   recurring error in the module it came from, and emails you the change to approve or reject.
   Approved fixes are built and pushed as `:alpha` overnight.
@@ -54,6 +58,7 @@ A new user clicks **Email me a setup code (QR)** once to get the QR code for the
 | **API Keys** | admins | The keys the host services use. Revoke an old key here after a rotation |
 | **Users** | admins | Add a user (email, name, role **Staff** or **Admin**) or remove one. **New authenticator** replaces a user's authenticator: the old one stops working, the user is signed out everywhere, and a setup email with a new QR code goes to them |
 | **Incidents** | admins | The incident register ([below](#record-a-security-incident)) |
+| **Chains** | admins | Each module's append-only records: the last anchored row, when the hourly check last reported (**check MISSED** after 3 hours of silence), how many anchors are kept, and every prune record (when, which rows, why). Read-only; the modules write it, signed |
 | **Fix jobs** | admins | The autofix runner's jobs, most recently changed first: each one's state, what it is for (the error, its file and line, how many errors), the proposed change and the errors behind it. A proposed fix offers **Resend the approval email**; approving and rejecting stay in that email |
 | **Settings** | admins | Support's stored settings. **Reply webhooks** lists every service's `<SERVICE>_WEBHOOK_URL`, and which have none (so **Reply** to them fails). A URL must be http or https, with no user name or password, and not localhost or a loopback or link-local address. Credentials stay hidden until you click **Show** |
 
