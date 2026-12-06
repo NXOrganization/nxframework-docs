@@ -99,7 +99,8 @@ the security policy and operators (in the console).
 
 ### Step away from the console
 
-After 30 minutes without activity (`SESSION_IDLE_MINUTES`) the console **locks** instead of
+After 30 minutes without activity (15 when `workspace.json` `compliance` holds `cmia`;
+`SESSION_IDLE_MINUTES`, set by the install) the console **locks** instead of
 signing you out: the screen is covered, and the page under it keeps what you were doing. Enter
 your current authenticator code to carry on. **Lock** in the header locks it at once. Five
 wrong codes sign you out; the session still ends 12 hours after sign-in.
@@ -145,6 +146,14 @@ held, not billed, until you enter one; the next close bills it.
 Service markups lists only the provider services a product uses (its rate template carries the
 line) and names the rest. A product starts using Lob, Twilio or ElevenLabs by adding that line to
 its template; see provider-costs.
+
+**Which lines a product has.** The lines come from the project's file
+`Cerberus/rates.d/<entity>.json`, or from the built-in template when there is no file. That
+includes the product's own per-unit lines, such as a charge per filing, which the product reports
+as usage. Change the file, then publish Cerberus (`/make-it-so` in `Cerberus`). The format is in
+rates.d/README.md. If a file is malformed, Cerberus refuses to
+start and names each problem in its log and in Support. The file holds no prices: you enter them
+here.
 
 ### Price AI use
 

@@ -11,6 +11,11 @@ One small file (`nx-hmac.cjs`, no dependencies) copied into each module that cal
 another, with a drift test. Each pair of modules has its own secret, made by the install and kept;
 no key is shared by the whole platform.
 
+A call made for one tenant, or on behalf of a signed-in user, can carry the tenant and the user
+**inside the signature** (the signed context). The receiving side then knows which tenant and
+which person the call is for, and refuses the call if either was changed on the way. It never
+trusts a tenant or a user that arrives unsigned.
+
 ## Turning it on
 
 Nothing to do: `/new-module` adds it to every module that talks to another, and the install
@@ -19,4 +24,5 @@ creates the pair secrets.
 ## Checking it
 
 A call with a wrong signature, an old timestamp or a repeated one-time number is refused with
-the same plain "unauthorized"; the module's tests include the drift test.
+the same plain "unauthorized", and so is a call whose signed tenant or user was changed. The
+module's tests include the drift test.

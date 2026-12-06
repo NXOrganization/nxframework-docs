@@ -1480,6 +1480,30 @@ Each product is its own module: its own `CLAUDE.md`, session and `/make-it-so`. 
 each other only through a handoff ([§4.11](#_411-working-across-modules)) or an API, never by
 reaching into each other's folders.
 
+**A product that already exists elsewhere** (built before, or outside the framework) comes in with
+**`/import-product <source> <Folder>`** instead of `/new-module`. The source is a folder, an
+`owner/repo` or a git URL, and it is only read, never changed.
+
+1. **Plan.** It counts the source's history and drafts a **name map**: the old brand, domains,
+   image owner, header and setting prefixes, each with this project's name. Other names it finds
+   (a partner's domain, a feature's setting prefix) are listed but switched off until you switch
+   them on. It also names any settings file (`.env`, `app.env`, …) ever committed in the source:
+   its values come with the history, so rotate every secret it held.
+2. **Apply**, once you confirm the map. The whole history lands under `<Folder>/` (`git log` on
+   any file shows its old commits), the names are replaced inside the folder, a `platform.json`
+   is drafted with `status: converting` (alpha only), and `<Folder>` joins `workspace.json`
+   `modules`. Nothing else changes, and nothing is committed until you say so.
+3. **The conversion report**, `<Folder>/_my_stuff/CONVERSION_REPORT.md`: every knowledge rule,
+   met or a gap with file and line, and every call to Support, Cerberus, the legal pages, the
+   health route or the build identity that does not follow the platform's contract. Its last
+   section splits the work into steps, one session each.
+4. **The gate**, `/import-product gate <Folder>`: no gap and no old name left, the module's tests,
+   `/audit-api` and its flow on alpha pass, no framework file changed. Then the module becomes
+   `active` and installs on beta and production too. A rule the module is allowed to keep breaking
+   is not a gap once it is declared and approved: a row in the `## Declared deviations` table of
+   the module's `CLAUDE.md` (rule, what differs, why, and `<who>, <date>` in Approved;
+   `knowledge/module-structure.md`). A row nobody approved fails the gate.
+
 ### 3.9 The standard product UI
 
 Every full app follows one UI standard, kept at the root in `kits/ui_default/`:
@@ -1781,6 +1805,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Run the whole platform on this machine | `/install alpha --local-build` | Builds every image from your folders. Test data only |
 | Set or change where an environment runs | `/target <env> <provider>` | This machine (`local`), DigitalOcean, AWS, Azure, Google Cloud or a Linux box. Edits configuration; never installs |
 | Keep several sets of settings and choose one | `/use-secrets [<name> \| new <name> \| show <name> \| base]` | Profiles inside `secrets.env` (admins, security officers, targets…); takes effect on each environment's next `/install` ([4.10](#_410-environments-deploys-and-secrets)) |
+| Bring in a product that exists elsewhere, with its history | `/import-product <source> <Folder>` | Renames the old identity through a map you confirm, drafts its registration (`converting`), writes a conversion report; `gate <Folder>` later makes it `active` ([3.8](#_38-more-than-one-product)) |
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
@@ -1947,8 +1972,21 @@ A `converting` module runs on alpha only, so you can bring a product over while 
 production stay as they are; set it to `active` when it is ready. Check the files without
 installing: `node Installer/platform-modules.mjs --root . --check`. The format and the
 placeholders: knowledge/platform-registration.md.
-Router vhosts, landing cards, secrets and the Support rows from `platform.json` come in later
-framework updates; until then those parts are still registered the way the rule describes.
+The same file gives the module its own database (`"database": "postgres"` or `"mongo"`, in its
+own stack), a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
+product or another module (`"secrets"`). The installer writes all of it into the module's env
+file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
+as the product's: certificate, maintenance page while it is down, country block, legal pages), and
+`landing` its card on the landing page once it is `active`. Add a DNS record for each new host
+before the install, as for any platform name; the router needs no change. Change one module's
+settings without a full install: `/install reconfig <key>`. Its `support` key gives it its row in
+Support (its errors land there, its signed calls are accepted, and Support's dead-man polls its
+health unless `"monitor": false`), and `autofix` lets the autofix runner work on it (off unless
+`"enabled": true`; `protected` names paths it must never edit). devsite (`devsite list`) and the
+image check pick it up too, so registering a module changes no framework file: `/new-module`
+writes these files for you. A module that bills its tenants still adds its Cerberus side by hand
+for now (knowledge/platform-registration.md).
 
 ### 4.12 A second site day to day
 
@@ -2570,12 +2608,21 @@ screen**: email and the current authenticator code together. There are no passwo
 "trust this browser": each sign-in needs a code.
 
 **Stepping away locks the station; it does not sign you out.** After a stretch without activity
-(30 minutes: `SESSION_IDLE_MINUTES`, the Inbox's `APP_SESSION_IDLE_MINUTES`) the screen is
+(`SESSION_IDLE_MINUTES`, the Inbox's `APP_SESSION_IDLE_MINUTES`) the screen is
 covered by a lock and the page under it keeps what you were doing, a half-typed form included.
 Enter your **current authenticator code** to carry on (on a local install, `999999`). **Lock** in
 the header (Support, the Cerberus console; the Inbox's settings menu) locks it at once. Every
 module does this the same way, with the same screen and the same words: the timeout is one
 platform rule, not a per-module setting.
+
+**How long the stretch is depends on your compliance.** It is **30 minutes**, or **15 minutes**
+when `workspace.json` `compliance` holds `cmia` (California medical information; `/use-framework`
+asks for it). You do not set it per module: `/install` reads `compliance`, and every module with a
+sign-in (Support, the Cerberus console, the Inbox, the product and the modules you add) gets the
+same window. The install log says which one: `Idle lock: 15 min (compliance allows at most 15)`.
+To lock sooner, set a shorter `SESSION_IDLE_MINUTES` in `Installer/secrets.env` (whole minutes).
+A longer value than compliance allows is cut to the limit, with a warning. Adding or removing
+`cmia` takes effect at the next `/install`.
 
 - The server holds the lock: while locked, the session answers nothing but the unlock, so the
   cookie is useless to anyone at the desk.
@@ -2619,7 +2666,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\kits\docboard-kit\` | The documents of every record on one page and on the dashboard (labels, saved views, bulk edit), copied when an app declares `docboard` ([Documents](#documents)) |
 | `<root>\kits\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
-| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
+| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `import-product.mjs` (the engine of `/import-product`), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | `<root>\THIRD_PARTY_NOTICES.md` | Every third-party package, library, base image and font each image ships, with its licence; regenerate with `node Installer/third-party-notices.mjs` |

@@ -103,6 +103,7 @@ Run it from a Command Prompt, or double-click it to run `setup`.
 | `publish` | Both | Upload the sealed files and the untracked root files to GHCR |
 | `images` | Both | Pre-pull the `:alpha` app images |
 | `shortcuts` | Both | Recreate the desktop shortcuts |
+| `list` | Both | Show the images, packages and shortcuts this site covers (registered modules included) |
 | `help` | Both | Print this list |
 
 Every command ends with `Done - N warning(s)` (exit code `0`) or
@@ -312,7 +313,9 @@ local `docker compose up` is fast:
 `router support cerberus mail mail-inbox product`
 
 `mail-inbox` is the second image built from the `mail` folder. `product` exists only once
-the Product service has been built and pushed with `/make-it-so`.
+the Product service has been built and pushed with `/make-it-so`. A module that registers
+itself (a folder in `workspace.json` `modules` with a `platform.json`) adds its own image
+(`image`, else `key`) to this list and to the packages; `devsite list` shows the result.
 
 An image you do not have access to is reported as `WARN` and skipped.
 
@@ -325,7 +328,7 @@ when OneDrive manages it, and it overwrites only these shortcuts:
 
 | Shortcut | Opens |
 |---|---|
-| Cerberus, Installer, mail, Product, Router, Support | That module folder |
+| Cerberus, Installer, mail, Product, Router, Support, and each registered module | That module folder |
 | The workspace root's folder name | The whole workspace folder |
 | All Projects | `all-projects.code-workspace` — every module folder in one window |
 | Commands | `%USERPROFILE%\.claude\commands` |
@@ -348,9 +351,10 @@ module folders:
 | mail | Cloudflare mail (also builds `mail-inbox`) |
 | Product | The project's root service |
 
-The list is `SHORTCUTS` in `devsite.bat` (`name|folder` pairs). It names the desktop
-shortcuts and the folders of `all-projects.code-workspace`; a folder that does not exist
-is left out of both.
+The list is `SHORTCUTS` in `devsite.bat` (`name|folder` pairs), plus every module folder
+with a `platform.json` (knowledge/platform-registration.md),
+which devsite adds itself. It names the desktop shortcuts and the folders of
+`all-projects.code-workspace`; a folder that does not exist is left out of both.
 
 ---
 
