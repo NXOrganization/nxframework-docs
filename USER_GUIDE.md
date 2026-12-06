@@ -1985,15 +1985,24 @@ installing: `node Installer/platform-modules.mjs --root . --check`. The format a
 placeholders: knowledge/platform-registration.md.
 The same file gives the module its own database (`"database": "postgres"` or `"mongo"`, in its
 own stack; a MongoDB is a one-node replica set, so the module can use transactions, and the
-installer adds that to the module's compose itself:
-Its database), a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
+installer adds that to the module's compose itself. The module's app signs in to its MongoDB
+as its own application user, not as root: it can read, write, create and drop its databases
+(its tenants' too) but cannot manage users or the server, and the root password stays out of
+the app's env file, in a `.db.env` beside it that only the database container reads. If an
+install stops because the module's `<key>-db-data` volume holds another database engine's files
+(the module changed from MariaDB to MongoDB, say), export what you need from it, move it aside or
+remove it, and install again; the installer never deletes it:
+Its database). A MongoDB module can also
+list collections that must never change (`"appendOnly"`): their rows are chained by hash so that a
+change is detected ([Service calls](kits/service-calls.md#append-only-records-tamper-evidence)). The same file also gives the module a Redis cache (`"redis": true`), its secrets (ones you enter in `secrets.env`, and
 ones the installer generates and keeps) and its signed calls to and from Support, Cerberus, the
 product or another module (`"secrets"`). The installer writes all of it into the module's env
 file. Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the same protections
 as the product's: certificate, maintenance page while it is down, country block, legal pages), and
 `landing` its card on the landing page once it is `active`. Add a DNS record for each new host
 before the install, as for any platform name; the router needs no change. Change one module's
-settings without a full install: `/install reconfig <key>`. Its `support` key gives it its row in
+settings without a full install: `/install reconfig <key>` (for a MongoDB module installed before
+its application user existed, run one full `/install` first; reconfig says so). Its `support` key gives it its row in
 Support (its errors land there, its signed calls are accepted, and Support's dead-man polls its
 health unless `"monitor": false`), and `autofix` lets the autofix runner work on it (off unless
 `"enabled": true`; `protected` names paths it must never edit). devsite (`devsite list`) and the

@@ -26,3 +26,15 @@ creates the pair secrets.
 A call with a wrong signature, an old timestamp or a repeated one-time number is refused with
 the same plain "unauthorized", and so is a call whose signed tenant or user was changed. The
 module's tests include the drift test.
+
+## Append-only records (tamper evidence)
+
+A module that keeps a record nobody may change (an exchange log, an audit trail) lists those
+collections in its `platform.json` (`"appendOnly"`, MongoDB modules only). The service kit's
+`appendOnly.js` then links each row to the one before it with a hash, and checks the chain every hour
+(and walks all of it once a day). Changing or deleting an old row, cutting rows off the end, or hiding
+a row is **detected**, though not prevented: the module's own database user can still write. Rows
+that a retention rule must remove are replaced by stubs that keep the links, and only after the
+removal is recorded. The record of each check, and of each removal, is kept outside the module's
+database, in Support, so whoever can write the database cannot also rewrite the evidence (Support's
+side of this is still being built).
