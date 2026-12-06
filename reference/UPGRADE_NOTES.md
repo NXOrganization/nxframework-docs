@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — One way to handle a half-made tenant
+
+- **Who:** every module with `cerberusEntity.tenants: true` (its `createSite` for the kit's
+  `mountPlatformTenants`).
+- **What changed:** `knowledge/platform-registration.md` (*Its Cerberus entity*) now names one way to
+  handle a creation that stopped part way. Before, each module chose its own.
+  - `createSite` writes the `requestId` on the tenant at its first write and marks the tenant
+    complete at its last.
+  - Called again with the same `requestId` (the kit allows that once the claim's 5-minute lease has
+    passed), it returns that request's complete tenant, or removes an incomplete one and makes it
+    again.
+  - Remains of another request, or of none, are refused with `Refusal(409, 'incomplete_tenant')` and
+    left for an operator.
+- **Do:** check each such module's `createSite`. A module that refuses its own request's remains with
+  409 must instead clear them and make the tenant again.
+- **Check:** a module test that stops `createSite` part way, then calls it again with the same
+  `requestId`, ends with one whole tenant.
+
 ## 2026-12-06 — Every MongoDB's cache is capped; size each host (Stage 41)
 
 - **Who:** every project. It matters most to one with several MongoDBs on one host (the product's
