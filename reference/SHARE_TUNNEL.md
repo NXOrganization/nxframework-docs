@@ -62,6 +62,45 @@ runs as a container in the same Docker engine as the platform (inside WSL on Win
 `share stop <module>` removes that container, forgets the address and recreates the module without
 it; `share stop` alone does it for every share. `share status` lists what is shared.
 
+Any module the install runs with a host of its own can be shared: `product`, `support`,
+`cerberus`, and each **registered module** by its `key` (`/share ledger`; it tunnels to the host
+its landing card uses, else its first subdomain).
+
+## Sharing the landing page (several products)
+
+A quick tunnel serves **one host**. A project with one product shares that product; a project
+with several shares its **landing page** and the products the page should lead to:
+
+```powershell
+.\deploy.ps1 share site product ledger   # the page, plus product and ledger (each its own link + code)
+.\deploy.ps1 share crm                   # later: add crm; its card on the shared page links to it
+.\deploy.ps1 share stop ledger           # take ledger off; its card says "Not shared right now"
+.\deploy.ps1 share stop site             # end the page; the product shares keep running
+```
+
+With Claude: `/share site product ledger`, `/share crm`, `/share stop ledger`, `/share stop site`.
+
+```
+ remote browser ──▶ <words>.trycloudflare.com ──▶ share-site ──▶ router-app (Host: <slug>.localhost) ── the landing page
+        │                                                          reads /shared/share-links.js
+        └── clicks "Sign in" on a card ──▶ <other words>.trycloudflare.com ──▶ share-ledger ──▶ router-app ──▶ ledger-app
+```
+
+- `share-site` forwards to the apex (`<slug>.localhost`). The page has no sign-in, so the site
+  share has **no code**; each product shared with it has its own code, printed beside its link.
+- On every share start and stop, `share.sh` rewrites `share-links.js` in the router's `modules`
+  folder (mounted read-only into the router, served at `/shared/share-links.js`, never cached):
+  the page's share address and the address of each module shared right now, by module key. Only
+  public tunnel addresses go in it, never a code.
+- The page uses those links **only when it was opened through the site share**. There, a card
+  whose product is shared links to its share; one that is not says "Not shared right now"; the
+  Request access form is hidden (its backend accepts only the real apex address). Opened on your
+  machine, the page is unchanged.
+- Changes show at the visitor's next page load: no restart of the router or the products.
+- The links file is served by the router image from this version on. With an older router image
+  the share still starts, the tool warns, and the cards keep their local (dead) links until a
+  newer router image is installed (`/framework-update`, `/make-it-so router`, `/install`).
+
 ## An example tunnel
 
 Take a project named **Acme** (slug `acme`), installed locally, whose product is at
@@ -202,12 +241,13 @@ How the code behaves:
 ## Stopping a share
 
 ```powershell
-.\deploy.ps1 share stop product       # stops one share (product, support or cerberus)
+.\deploy.ps1 share stop product       # stops one share (site, product, support, cerberus or a module key)
 .\deploy.ps1 share stop               # stops every share
 .\deploy.ps1 share status             # what is shared right now
 ```
 
-With Claude: `/share stop` (product), `/share stop support`, `/share stop all`, `/share status`.
+With Claude: `/share stop` (product), `/share stop support`, `/share stop site`, `/share stop all`,
+`/share status`.
 
 A share also ends when its container stops: a reboot, a WSL or Docker restart, or `wipe.sh`. It
 never restarts on its own, so a forgotten share does not come back after a reboot. The next
@@ -218,7 +258,7 @@ never restarts on its own, so a forgotten share does not come back after a reboo
 - **Can:** sign in with the share's code and use the shared module like a local user.
 - **Cannot:** open links to the other subdomains (Support, the Cerberus console, the object
   store's file links), because those point at `*.localhost`. Share those modules too if needed;
-  each gets its own address.
+  each gets its own address. (On a shared landing page, the product cards follow the shares.)
 - **Shares one rate limit.** Everyone using a share reaches the app from the tunnel's address,
   so they share the sign-in attempt limits and lockout. A few people at once is fine; many failed
   sign-ins lock out all of them for a while.

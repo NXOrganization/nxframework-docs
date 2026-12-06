@@ -1820,7 +1820,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
-| Show a local install to someone elsewhere | `/share [product [<label>]\|support\|cerberus]` · `/share stop [<module>\|all]` · `/share status` | Local target only. Shows a Cloudflare link and the share's sign-in code (typed in place of the authenticator code); product by default, or one of its extra hosts with `/share product <label>`. Test data only ([Sharing a local install](#sharing-a-local-install)) |
+| Show a local install to someone elsewhere | `/share [product [<label>]\|support\|cerberus\|<module key>]` · `/share site [<module> …]` · `/share stop [site\|<module>\|all]` · `/share status` | Local target only. Shows a Cloudflare link and the share's sign-in code (typed in place of the authenticator code); product by default, one of its extra hosts with `/share product <label>`, or another product by its module key. With several products, `/share site …` shares the landing page and the products you pick, each card linking to its share. Test data only ([Sharing a local install](#sharing-a-local-install)) |
 | Sweep a whole module for bugs | `/audit-codebase` | Multi-agent; each finding verified by a skeptic, then fixed. Writes an HTML report to the module's `_my_stuff` |
 | Check every inbound endpoint | `/audit-api` | Validation, sanitization and rate limiting per endpoint, with a matrix report |
 | Check database indexes | `/audit-db` | Report only |
@@ -2165,8 +2165,8 @@ CA) inside Docker, then tells the product to trust the tunnel's address.
 running, and this machine can make outgoing connections to Cloudflare (port 443, and 7844 UDP or
 TCP; home networks allow it, some corporate ones do not).
 
-1. **Start it:** ask Claude for **`/share`** (the product; or `/share support`, `/share cerberus`;
-   add `alpha` if alpha is not your `DEPLOY_ENV`), or run `.\deploy.ps1 share product` from
+1. **Start it:** ask Claude for **`/share`** (the product; or `/share support`, `/share cerberus`,
+   or another product by its module key, e.g. `/share ledger`; add `alpha` if alpha is not your `DEPLOY_ENV`), or run `.\deploy.ps1 share product` from
    `Installer\`. It prints a link like
    `https://<random-words>.trycloudflare.com` and a **sign-in code for this share** (6 digits).
    Running it again shows the same link and code.
@@ -2175,10 +2175,21 @@ TCP; home networks allow it, some corporate ones do not).
    share's code, in the place of the authenticator code: a remote person cannot set up an
    authenticator, because the set-up email stays in Mailpit on your machine. Send the link and
    the code by two different channels if you can.
-3. **Stop it** when you are done: `/share stop` (the product; `/share stop support`, or
+3. **Stop it** when you are done: `/share stop` (the product; `/share stop support`, `/share stop site`, or
    `/share stop all` for every share), or `.\deploy.ps1 share stop [<module>]`. `/share status`
    (`.\deploy.ps1 share status`) lists what is shared, with each code. A reboot or a Docker restart also ends a share, and the next
    one gets a new link and a new code.
+
+**Several products: share the landing page.** A link opens one host, so a project with more than
+one product shares its landing page and the products it should lead to:
+**`/share site product ledger`** (`.\deploy.ps1 share site product ledger`). It prints the page's
+link (no sign-in, no code) and, for each product, its own link and code. On the shared page, each
+shared product's **Sign in** goes to its share; a product you did not share shows "Not shared
+right now", and Request access is hidden. Change the page whenever you like: `/share crm` adds a
+product (its card links to it at once), `/share stop ledger` takes one off; visitors see it at
+their next page load. `/share stop site` ends the page and leaves the product shares running;
+`/share stop all` ends everything. The page's links need a router image from this version on:
+with an older one, the tool says so and the cards keep their local links.
 
 What to know:
 
@@ -2189,7 +2200,8 @@ What to know:
 - **Test data only.** Anyone with the link reaches the sign-in page.
 - **One module per link.** Links to the other subdomains (Support, the Cerberus console, the
   object store) point at `*.localhost` and do not open remotely; share that module too if
-  needed. Links inside emails point at the local names as well.
+  needed (the shared landing page's product cards are the exception: they follow the shares,
+  above). Links inside emails point at the local names as well.
 - **One rate-limit bucket.** Everyone using a share arrives from the tunnel's address, so they
   share the per-address sign-in limits and lockout.
 - **How it stays safe:** the module accepts the share's exact address as its own origin, and
