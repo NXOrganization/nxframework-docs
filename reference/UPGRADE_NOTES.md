@@ -9,6 +9,22 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — Who owns what is declared: provenance (Stage 44)
+
+- **Who:** every project.
+- **What changed:** the framework ships `provenance.json` (its owner's declaration: what is ours,
+  what is someone else's, with author, licence and source) and `PROVENANCE.md`, generated from it.
+  `node Installer/third-party-notices.mjs --check` now also fails on an empty owner, a vendored
+  folder, image or font declared nowhere, or a declared licence that differs from the one found.
+  Images no longer count as ours by file name (`logo.png`, `favicon.*`, `icon-*.svg`) once
+  `provenance.json` exists. Rule: `knowledge/provenance.md`.
+- **Do:** create `provenance.project.json` at the root: `{ "owner": "<your legal entity>", "asOf":
+  "<today>", "ours": [], "notOurs": [] }`. Run `node Installer/third-party-notices.mjs` and read its
+  `provenance:` lines: each one is an image, font or vendored folder of your own modules to declare
+  (`ours` for yours, `notOurs` for someone else's). Never edit `provenance.json`.
+- **Check:** `node Installer/third-party-notices.mjs --check` exits 0 and says every vendored folder,
+  font and image is declared.
+
 ## 2026-12-06 — The product names its tenant (Stage 42, 42b)
 
 - **Who:** a product or module whose people say something other than "tenant" (site, practice,

@@ -856,6 +856,14 @@ page into a module.
   they are current. Commit them with the change: the SBOM of an image is the file at the commit
   its `git-<sha>` tag names.
   - Read its **Needs review** list before launch.
+- **Who owns what:** `PROVENANCE.md` (written by the same tool) states who owns the framework's
+  work and the project's, and lists everything that is someone else's: vendored code, fonts, and
+  derived work such as the snippets kit's espanso port. The framework's part comes from
+  `provenance.json` and is never edited in a project. Yours is `provenance.project.json`, which
+  `/use-framework` creates with your legal entity as owner. When a buyer or reviewer asks where the
+  code, images or fonts came from, the answer is there, and Claude reads it instead of asking you.
+  Every image, font or vendored folder you add gets an entry (`/new-module` and `/import-product`
+  add theirs); `--check` fails on one declared nowhere (knowledge/provenance.md).
   - The document converter (`kits/mcp-kit/converter`, used only by modules that declare `mcp` in
     `documents:`) ships PyMuPDF. PyMuPDF is AGPL-3.0 unless you buy a commercial licence from
     Artifex.
@@ -2837,6 +2845,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `import-product.mjs` (the engine of `/import-product`), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
+| `<root>\PROVENANCE.md` | Who owns what: the framework's owner and the project's, and everything that is someone else's (generated from `provenance.json` and `provenance.project.json`) |
 | `<root>\THIRD_PARTY_NOTICES.md` | Every third-party package, library, base image and font each image ships, with its licence; regenerate with `node Installer/third-party-notices.mjs` |
 | `<root>\sbom\` | One SBOM per image (`<image>.cdx.json`, CycloneDX 1.5), written by the same command |
 | `<root>\<Module>\CLAUDE.md` | That module's rules for Claude |

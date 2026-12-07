@@ -134,6 +134,7 @@ the only thing shared out of band, and every message that mentions it says so.
 | A command or skill | `claude_commands/` or `claude_skills/` | backward-compatible (§4); no project's or organisation's names in it |
 | A legal document's text or a new document | `router/legal/<name>.md` + its `documents` entry in `legal.json` (placeholders `{{NAME}}` … `{{DOMAIN}}`, never a literal identity; `<!-- if <flag> -->` blocks) | `node router/legal-build/build.mjs router/legal <tmp>` must pass; in the framework the documents are templates every project starts from, so keep brackets for owner-only values |
 | A login page or a page footer | `data-legal-links="login"` / `"landing"` + `/legal/legal-links.js` | never copy a legal page into a module or serve anything under `/legal/` (the router answers first); a site the router does not front reads `https://<root>/legal/index.json` (as mail patch 0015 does) |
+| A new image, font or vendored folder, or code adapted from someone else's | `provenance.json` (framework) or `provenance.project.json` (project) | an entry: `ours` (`path`, `what`) or `notOurs` (`path`, `name`, `author`, `licence`, `kind`, `source`, `notes`), then `node Installer/third-party-notices.mjs` rewrites `PROVENANCE.md` (`knowledge/provenance.md`) |
 | A new dependency, vendored library, base image or font | the module | regenerate `THIRD_PARTY_NOTICES.md` and `sbom/` (`node Installer/third-party-notices.mjs`), read its **Needs review** list and commit both; a licence the lockfile lacks goes into `Installer/third-party-licences.json` with its source |
 | Behaviour or a public API in a module | the code | the module's `_my_stuff/generated_docs` in the same change (each module's `CLAUDE.md` says so) |
 | A decision | an ADR in the module's `_my_stuff/generated_docs/adr/` | say what it replaces, in the ADR itself |
@@ -213,7 +214,8 @@ Run all of it before calling a change done.
 - **Legal pages:** `node --test "router/legal-build/test/*.test.mjs"` (the renderer, `legal-links.js`, and a
   build of the shipped `router/legal/`), plus `node --test` in `router/mailer` (the landing page).
 - **Third-party notices and SBOMs:** `node Installer/third-party-notices.mjs --check` must exit 0 (it
-  covers `THIRD_PARTY_NOTICES.md` and every `sbom/*.cdx.json`); read any new **Needs review** item.
+  covers `THIRD_PARTY_NOTICES.md`, every `sbom/*.cdx.json` and `PROVENANCE.md`, and fails on an
+  empty owner or a vendored folder, image or font declared nowhere); read any new **Needs review** item.
 - **Imaging** (when `imaging/` changed): `npm test` in it (the service, the client, service auth, the
   `nx-hmac.cjs` drift, the catch lint), then `npm run test:pg` (the Postgres parity suite on a throwaway
   `mdtest-imaging-pg` from the cached `postgres:16-alpine`; it refuses if that container exists).
