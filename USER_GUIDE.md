@@ -1073,6 +1073,7 @@ name · shortcode · purpose
 | `documents` | `none` · `pdf` · `docx` · `video` · `combine` · `mcp` · `docboard` (any combination) | **apps only**: which document tools the app gets: PDF viewing and form filling, Word documents, a video viewer ([Documents](#documents)) |
 | `companion` | `none`, or the other module and its endpoints | a full app paired with a headless service it calls |
 | `languages` | e.g. `en, pt` | the UI languages; list a public portal's separately if they differ |
+| `tenant` | `<one> / <many>`, e.g. `site / sites` | what your people call a tenant (default `tenant / tenants`). Every screen, email and help page uses your word, and Cerberus's console does too for a registered module; the code, its routes and its data keep "tenant" ([Tenant ids and the system office](#tenant-ids-and-the-system-office)) |
 
 #### desk or sidebar
 
@@ -1260,6 +1261,13 @@ many, and so does the system office. It looks like `1A2B3-CXY4Z`: ten letters an
 are hard to misread (there is no I, L, O or U). Nobody types or chooses it, and it never changes.
 Quote it when you talk to support. Tenants that existed before tenant ids were added get one
 automatically, and nothing else about them changes. The full rule is knowledge/tenancy.md.
+
+**Your word for a tenant.** If your people say "site", "practice" or "clinic", put
+`tenant: site / sites` in the spec's header. Every word a person reads then uses it: the menus,
+the settings, the emails, the help, "Switch site", the "Site id" label. The code, the web
+addresses and the data still say tenant, so nothing about how tenants work changes. A registered
+module writes the same words in its `platform.json` (`tenantNoun`), and Cerberus's *Module
+tenants* page uses them. The words below say tenant; read your own.
 
 The **system office** is the product's own operator. Its owners are the **platform owners**: the
 admin named by `ADMIN_USER` in `secrets.env` and each one listed in `ADMIN_OWNERS`, each shown as

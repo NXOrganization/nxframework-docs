@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-06 — The product names its tenant (Stage 42)
+
+- **Who:** a product or module whose people say something other than "tenant" (site, practice,
+  clinic). Everyone else: nothing to do; the words stay tenant / tenants.
+- **What changed:**
+  - The spec may have a header line `tenant: <one> / <many>` (`knowledge/tenancy.md`, *What a
+    tenant is called*). Every word a person reads follows it; code, routes and data keep "tenant".
+  - A registered module may declare `"tenantNoun": { "one": "site", "many": "sites" }` in its
+    `platform.json`. install.bat sends it to Cerberus, whose *Module tenants* page then uses it.
+  - The Assist kit (`kits/ui_default/cc-assist.js`) takes `configure({ tenantNoun: { one, many } })`,
+    and `validateCompose` takes the noun as a third argument (optional).
+- **Do:** if your product uses another word, add the `tenant:` line to its spec and the
+  `tenantNoun` key to its `platform.json`. **Rebuild and install Cerberus before** installing a
+  module that declares `tenantNoun`: an older Cerberus refuses the unknown field, and the
+  install's entity registration for that module ends with a warning.
+- **Check:** Cerberus's console, *Module tenants*, with that module chosen, says "Site id" and
+  "Create a site".
+
 ## 2026-12-06 — One way to handle a half-made tenant
 
 - **Who:** every module with `cerberusEntity.tenants: true` (its `createSite` for the kit's
