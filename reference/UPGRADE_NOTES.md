@@ -9,7 +9,7 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
-## 2026-12-06 — The product names its tenant (Stage 42)
+## 2026-12-06 — The product names its tenant (Stage 42, 42b)
 
 - **Who:** a product or module whose people say something other than "tenant" (site, practice,
   clinic). Everyone else: nothing to do; the words stay tenant / tenants.
@@ -18,12 +18,15 @@ check it.
     tenant is called*). Every word a person reads follows it; code, routes and data keep "tenant".
   - A registered module may declare `"tenantNoun": { "one": "site", "many": "sites" }` in its
     `platform.json`. install.bat sends it to Cerberus, whose *Module tenants* page then uses it.
+  - Stage 42b: the product's own `platform.json` takes `tenantNoun` too. install.bat now always
+    sends the word (empty when none, which clears it); a Cerberus older than Stage 42 gets the call
+    again without it, with a warning. Cerberus's API keys form, Apps page and per-tenant rates
+    use it as well. A word with an apostrophe (`doctor's office`) now installs.
   - The Assist kit (`kits/ui_default/cc-assist.js`) takes `configure({ tenantNoun: { one, many } })`,
     and `validateCompose` takes the noun as a third argument (optional).
 - **Do:** if your product uses another word, add the `tenant:` line to its spec and the
-  `tenantNoun` key to its `platform.json`. **Rebuild and install Cerberus before** installing a
-  module that declares `tenantNoun`: an older Cerberus refuses the unknown field, and the
-  install's entity registration for that module ends with a warning.
+  `tenantNoun` key to its `platform.json`. **Rebuild and install Cerberus** to see it: an older
+  Cerberus still registers the product or module, without the word, and the install warns.
 - **Check:** Cerberus's console, *Module tenants*, with that module chosen, says "Site id" and
   "Create a site".
 

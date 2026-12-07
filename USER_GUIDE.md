@@ -1265,9 +1265,9 @@ automatically, and nothing else about them changes. The full rule is knowledge/t
 **Your word for a tenant.** If your people say "site", "practice" or "clinic", put
 `tenant: site / sites` in the spec's header. Every word a person reads then uses it: the menus,
 the settings, the emails, the help, "Switch site", the "Site id" label. The code, the web
-addresses and the data still say tenant, so nothing about how tenants work changes. A registered
-module writes the same words in its `platform.json` (`tenantNoun`), and Cerberus's *Module
-tenants* page uses them. The words below say tenant; read your own.
+addresses and the data still say tenant, so nothing about how tenants work changes. The product
+and each registered module write the same words in their `platform.json` (`tenantNoun`), and
+Cerberus's console uses them for that product's tenants. The words below say tenant; read your own.
 
 The **system office** is the product's own operator. Its owners are the **platform owners**: the
 admin named by `ADMIN_USER` in `secrets.env` and each one listed in `ADMIN_OWNERS`, each shown as
