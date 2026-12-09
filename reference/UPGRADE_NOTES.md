@@ -67,6 +67,13 @@ check it.
   `mail/compose.yml`, `router/compose.local.yaml`) now names its containers `<slug>-…-dev`.
 - **Check:** `docker ps --format '{{.Names}}'` lists only `<slug>-…` names for the platform, and
   `bash Installer/test/container-names.test.sh` passes.
+- **Fixed the same day: the router's old containers were not removed.** The first version of this
+  change left the bare-named router stack running, so the new `<slug>-router-app` could not bind
+  80/443 (`Bind for 127.0.0.1:80 failed: port is already allocated`, then `[blocker] Router is DOWN`)
+  and every subdomain answered from the old stack, or nothing did. Taking the fix with
+  `/framework-update` is enough for an install that has not run yet. If your router is already down
+  after an install, remove the old containers (their volumes stay), then `/install` again:
+  `sudo docker rm -f router-app router-mail router-certbot-1 router-cert-init-1`.
 
 ## 2026-12-09 — Kit copies no longer need a provenance entry
 
