@@ -939,7 +939,9 @@ it by itself. `/framework-update` brings it in.
 > - `/commit-session` keeps both: it merges them into `main`.
 > - **`/abandon-session` throws both away.** The update is lost with your work. The shared commands
 >   it already installed into `~/.claude` stay at the newer version, while your project goes back to
->   the older framework.
+>   the older framework. As a safety net, `/abandon-session` stops when the branch holds an
+>   update. It lists the update and asks, and deletes nothing unless you choose **Abandon anyway**.
+>   It also refuses while an update is applied but not yet committed or aborted.
 >
 > So, before you run it:
 >
@@ -1843,7 +1845,8 @@ as it is written down.
    running.
 8. **Keep or discard.** `/commit-session` commits, pushes, merges the session branch into `main`,
    pushes and prunes the branch. `/abandon-session` deletes the branch locally and on origin
-   without merging; it is hard to reverse and never touches `main`.
+   without merging; it is hard to reverse and never touches `main`. If the branch holds a framework
+   update, it stops and asks first ([2.14](#_214-framework-updates)).
 
 **Deploying and merging are separate on purpose.** `/make-it-so` ships whatever the session
 branch holds to `:alpha`, so you can try it on a server before it reaches `main`. `:alpha` is
@@ -1862,7 +1865,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | You want to… | Run | Notes |
 |---|---|---|
 | Keep the session's work | `/commit-session` | Commit, push, merge to `main`, prune the branch |
-| Throw the session's work away | `/abandon-session` | Hard to reverse. Never touches `main` |
+| Throw the session's work away | `/abandon-session` | Hard to reverse. Never touches `main`. Stops and asks when the branch holds a framework update |
 | Put the current code on alpha | `/make-it-so` | One module. Confirm the stamp afterwards |
 | Move a tested version to beta or production | `/promote <module\|all> beta\|prod` | Same image, nothing rebuilt; asks before moving. `--from git-<sha>` rolls back |
 | Run the whole platform on this machine | `/install alpha --local-build` | Builds every image from your folders. Test data only |
