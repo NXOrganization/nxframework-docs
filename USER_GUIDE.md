@@ -863,7 +863,8 @@ page into a module.
   `/use-framework` creates with your legal entity as owner. When a buyer or reviewer asks where the
   code, images or fonts came from, the answer is there, and Claude reads it instead of asking you.
   Every image, font or vendored folder you add gets an entry (`/new-module` and `/import-product`
-  add theirs); `--check` fails on one declared nowhere (knowledge/provenance.md).
+  add theirs). Kit parts a module copies unchanged need none: the tool recognises them by content
+  and lists them under the kit's entry. `--check` fails on anything declared nowhere (knowledge/provenance.md).
   - The document converter (`kits/mcp-kit/converter`, used only by modules that declare `mcp` in
     `documents:`) ships PyMuPDF. PyMuPDF is AGPL-3.0 unless you buy a commercial licence from
     Artifex.

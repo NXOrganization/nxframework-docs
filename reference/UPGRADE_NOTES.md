@@ -9,6 +9,18 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — Kit copies no longer need a provenance entry
+
+- **Who:** a project whose notices `--check` fails on provenance (Stage 44), especially on kit parts its modules copied
+  (PDF.js, the docx-editor, the document fonts).
+- **What changed:** `third-party-notices.mjs` finds a byte-for-byte copy of someone else's declared work by content and
+  covers it with that entry; `PROVENANCE.md` lists it under *Copies of declared work*. Its messages now name
+  `provenance.project.json` in a project.
+- **Do:** after `/framework-update`, run `node Installer/third-party-notices.mjs` and declare only what its
+  `provenance:` lines still list (your own images and fonts, and your own vendored code) in `provenance.project.json`.
+  Remove any entry you added for an unchanged kit copy, if you like: it is no longer needed.
+- **Check:** `node Installer/third-party-notices.mjs --check` exits 0.
+
 ## 2026-12-09 — Re-copy the notes kit and nx-hmac; a per-module body limit; unguessable key ids
 
 - **Who:** a module that copies `kits/record-kits/notes/server/` or `kits/service-kit/nx-hmac.cjs`;
