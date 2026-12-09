@@ -930,7 +930,30 @@ registry (`ghcr.io/<namespace>`), and a new project's registry is empty. So:
 ### 2.14 Framework updates
 
 Your project is a copy of the framework, so a fix made in the framework later does not reach
-it by itself. `/framework-update` brings it in:
+it by itself. `/framework-update` brings it in.
+
+> **⚠ Update only on top of work you will keep.** `/framework-update` commits the update **on
+> your current branch**, after whatever is already committed there. From then on, your work and
+> the update travel together:
+>
+> - `/commit-session` keeps both: it merges them into `main`.
+> - **`/abandon-session` throws both away.** The update is lost with your work. The shared commands
+>   it already installed into `~/.claude` stay at the newer version, while your project goes back to
+>   the older framework.
+>
+> So, before you run it:
+>
+> - **Finish what is in progress first.** If you are trying something you may drop, do not update
+>   now. Either keep it with `/commit-session` or drop it with `/abandon-session`, then run
+>   `/framework-update` in a fresh session with nothing of yours in progress.
+> - **Never commit an experiment just to get past** "Commit or set aside your changes first". That
+>   message asks for work you are keeping, not for a commit of any kind.
+> - **Right after the update, run `/commit-session`**, before starting other work, so the update is
+>   on `main` and no later abandon can take it with it.
+>
+> If an update was lost with an abandoned session, run `/framework-update` again. `framework.base`
+> went back with the branch, so the same changes are offered again, and the commands already in
+> `~/.claude` are found unchanged.
 
 1. **Where it starts.** `workspace.json` `framework` records the framework repository
    (`source`) and the framework commit your project matches (`base`). `clone.bat` / `clone.sh`
@@ -981,8 +1004,9 @@ keep track of them:
   or is about to change code to answer one, it tells you that framework code may change, and
   decides the kind with you first.
 
-Run it on a clean working tree (commit first with `/commit-session`), then push the result the
-same way, so every development site gets it. You need read access to the framework repository
+Run it on a clean working tree, with nothing in progress that you might abandon (see the warning
+at the top of this section), then run `/commit-session` at once, so the update reaches `main` and
+every development site gets it. You need read access to the framework repository
 (the owner grants it with `devsite invite <you> pull`). `/framework-update status` only reports
 how far behind you are. The engine is `Installer/framework-update.mjs`.
 
@@ -1847,7 +1871,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Leave a module out of an environment, keeping its data | `/disable-module <key\|imaging> [alpha\|beta\|production\|all]` | Edits `secrets.env` only; the next `/install` removes its containers, hosts, landing card, watch and backup, and keeps its volumes, bucket and secrets ([4.11](#_411-working-across-modules)) |
 | Bring a switched-off module back | `/enable-module <key\|imaging> [alpha\|beta\|production\|all]` | The next `/install` starts it on the data it kept |
 | Bring in a product that exists elsewhere, with its history | `/import-module <source> <Folder>` | Renames the old identity through a map you confirm, drafts its registration (`converting`), writes a conversion report; `gate <Folder>` later makes it `active` ([3.8](#_38-more-than-one-product)) |
-| Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
+| Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK, on the current branch: run it only on work you will keep, and `/commit-session` right after ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
 | Show a local install to someone elsewhere | `/share [product [<label>]\|support\|cerberus\|<module key>]` · `/share site [<module> …]` · `/share stop [site\|<module>\|all]` · `/share status` | Local target only. Shows a Cloudflare link and the share's sign-in code (typed in place of the authenticator code); product by default, one of its extra hosts with `/share product <label>`, or another product by its module key. With several products, `/share site …` shares the landing page and the products you pick, each card linking to its share. Test data only ([Sharing a local install](#sharing-a-local-install)) |
