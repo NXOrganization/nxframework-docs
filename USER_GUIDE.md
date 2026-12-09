@@ -2008,6 +2008,9 @@ A `converting` module runs on alpha only, so you can bring a product over while 
 production stay as they are; set it to `active` when it is ready. Check the files without
 installing: `node Installer/platform-modules.mjs --root . --check`. The format and the
 placeholders: knowledge/platform-registration.md.
+Its hosts accept request bodies up to 10 MB; a module that takes larger uploads sets `"maxBodyMb"`
+(up to 200) to at least its app's own limit, or a bigger upload is refused by the router before the
+app sees it.
 The same file gives the module its own database (`"database": "postgres"` or `"mongo"`, in its
 own stack; a MongoDB is a one-node replica set, so the module can use transactions, and the
 installer adds that to the module's compose itself. The module's app signs in to its MongoDB

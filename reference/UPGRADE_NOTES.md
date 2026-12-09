@@ -9,6 +9,25 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — Re-copy the notes kit and nx-hmac; a per-module body limit; unguessable key ids
+
+- **Who:** a module that copies `kits/record-kits/notes/server/` or `kits/service-kit/nx-hmac.cjs`;
+  a module that takes uploads over 10 MB; a module with a reject limit on signed calls.
+- **What changed:**
+  - The notes kit refuses a visibility change from anyone but the note's author (403): a
+    moderator can no longer make a team note private.
+  - `nx-hmac.cjs`: an async `onRefuse` that rejects is swallowed, never an unhandled rejection.
+    `onRefuse` is documented as where a module charges a refusal to its reject limit.
+  - `platform.json` takes `maxBodyMb` (1–200, default 10): its vhosts' `client_max_body_size`.
+  - Pair key ids minted from now on are `<caller>-<callee>-<yyyymmdd>-<8 hex>`. Existing ids stay
+    until their next rotation.
+- **Do:** re-copy the parts you use byte for byte (their drift tests fail until you do). In a
+  module with a reject limit, charge it from `onRefuse` for every reason but `replay_store_error`
+  (`kits/service-kit/README.md`). A module whose app accepts bodies over 10 MB sets `maxBodyMb` to
+  at least its own limit, then runs `/install`.
+- **Check:** the module's drift tests pass; an upload just under the app's limit reaches the app
+  (no bare nginx 413).
+
 ## 2026-12-06 — Who owns what is declared: provenance (Stage 44)
 
 - **Who:** every project.
