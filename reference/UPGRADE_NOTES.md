@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — Word templates can repeat a table row or a paragraph
+
+- **Who:** a module that fills Word templates with the doc-kit (`documents: docx`), and one that keeps
+  a second merge engine (docxtemplater) for templates with lists.
+- **What changed:** `docx-merge.js` takes `repeats: { <name>: [ { <field>: value, … }, … ] }`.
+  `{{#name}}` in a table row's first cell and `{{/name}}` in its last cell repeat the row; both in one
+  paragraph repeat the paragraph; inside a copy `{{x}}` reads the item, then the record's fields. An
+  empty list removes the row or paragraph. Any other shape is left as written and listed in `unknown`
+  as `#name`; more than 1000 items is `too_many_items`. `scan` adds `repeats`, and a field used only
+  inside a repeat is no longer listed in `scan().fields`. A template without `{{#…}}` merges exactly
+  as before.
+- **Do:** re-copy the kit's `server/docx-merge.js` into the module (its drift test names the file),
+  pass `repeats` from the route that fills templates, and show `#name` entries of `unknown` like any
+  other unfilled name. A preflight that required every `scan().fields` name from the record now finds
+  the repeat's fields in `scan().repeats[].fields`.
+- **Check:** `npm test` in `kits/doc-kit/server`, the module's drift test, and a template with a
+  repeated row filled from a record.
+
 ## 2026-12-09 — `/import-product` is now `/import-module`
 
 - **Who:** anyone who imports an existing product, or has an import in progress.

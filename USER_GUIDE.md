@@ -1127,7 +1127,8 @@ Only the kinds you list are copied, so the app's image carries no tool it does n
 - `pdf`: view PDFs and fill in PDF forms, with the record's values one click away, checks on
   each field, and a list of what is still missing.
 - `docx`: edit Word documents in the browser, insert the record's values, and fill templates
-  (`{{field}}` placeholders) from a record.
+  (`{{field}}` placeholders) from a record; a template can repeat a table row or a paragraph once
+  per item of a list (`{{#lines}}` … `{{/lines}}`, as docxtemplater writes it).
 - `video`: play videos, with captions.
 - `combine`: make one PDF from several of a record's documents (PDFs and Word documents, in the
   order chosen), for printing, filing or sending as one packet. Filled forms print as filled; a

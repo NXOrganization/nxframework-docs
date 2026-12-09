@@ -22,6 +22,9 @@ server side that stores them.
 - **Every read and change is audited**, and only people who may open the record see its documents.
 - **Templates and forms are filled on the server** (`docx`, `pdf`): what could not be filled — an
   empty value, a choice the form does not offer, a value too long — is listed, never dropped.
+  A Word template can **repeat** a table row or a paragraph once per item of a list (invoice lines,
+  the parties served): `{{#lines}}` in the row's first cell and `{{/lines}}` in its last cell, or both
+  in one paragraph. The same markers as docxtemplater, so such templates move over unchanged.
 - **One bad document stops a combined PDF** and is named; nothing is left out silently.
 
 ## Turning it on
