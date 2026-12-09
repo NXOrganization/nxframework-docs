@@ -2230,6 +2230,17 @@ target and still works.)
   integration off for the distro to use Docker Engine. `LOCAL_ENGINE=desktop` or `engine` in
   `secrets.env` pins the choice for `/install`. With the integration off, the two engines are
   separate, and only one of them can publish ports 80 and 443 at a time.
+- **A plain `docker` for every folder (optional, Windows).** To retire Docker Desktop for older
+  projects too, uninstall it and give the machine one forwarder. Make a folder
+  `%USERPROFILE%\.docker-wsl\` holding:
+  - a copy of `Installer\wsl-docker.ps1`;
+  - `docker.cmd`: `@powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0wsl-docker.ps1" docker %*`;
+  - for Git Bash, a `docker` script running `MSYS_NO_PATHCONV=1 exec powershell.exe … -File <that folder>/wsl-docker.ps1 docker "$@"`.
+
+  Put the folder first on your user PATH. `docker` then reaches the WSL engine from cmd,
+  PowerShell and Git Bash in any folder. `/make-it-so` and `/promote` use that copy when a repo
+  has no workspace root. Tools that call the Docker API directly (IDE Docker panels, Testcontainers)
+  do not see this engine. Refresh the copy when `wsl-docker.ps1` changes.
 - **Several projects on one machine:** one project runs at a time (they share ports 80/443), but
   each keeps **its own data and its own names**. Data volumes are named after the project
   (`<slug>-support-db-data`, …), its stack folders sit under `~/<slug>/`, and every container and
