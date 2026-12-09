@@ -15,7 +15,9 @@ server side that stores them.
 | any of them | the documents panel | the record's folders: upload (drag and drop), open, download, rename, move, delete, new folder |
 
 - **Saving is safe:** every save keeps the previous version in a read-only `archive/` folder, and a
-  document changed by someone else meanwhile is refused instead of overwritten.
+  document changed by someone else meanwhile is refused instead of overwritten. The tool then offers
+  Reload: it opens the latest version and drops what you changed in this tab (no draft is kept), so
+  the page is no longer marked as having unsaved changes.
 - **Uploads are checked:** only allowed file types, and the file's real content must match its type
   (a renamed program is refused); active content (HTML, SVG, scripts) is never accepted. Files go
   through a virus scan (a product without one says so explicitly).

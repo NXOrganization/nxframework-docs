@@ -9,6 +9,19 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — A reloaded document tool no longer leaves the page "unsaved"
+
+- **Who:** an app with `documents: docx` or `pdf` (the doc-kit's Word or PDF tool, in the sidebar shell
+  or a desk tab).
+- **What changed:** after a save answered 409 and the user chose Reload, the shell kept the document
+  marked as unsaved, so leaving the page warned although nothing was unsaved. Both tools now post
+  `{type:'docDirty', dirty:false}` once when their page starts. A tool of your own that posts `docDirty`
+  should do the same.
+- **Do:** re-copy `wproc/js/wproc.js` and `pproc/js/nx-pproc.js` into the app's `ui/` (the drift test
+  names them). Nothing else changes.
+- **Check:** the drift test; then edit a document in two tabs, save both, choose Reload in the second,
+  and leave the page: there is no "unsaved changes" warning.
+
 ## 2026-12-09 — Word templates can repeat a table row or a paragraph
 
 - **Who:** a module that fills Word templates with the doc-kit (`documents: docx`), and one that keeps
