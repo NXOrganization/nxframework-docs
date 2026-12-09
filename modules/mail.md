@@ -140,7 +140,7 @@ provider store you create the bucket and a key limited to it (`MAIL_INBOX_BACKUP
 ## Checking it works
 
 - **Bridge**, on the server:
-  `docker exec mail-smtp node -e "fetch('http://127.0.0.1:8025/health').then(r=>r.text()).then(console.log)"`
+  `docker exec nxframework-mail-smtp node -e "fetch('http://127.0.0.1:8025/health').then(r=>r.text()).then(console.log)"`
   shows `"ok":true`, `"driver":"cloudflare"`, `"tls":true` and the deployed commit.
 - **Inbox:** `https://inbox.<domain>/p/api/health` shows `"ok":true` and the deployed commit.
 - **A real message:** sign-in setup mail from Support or the Cerberus console to an outside mailbox;

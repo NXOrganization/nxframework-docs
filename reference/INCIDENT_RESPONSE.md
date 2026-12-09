@@ -56,7 +56,7 @@ Pick what fits. Each is reversible; prefer the narrowest one that stops the harm
 
 | Problem | Lever |
 |---|---|
-| A module is leaking or being abused | Stop its container on the server (`docker stop product-app`, `support-app`, `cerberus-app`, …). The router keeps running and shows that subdomain's maintenance page; the other modules are untouched. |
+| A module is leaking or being abused | Stop its container on the server (`docker stop nxframework-product-app`, `support-app`, `cerberus-app`, …). The router keeps running and shows that subdomain's maintenance page; the other modules are untouched. |
 | The product must stay up but one feature is the hole | Turn the feature off in the tenant settings, or AI off for everyone (the platform switch, `knowledge/ai-features.md`); a hot-fix through `/make-it-so` and `/promote` |
 | Traffic from an attacker | Cloudflare: block the addresses or countries, or turn on "Under Attack" mode for the zone |
 | A stolen password or TOTP device | Disable the user (Owners can; `knowledge/users-and-roles.md`) |

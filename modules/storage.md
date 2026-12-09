@@ -141,10 +141,10 @@ For production, rely on the provider: versioning, and the provider's own backup 
 | Install stops: "S3_ENDPOINT=… is set (external object store) but S3_ACCESS_KEY/S3_SECRET are not" | Provider keys missing | Add them for that environment |
 | Install stops: "STORAGE_BUCKETS entry '…' is not a valid S3 bucket name" | Capitals, commas or other characters in the list | Lowercase letters, digits, `.` and `-`, separated by spaces |
 | Blocker "Storage is DOWN: 'docker compose up' failed" | The storage stack could not start | Run the command in the message to see the error, fix it, re-run the install |
-| "storage-s3 did not report healthy within 60s" | SeaweedFS is still starting, or failed | `sudo docker logs storage-s3`; re-run the install once it is healthy |
+| "storage-s3 did not report healthy within 60s" | SeaweedFS is still starting, or failed | `sudo docker logs nxframework-storage-s3`; re-run the install once it is healthy |
 | The product cannot write a file: the bucket does not exist | `PRODUCT_S3_BUCKET` is not in `STORAGE_BUCKETS` (alpha), or the bucket was not created at the provider | Add it to the list and re-install, or create it at the provider |
 | The browser reports a CORS error on upload or download | The provider bucket's CORS does not allow `https://app.<domain>` | Fix the bucket's CORS at the provider |
-| `s3.<domain>` answers 502 on alpha | `storage-s3` is down | `sudo docker ps`, `sudo docker logs storage-s3`, re-run the install |
+| `s3.<domain>` answers 502 on alpha | `storage-s3` is down | `sudo docker ps`, `sudo docker logs nxframework-storage-s3`, re-run the install |
 | `s3.<domain>` answers 502 on beta or production | There is no built-in store there | Nothing: no one uses that address there |
 | A single upload over 200 MB fails on alpha | The router accepts at most 200 MB per request on `s3.` (a limit of alpha's `s3.` address only) | Upload large files in parts (an S3 multipart upload) |
 | Install warns "An old storage-minio container exists" | A box from before SeaweedFS | Copy out what you need, then `sudo docker rm -f storage-minio`; nothing is migrated |

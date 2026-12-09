@@ -214,7 +214,7 @@ without its key cannot open any stored secret. What each environment needs, and 
 - The console **Dashboard** shows no undelivered money-events banner.
 - **Overview** shows each product with Stripe, outbound and inbound configured.
 - In Support, nothing new from the Cerberus system.
-- On a server, `docker logs cerberus-app` shows `[cerberus]` boot lines and no `OBSERVABILITY DEGRADED`.
+- On a server, `docker logs nxframework-cerberus-app` shows `[cerberus]` boot lines and no `OBSERVABILITY DEGRADED`.
 
 ## When something goes wrong
 
@@ -232,7 +232,7 @@ without its key cannot open any stored secret. What each environment needs, and 
 | AI cost "HELD (unpriced_model)" in Support | The model has no price | **Service markups → Model prices**: add the model; held calls bill at once |
 | QuickBooks status shows `needsReauth` | Intuit refused the refresh token | Repeat the connect steps 3–4; unmirrored invoices catch up hourly |
 | Nobody can sign in to the console | No admin seeded, or every admin is locked | Set `ADMIN_USER` and `/install`; to unlock: `curl -X POST -H "$H" -H "Content-Type: application/json" -d '{"email":"…"}' https://cerberus.<domain>/console/api/bootstrap-unlock` |
-| `cerberus.<domain>` shows "Cerberus is temporarily unavailable" | `cerberus-app` is restarting or down | `docker logs cerberus-app`; `/install <env>` to recover |
+| `cerberus.<domain>` shows "Cerberus is temporarily unavailable" | `cerberus-app` is restarting or down | `docker logs nxframework-cerberus-app`; `/install <env>` to recover |
 
 More symptoms: the Cerberus runbook.
 

@@ -104,6 +104,6 @@ whole certificate lineage. `inbox.nxframework.com` is a **Worker custom domain**
 
 ## Quick status checks (any time)
 - Inbox: `https://inbox.nxframework.com/p/api/health`, which should show `"ok":true` and the deployed commit.
-- Bridge: `docker exec mail-smtp node -e "fetch('http://127.0.0.1:8025/health').then(r=>r.text()).then(console.log)"`.
+- Bridge: `docker exec nxframework-mail-smtp node -e "fetch('http://127.0.0.1:8025/health').then(r=>r.text()).then(console.log)"`.
 - Cloudflare *Email Routing* → *Activity log* shows each inbound message and whether the Worker accepted it.
 - Errors: the Support dashboard → **Mail**.

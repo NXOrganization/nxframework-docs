@@ -1521,7 +1521,11 @@ reaching into each other's folders.
    image owner, header and setting prefixes, each with this project's name. Other names it finds
    (a partner's domain, a feature's setting prefix) are listed but switched off until you switch
    them on. It also names any settings file (`.env`, `app.env`, …) ever committed in the source:
-   its values come with the history, so rotate every secret it held.
+   its values come with the history, so rotate every secret it held. When the product has a UI,
+   it also asks whether to **keep its CSS as is**: kept, the product keeps its own look and that
+   becomes a declared deviation from the UI standard's look (popups, page help and accessibility
+   still apply); converted, the conversion gets a step that restyles it to
+   `kits/ui_default/UI_GUIDELINES.md`; or decide later, at the gate.
 2. **Apply**, once you confirm the map. The whole history lands under `<Folder>/` (`git log` on
    any file shows its old commits), the names are replaced inside the folder, a `platform.json`
    is drafted with `status: converting` (alpha only), and `<Folder>` joins `workspace.json`
@@ -1839,6 +1843,8 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Run the whole platform on this machine | `/install alpha --local-build` | Builds every image from your folders. Test data only |
 | Set or change where an environment runs | `/target <env> <provider>` | This machine (`local`), DigitalOcean, AWS, Azure, Google Cloud or a Linux box. Edits configuration; never installs |
 | Keep several sets of settings and choose one | `/use-secrets [<name> \| new <name> \| show <name> \| base]` | Profiles inside `secrets.env` (admins, security officers, targets…); takes effect on each environment's next `/install` ([4.10](#_410-environments-deploys-and-secrets)) |
+| Leave a module out of an environment, keeping its data | `/disable-module <key\|imaging> [alpha\|beta\|production\|all]` | Edits `secrets.env` only; the next `/install` removes its containers, hosts, landing card, watch and backup, and keeps its volumes, bucket and secrets ([4.11](#_411-working-across-modules)) |
+| Bring a switched-off module back | `/enable-module <key\|imaging> [alpha\|beta\|production\|all]` | The next `/install` starts it on the data it kept |
 | Bring in a product that exists elsewhere, with its history | `/import-product <source> <Folder>` | Renames the old identity through a map you confirm, drafts its registration (`converting`), writes a conversion report; `gate <Folder>` later makes it `active` ([3.8](#_38-more-than-one-product)) |
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
@@ -2007,7 +2013,15 @@ completion.
 stops on a mistake with the file and the key named, and installs the module as its own stack.
 A `converting` module runs on alpha only, so you can bring a product over while beta and
 production stay as they are; set it to `active` when it is ready. Check the files without
-installing: `node Installer/platform-modules.mjs --root . --check`. The format and the
+installing: `node Installer/platform-modules.mjs --root . --check`.
+**Switching one off for a while:** `/disable-module <key> beta` (or `alpha`, `production`, `all`)
+leaves it out of that environment's next `/install`: its containers are stopped and removed, the
+router stops serving its hosts, its landing card goes, and Watchtower and the backup stop covering
+it. Its volumes, bucket, secrets and folders stay, so `/enable-module <key> beta` and the next
+`/install` bring it back as it was. Modules that call it keep running, but their calls to it fail
+while it is off; the command lists them before you confirm. The same commands switch `imaging`
+(`<ENV>__IMAGING=off` / `on`). The core modules and the product cannot be switched off; removing a
+product for good is the planned `/remove-product` (not built yet). The format and the
 placeholders: knowledge/platform-registration.md.
 Its hosts accept request bodies up to 10 MB; a module that takes larger uploads sets `"maxBodyMb"`
 (up to 200) to at least its app's own limit, or a bigger upload is refused by the router before the
@@ -2215,9 +2229,13 @@ target and still works.)
   integration off for the distro to use Docker Engine. `LOCAL_ENGINE=desktop` or `engine` in
   `secrets.env` pins the choice for `/install`. With the integration off, the two engines are
   separate, and only one of them can publish ports 80 and 443 at a time.
-- **Several projects on one machine:** one project runs at a time (they share ports 80/443 and the
-  container names), but each keeps **its own data**. Data volumes are named after the project
-  (`<slug>-support-db-data`, …) and its stack folders sit under `~/<slug>/`. Installing project B
+- **Several projects on one machine:** one project runs at a time (they share ports 80/443), but
+  each keeps **its own data and its own names**. Data volumes are named after the project
+  (`<slug>-support-db-data`, …), its stack folders sit under `~/<slug>/`, and every container and
+  compose project starts with the slug too (`<slug>-support-app`, `<slug>-support`), so `docker ps`
+  shows whose each one is and no project's stack can take over another's. Inside the project the
+  short names still work as hostnames (`support-app:3001`); on the host use the full name
+  (`docker logs <slug>-support-app`). Installing project B
   replaces A's containers and says so, including the ones B does not start (a stack A has and B
   does not, such as A's product when B has none yet), so nothing of A's keeps answering under B's
   names. A's data stays in A's volumes, and `/install alpha`
@@ -2593,7 +2611,7 @@ Rules:
   that instead. The token never goes on a command line or into the container's environment.
 - Image: `nickfedor/watchtower:1.20.2` by default (the maintained fork; upstream
   `containrrr/watchtower` stopped at 1.7.1); override with `WATCHTOWER_IMAGE`.
-- Tail it with `docker logs -f watchtower`. A healthy session line reads `Scanned=N Updated=M`,
+- Tail it with `docker logs -f nxframework-watchtower`. A healthy session line reads `Scanned=N Updated=M`,
   where N is the number of watched app containers (not 1).
 - Verify coverage any time (it reads the same single list, so it cannot disagree):
 
@@ -2692,10 +2710,10 @@ container goes into `install.bat` §8c and this table.
 **Restoring:**
 
 ```bash
-gunzip -c support-mariadb.sql.gz | docker exec -i support-db mariadb -uroot -p"$PW"
-gunzip -c cerberus-postgres.sql.gz | docker exec -i cerberus-db psql -U postgres
-gunzip -c imaging-postgres.sql.gz | docker exec -i imaging-db psql -U postgres
-gunzip -c product-mongo.archive.gz | docker exec -i product-db sh -c \n  'mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin'
+gunzip -c support-mariadb.sql.gz | docker exec -i nxframework-support-db mariadb -uroot -p"$PW"
+gunzip -c cerberus-postgres.sql.gz | docker exec -i nxframework-cerberus-db psql -U postgres
+gunzip -c imaging-postgres.sql.gz | docker exec -i nxframework-imaging-db psql -U postgres
+gunzip -c product-mongo.archive.gz | docker exec -i nxframework-product-db sh -c \n  'mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin'
 ```
 
 This was verified on 2026-07-16 by a round trip against the real engines (seeded data → capture →

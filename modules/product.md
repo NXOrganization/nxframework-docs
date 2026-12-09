@@ -143,13 +143,13 @@ in effect a new module ([user guide, 3.11](USER_GUIDE.md#_311-changing-your-mind
 - Full mode: you can sign in. Headless: `/health` answers, and the bare address goes to the
   landing page.
 - A forced error shows up in Support under "Product", with no personal data in it.
-- On the host: `docker logs product-app`.
+- On the host: `docker logs nxframework-product-app`.
 
 ## When something goes wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `app.` shows a maintenance page | The product isn't built or deployed, or `product-app` is down | Build it (`/new-module`), then `/install alpha --local-build`; on a server, check `docker logs product-app` |
+| `app.` shows a maintenance page | The product isn't built or deployed, or `product-app` is down | Build it (`/new-module`), then `/install alpha --local-build`; on a server, check `docker logs nxframework-product-app` |
 | `/new-module` says the product is "not specified yet" | The placeholder spec is still there | Replace `Product/functionality.txt` |
 | `/install` lists the product as STALE or unpublished | The image is older than the folder, or was never published | `/make-it-so` in `Product`, then `/promote` for beta or production ([user guide, 5.2](USER_GUIDE.md#_52-installing-and-reconfiguring)) |
 | `999999` is refused | Not a local install, or you came in through a share | Use the authenticator code, or the share's own code |

@@ -171,7 +171,7 @@ it on.
   commit you published. It answers 503 when Support's own intake keeps failing.
 - `https://support.<domain>/ready` answers `"db": "up"`.
 - You can sign in, and **Send to admins →** delivers a `[TEST]` email.
-- On the host: `docker logs support-app`; on a server also
+- On the host: `docker logs nxframework-support-app`; on a server also
   `journalctl -u platform-health-monitor` and, with autofix on, `journalctl -u autofix-runner`.
 
 ## When something goes wrong
@@ -187,7 +187,7 @@ it on.
 | Production's errors are missing | They go to beta's Support | Look at `support.<beta domain>` |
 | Beta's Support refuses production's services | Their signing keys were minted per environment | Pin the `NXS_…__SUPPORT_*` pairs without a prefix (above) and re-install both |
 | Pseudonyms in new reports don't match older ones | `SUPPORT_PII_KEY` changed | Pin the key in `secrets.env` and keep it |
-| No alert emails | Mail not set up, or `ALERT_ON_ERROR=false` | Send a test alert; check `docker logs support-app` for `[mail]` lines |
+| No alert emails | Mail not set up, or `ALERT_ON_ERROR=false` | Send a test alert; check `docker logs nxframework-support-app` for `[mail]` lines |
 | Support is down and nobody was told | No independent alert path | Set `HEALTH_MONITOR_FALLBACK_URL` |
 | The product is never reported down | Its row still has `monitor: false` | See [Watch the product](#watch-the-product-once-it-is-deployed) |
 | Fix jobs never get proposed | Autofix off, or its key does not match | Check `AUTOFIX_ENABLE` and `journalctl -u autofix-runner` |

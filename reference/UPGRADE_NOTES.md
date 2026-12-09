@@ -9,6 +9,54 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — `IMAGING=off` now removes imaging's containers; modules can be switched off
+
+- **Who:** a project whose `secrets.env` says `IMAGING=off` (or `<ENV>__IMAGING=off`) on an
+  environment where imaging containers still run from an earlier install; and anyone who wants to
+  leave a registered module out of one environment.
+- **What changed:** `off` written out is now a switch: the next install stops and removes
+  `<slug>-imaging-app` and `<slug>-imaging-db` (its volume `imaging-pg-data`, its bucket and its
+  secrets stay). An empty `IMAGING` keeps the old behaviour (a warning only). New commands
+  `/disable-module` and `/enable-module` write `<ENV>__MODULES_OFF` (a registered module) or
+  `<ENV>__IMAGING`; a module switched off is left out of that environment's install and its
+  containers are removed, never its data.
+- **Do:** if you meant imaging to keep running, set `IMAGING=on` for that environment (or leave it
+  empty to keep it unmanaged, as before) before the next `/install`.
+- **Check:** the install log has `Imaging is switched off on <env>: removed …` only where you meant it.
+
+## 2026-12-09 — A module may declare its own markup line in `Cerberus/rates.d`
+
+- **Who:** a project with a product or module that computes an amount itself and wants the operator to
+  set a markup on it in the billing console.
+- **What changed:** a `rates.d/<entity>.json` line may be `{ "line": "<id>", "label": "…", "unit": "…",
+  "kind": "markup" }`. It is a markup row (percentage and fixed amount, per-client overrides) with no
+  unit-cost cell. The module resolves it for the client, adds it to its amount and charges the total
+  through `POST /entities/<entity>/charges`. Usage on it is refused. A markup line removed from the file
+  is dropped at the next boot while nothing depends on it.
+- **Do:** add the line, rebuild and publish Cerberus (`/make-it-so` in `Cerberus`), enter the markup in the
+  console (`Cerberus/rates.d/README.md`, `knowledge/tenant-billing.md`).
+- **Check:** Cerberus boots, and the client-rates route lists the line with `kind: "markup"`.
+
+## 2026-12-09 — Container names carry the project's slug
+
+- **Who:** every project, at its next `/install` on each environment. Nothing to edit by hand.
+- **What changed:** every container the platform starts is named `<slug>-<name>` (`<slug>-support-app`,
+  `<slug>-watchtower`, `<slug>-share-site`) and every compose project `<slug>-<stack>`, so two projects
+  on one Docker engine never collide or take over each other's stacks. The short name stays the
+  container's hostname (a network alias inside the project), so app URLs, the router's upstreams and
+  `.env` files do not change. The install removes each stack's old bare-named containers before
+  starting the new ones; data volumes are already per project and stay as they are. A registered
+  module's compose keeps its short names: `platform-modules.mjs --check` now also refuses a
+  `container_name` that is not 4 spaces in, and `networks` written as a flow mapping or with
+  inline settings (`knowledge/platform-registration.md`, *Container names are the project's*).
+- **Do:** after `/framework-update`, run `node Installer/platform-modules.mjs --check`, then
+  `/install` each environment as usual. From then on, on the host: `docker logs <slug>-support-app`.
+  Anonymous volumes (Redis's working data, which holds nothing that is not rebuilt) start fresh
+  once. A dev compose in a module folder (`Support/compose.yaml`, `Cerberus/docker-compose.yml`,
+  `mail/compose.yml`, `router/compose.local.yaml`) now names its containers `<slug>-…-dev`.
+- **Check:** `docker ps --format '{{.Names}}'` lists only `<slug>-…` names for the platform, and
+  `bash Installer/test/container-names.test.sh` passes.
+
 ## 2026-12-09 — Kit copies no longer need a provenance entry
 
 - **Who:** a project whose notices `--check` fails on provenance (Stage 44), especially on kit parts its modules copied

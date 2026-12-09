@@ -150,8 +150,8 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 
    ```bash
    sudo docker ps --filter name=router                # router-app and router-mail: (healthy)
-   sudo docker exec router-app curl -fsS http://127.0.0.1:8081/nginx-health
-   sudo docker logs router-app 2>&1 | grep -E '^\[(legal|security.txt|cc-directory)\]'
+   sudo docker exec nxframework-router-app curl -fsS http://127.0.0.1:8081/nginx-health
+   sudo docker logs nxframework-router-app 2>&1 | grep -E '^\[(legal|security.txt|cc-directory)\]'
    ```
 
    The last command shows the start-up lines, for example
@@ -165,8 +165,8 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 | A name shows "This address isn't available" | No address is set up for that name (a typo, or a subdomain the router does not serve) | Use a served name. A new subdomain is a maintainer change. |
 | Certificate warning on every address (server) | Still on the start-up self-signed certificate: DNS not pointed yet, or issuance failed | Check the `A @` and `A *` records, then re-run `/install <env>`. The install prints the exact certbot command when it fails. |
 | Certificate warning on a local install | The local certificate authority is not trusted | [User guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine), step 3 |
-| `router-app` restarts in a loop | A broken `products.json`, a bad domain value, or a missing certificate | `sudo docker logs router-app`, fix the cause, publish or re-install |
-| Request access always says requests are unavailable | Turnstile keys missing, no mailbox (`ROUTER_CONTACT_TO` and `EMAIL_USER` empty), or `router-mail` is down | Set the keys, `/install <env>`. `sudo docker logs router-mail` says what is missing. |
+| `router-app` restarts in a loop | A broken `products.json`, a bad domain value, or a missing certificate | `sudo docker logs nxframework-router-app`, fix the cause, publish or re-install |
+| Request access always says requests are unavailable | Turnstile keys missing, no mailbox (`ROUTER_CONTACT_TO` and `EMAIL_USER` empty), or `router-mail` is down | Set the keys, `/install <env>`. `sudo docker logs nxframework-router-mail` says what is missing. |
 | Request access says it could not confirm you are a person | The Turnstile widget does not list this apex | Add the hostname to the widget in Cloudflare |
 | Visitors get "not available in your country or region" (451) | Their country is in `BLOCK_COUNTRIES` | Intended; to change it, edit the list and `/install <env>` |
 | Router stops at start: `[country-block] BLOCK_COUNTRIES has '…'` | A code in the list is not two characters | Fix it in `secrets.env`, `/install <env>` |
