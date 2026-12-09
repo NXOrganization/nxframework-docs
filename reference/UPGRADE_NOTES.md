@@ -9,6 +9,17 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-09 — `/import-product` is now `/import-module`
+
+- **Who:** anyone who imports an existing product, or has an import in progress.
+- **What changed:** the command is `/import-module` (in line with `/new-module`, `/enable-module` and
+  `/disable-module`), and its engine is `Installer/import-module.mjs` (was `import-product.mjs`). Same
+  steps, same arguments (`report`, `gate`, `abort`), same state under `.git/nx-import/<Folder>/`, so an
+  import started before the rename carries on with the new name.
+- **Do:** take the update (`/framework-update`), then use `/import-module`. A script or note of your
+  own that calls `Installer/import-product.mjs` needs the new name.
+- **Check:** `node Installer/import-module.mjs` prints its usage.
+
 ## 2026-12-09 — `IMAGING=off` now removes imaging's containers; modules can be switched off
 
 - **Who:** a project whose `secrets.env` says `IMAGING=off` (or `<ENV>__IMAGING=off`) on an

@@ -862,7 +862,7 @@ page into a module.
   `provenance.json` and is never edited in a project. Yours is `provenance.project.json`, which
   `/use-framework` creates with your legal entity as owner. When a buyer or reviewer asks where the
   code, images or fonts came from, the answer is there, and Claude reads it instead of asking you.
-  Every image, font or vendored folder you add gets an entry (`/new-module` and `/import-product`
+  Every image, font or vendored folder you add gets an entry (`/new-module` and `/import-module`
   add theirs). Kit parts a module copies unchanged need none: the tool recognises them by content
   and lists them under the kit's entry. `--check` fails on anything declared nowhere (knowledge/provenance.md).
   - The document converter (`kits/mcp-kit/converter`, used only by modules that declare `mcp` in
@@ -1514,7 +1514,7 @@ each other only through a handoff ([§4.11](#_411-working-across-modules)) or an
 reaching into each other's folders.
 
 **A product that already exists elsewhere** (built before, or outside the framework) comes in with
-**`/import-product <source> <Folder>`** instead of `/new-module`. The source is a folder, an
+**`/import-module <source> <Folder>`** instead of `/new-module`. The source is a folder, an
 `owner/repo` or a git URL, and it is only read, never changed.
 
 1. **Plan.** It counts the source's history and drafts a **name map**: the old brand, domains,
@@ -1535,7 +1535,7 @@ reaching into each other's folders.
    health route or the build identity that does not follow the platform's contract (the module's
    own browser relay, `POST /api/support/report`, is part of that contract, not an old path). Its last
    section splits the work into steps, one session each.
-4. **The gate**, `/import-product gate <Folder>`: no gap and no old name left, the module's tests,
+4. **The gate**, `/import-module gate <Folder>`: no gap and no old name left, the module's tests,
    `/audit-api` and its flow on alpha pass, no framework file changed. Then the module becomes
    `active` and installs on beta and production too. A rule the module is allowed to keep breaking
    is not a gap once it is declared and approved: a row in the `## Declared deviations` table of
@@ -1845,7 +1845,7 @@ The commands live in `%USERPROFILE%\.claude\commands\` (merge-installed from the
 | Keep several sets of settings and choose one | `/use-secrets [<name> \| new <name> \| show <name> \| base]` | Profiles inside `secrets.env` (admins, security officers, targets…); takes effect on each environment's next `/install` ([4.10](#_410-environments-deploys-and-secrets)) |
 | Leave a module out of an environment, keeping its data | `/disable-module <key\|imaging> [alpha\|beta\|production\|all]` | Edits `secrets.env` only; the next `/install` removes its containers, hosts, landing card, watch and backup, and keeps its volumes, bucket and secrets ([4.11](#_411-working-across-modules)) |
 | Bring a switched-off module back | `/enable-module <key\|imaging> [alpha\|beta\|production\|all]` | The next `/install` starts it on the data it kept |
-| Bring in a product that exists elsewhere, with its history | `/import-product <source> <Folder>` | Renames the old identity through a map you confirm, drafts its registration (`converting`), writes a conversion report; `gate <Folder>` later makes it `active` ([3.8](#_38-more-than-one-product)) |
+| Bring in a product that exists elsewhere, with its history | `/import-module <source> <Folder>` | Renames the old identity through a map you confirm, drafts its registration (`converting`), writes a conversion report; `gate <Folder>` later makes it `active` ([3.8](#_38-more-than-one-product)) |
 | Take the framework's later changes | `/framework-update` | A git merge rewritten with your names; shows the plan and the result, commits only on your OK ([2.14](#_214-framework-updates)) |
 | Change server configuration, add a stack or a secret | `/review-install`, then `/install <env>` | `install.bat` is the source of truth for every server. Recreates every stack and keeps data volumes. Checks first that the published images hold your latest code ([5.2](#_52-installing-and-reconfiguring)) |
 | Reconfigure one stack | `/install reconfig <stack> [env]` | Regenerates its environment file from `secrets.env` |
@@ -2864,7 +2864,7 @@ The rule every app follows: knowledge/session-lock.md.
 | `<root>\kits\docboard-kit\` | The documents of every record on one page and on the dashboard (labels, saved views, bulk edit), copied when an app declares `docboard` ([Documents](#documents)) |
 | `<root>\kits\service-kit\` | The signer and verifier every module copies for its calls to other modules ([3.7](#_37-what-the-platform-gives-the-product)) |
 | `<root>\claude_commands\`, `claude_skills\` | The project's commands and skills (installed into `%USERPROFILE%\.claude\`) |
-| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `import-product.mjs` (the engine of `/import-product`), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
+| `<root>\Installer\` | `install.bat`, `deploy.ps1`, `wsl-docker.ps1` (Docker in WSL for every Windows tool), `appenv.lib.sh`, `reconfig.sh`, `install-watchers.sh`, `platform-modules.mjs` (compiles the modules' `platform.json` at deploy), `import-module.mjs` (the engine of `/import-module`), `secrets.env` (never committed), `secrets.env.template`, `local-ca.pem` (after a local install), `.ssh\` (the deploy key), `devsite.bat`, `fork.bat` (and their Linux twins `devsite.sh`, `fork.sh`), `framework-update.mjs` (the engine of `/framework-update`), `image-freshness.ps1` (the image check before an install); its README |
 | `<root>\Product\` | Your product: `functionality.txt`, then the module `/new-module` builds |
 | `<root>\router\legal\` | Your legal documents (`legal.json` + one Markdown file each), served at `/legal/` on every site and linked from every login ([legal pages](#legal-pages-notices-and-launch-checks)) |
 | `<root>\PROVENANCE.md` | Who owns what: the framework's owner and the project's, and everything that is someone else's (generated from `provenance.json` and `provenance.project.json`) |
