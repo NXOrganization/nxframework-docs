@@ -1499,6 +1499,7 @@ Never build these yourself:
 | Sign-in | the scaffold's login + TOTP | build a second auth path |
 | Its addresses | `PRODUCT_HOSTS` in its env file: every host the product answers on, the main one (`PRODUCT_SUBDOMAIN`, `app.` by default) first, then each extra label in `PRODUCT_ALIASES`. A product with two faces on one container (a filing tool for some tenants, the whole application for others) picks its shell by the request's `Host` from that list and accepts each as its own origin. `PUBLIC_BASE_URL` stays the main host: links in emails use it | read the host from a header the browser can set (`X-Forwarded-Host`), or start a second container for the second face |
 | Talking to another module | a **signed** request (`nx-hmac v2`, from `kits/service-kit/`): every call between modules carries a key id, a timestamp, a one-time nonce and a signature over the method, path and body; the other side checks it before reading anything | send a shared key or a bearer token, or put any secret in the browser |
+| The client's address | `req.ip`, with Express `trust proxy` set from `kits/service-kit/trustProxy.js`: the installer writes `TRUST_PROXY_HOSTS=router-app`, so the address the router saw counts only when the request really came through the router (Its client address) | read `X-Forwarded-For` yourself, or set `trust proxy` to `true` (the client writes that header) |
 
 **How module-to-module calls are protected.** Each pair of modules that talk (the product and
 Support, the product and Cerberus, mail and Support, …) has its own secret, made and pinned by

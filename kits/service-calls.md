@@ -78,3 +78,9 @@ Two more files work the same way, also wired in by `/new-module`:
 Each copy is compared with Cerberus's once a day. Something Cerberus no longer lists is kept and
 reported, never dropped
 (Its configuration in Cerberus).
+
+One more file every module with a server copies: **`trustProxy.js`**. Behind the router every
+request arrives from the router's address; with it, the module sees the real client's address, so
+one caller cannot use up everyone's rate limit. It trusts the forwarded address only when the
+request really came through the router (the installer writes `TRUST_PROXY_HOSTS=router-app` for
+every module; Its client address).

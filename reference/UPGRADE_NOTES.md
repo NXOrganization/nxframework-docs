@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-10 — A registered module sees the real client address
+
+- **Who:** a registered module (its own `platform.json`) with a server, above all one reached through
+  the router (`subdomains`) that rate-limits or locks out by address; and a product that keys anything
+  on the client's address (its `.env` had only the hop count `TRUST_PROXY=1`).
+- **What changed:** the installer now writes `TRUST_PROXY_HOSTS=router-app` into every module's `.env`
+  and the product's (which keeps `TRUST_PROXY=1`),
+  as it already did for Support, Cerberus and the imaging service. Before, a module got no proxy trust,
+  so `req.ip` was the router's address for every client and every caller shared one rate-limit bucket.
+  The service kit has `trustProxy.js`, the same contract those three use
+  (`knowledge/platform-registration.md`, *Its client address*).
+- **Do:** copy `kits/service-kit/trustProxy.js` into the module (with a drift test), set Express
+  `trust proxy` from `trustProxySetting(process.env, { report })`, key limits on `req.ip`, and drop a
+  `TRUST_PROXY_HOSTS` line you added to the module's `deploy/compose.yaml` by hand (the `.env` has it
+  now). Never `trust proxy: true`. Then `/install` (or `reconfig <key>`) to rewrite the `.env`.
+- **Check:** the module's boot banner says `X-Forwarded-For trusted only from router-app`; two clients
+  on different networks no longer share a rate-limit bucket.
+
 ## 2026-12-09 — A reloaded document tool no longer leaves the page "unsaved"
 
 - **Who:** an app with `documents: docx` or `pdf` (the doc-kit's Word or PDF tool, in the sidebar shell

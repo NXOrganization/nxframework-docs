@@ -4,8 +4,11 @@ Every full app uses exactly one UI kit; today that is `ui_default`. A headless s
 
 ## What you get
 
-- **The UI standard** (`UI_GUIDELINES.md`): the layout of both shells (desk and sidebar), theme
-  colours for light and dark, controls, validation, messages, privacy on screen and in print.
+- **The UI standard** (`UI_GUIDELINES.md`): the layout of both shells (desk and sidebar), record
+  screens (a rail of sections down the left with a Tools group, never tabs across the top), the
+  sign-in card and where each role lands, theme colours for light and dark (and how an imported
+  product's old colours map to them), controls and popups, validation, messages, privacy on screen
+  and in print (a generated document never names the hosting platform).
 - **One popup engine** (`cc-notify.js`): toasts, confirm and prompt dialogs. The browser's own
   `alert` / `confirm` / `prompt` are never used.
 - **The assist button** (`cc-assist.js`): one bell, bottom right, on every page — notifications,
