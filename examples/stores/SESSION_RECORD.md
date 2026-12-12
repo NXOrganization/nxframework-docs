@@ -3,7 +3,7 @@
 > **Worked example, kept as written.** This is the record of the whole session (in the project: `HOW_IT_WAS_CREATED.md`). It was recorded on 2026-11-26 on
 > NECSales, a test project made from the framework to try the whole process (clone →
 > `/use-framework` → `/install` → `/new-module`) with the spec of
-> [USER_GUIDE.md §3.5](user-guide-3-creating-the-application.md#_35-example). Paths are shortened to `<root>` (the
+> [USER_GUIDE.md, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#an-example). Paths are shortened to `<root>` (the
 > project folder) and a personal name is left out; nothing else was changed.
 >
 > **Since then** the framework took in the session's findings (§6 of
@@ -103,7 +103,7 @@ The full table was shown for sign-off, and nothing was changed until it was conf
 11. **`TO_DO.md`** written with every step that needs a person, an account or a credential.
 
 **Noted for the framework maintainer:** `Installer/fork.bat` and its docs still mention
-`_framework/`. That is fork.bat's check for the framework's history papers (absent here, so it
+`_framework/`. That is fork.bat's check for the framework-only papers (absent here, so it
 does nothing), but it conflicts with `/use-framework`'s "no `_framework/` reference" check.
 
 ## 3. Installing alpha on this machine (`/install alpha --local-build`)
@@ -219,7 +219,7 @@ What tripped during this run, with the framework file to change for each.
 1. **A `_framework/` check that can't pass.** §3.1 step 6 says to stop if any file still
    mentions `_framework/`. But `Installer/fork.bat`, `Documentation/reference/FORK_PLAYBOOK.md`,
    `Documentation/USER_GUIDE.md` §1 and `Installer/_my_stuff/generated_docs/modules/fork-bat.md`
-   mention it legitimately, as fork.bat's history-papers check. Either narrow the grep or reword
+   mention it legitimately, as fork.bat's framework-only papers check. Either narrow the grep or reword
    those files.
 2. **Folder rename misses files.** `clone.bat` and `clone.sh` hard-code
    `Product\functionality.txt`, and `USER_GUIDE.md` names `<root>\Product\`, but §3.3 doesn't

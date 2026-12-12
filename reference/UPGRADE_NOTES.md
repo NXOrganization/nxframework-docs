@@ -229,7 +229,7 @@ check it.
   - If a module's compose passed its own `--wiredTigerCacheSizeGB`, move that value to
     `<KEY>_DB_CACHE_GB` in `secrets.env` (or rely on `MONGO_CACHE_GB`), then take the flag out of
     the compose.
-  - For beta and production, size each host and set the caps for it (USER_GUIDE 5.1, *Sizing a
+  - For beta and production, size each host and set the caps for it ([Builders: servers](builders/servers.md#sizing-a-host-and-its-databases), *Sizing a
     host and its databases*), per environment with the `<ENV>__` prefix.
   - A database whose working set is larger than 0.25 GB gets a larger cap.
 - **Check:**

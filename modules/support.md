@@ -48,7 +48,7 @@ production uses its own Support.
 ## What you see
 
 Sign in at the Support address with your email and the 6-digit code from your authenticator app.
-On this machine the code is always `999999` ([user guide, 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine)).
+On this machine the code is always `999999` ([user guide, chapter 3](user-guide-3-start-a-project.md#run-it-on-this-computer)).
 A new user clicks **Email me a setup code (QR)** once to get the QR code for the app.
 
 | Tab | Who | What it is for |
@@ -88,7 +88,7 @@ the install warns you to pin them in `secrets.env`, so do.
 | `AUTOFIX_APPROVAL_TTL_HOURS` | How long an emailed Approve link works, in hours (1–720, default 72) |
 | `AUTOFIX_QUEUE_HANDLED` | `true` lets errors a module caught itself start fix jobs too (default `false`) |
 | `AUTOFIX_RUNNER_API_KEY` | *Minted.* The runner's key |
-| `ANTHROPIC_PLATFORM_KEY` | The Claude key the runner uses ([user guide, 2.10](user-guide-2-setting-up-your-project.md#_210-stripe-quickbooks-online-and-anthropic)) |
+| `ANTHROPIC_PLATFORM_KEY` | The Claude key the runner uses ([user guide, chapter 4](user-guide-4-connect-outside-services.md#stripe-quickbooks-online-and-anthropic)) |
 | `NXS_PRODUCT__SUPPORT_*`, `NXS_CERBERUS__SUPPORT_*`, `NXS_MAIL__SUPPORT_*` | *Minted.* Each service's signing key for Support |
 
 **Once production exists,** pin the `NXS_…__SUPPORT_*` pairs, `HEALTH_MONITOR_API_KEY` and
@@ -96,7 +96,7 @@ the install warns you to pin them in `secrets.env`, so do.
 services and beta's Support share the same values. Otherwise beta's Support refuses production.
 
 The autofix runner also needs `GHCR_TOKEN` with `repo` and `write:packages`
-([user guide, 2.6.4](user-guide-2-setting-up-your-project.md#_264-the-personal-access-token-ghcr_user--ghcr_token)).
+([user guide, chapter 4](user-guide-4-connect-outside-services.md#the-access-token)).
 
 ## Everyday jobs
 
@@ -137,7 +137,7 @@ When personal data may have been exposed, changed or lost, follow
 
 Describe what happened and whose tenant, never who: the text is scrubbed of personal details.
 Nothing is ever deleted, and every change is audited. More in
-[user guide, 5.5](user-guide-5-operations.md#_55-security-incidents).
+[user guide, chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#when-personal-information-may-have-been-exposed).
 
 ### Approve or reject an autofix
 
@@ -155,7 +155,7 @@ module than the one the error came from. Support's own errors always go to a per
 
 Support does not poll the product until you say so. After the product's first deploy, set the
 `product` row to `monitor: true` in `Support/server/systems.js`, then `/make-it-so` in `Support`
-([user guide, 2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)). `/new-module`
+([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#the-first-install-on-a-server)). `/new-module`
 normally does this when it first deploys the product.
 
 ### Change Support itself
@@ -178,7 +178,7 @@ it on.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| A new user (or the first admin) gets no setup email | No working mail. Support never writes the secret anywhere but the email | Set up email ([user guide, 2.7](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email)). On this machine use `999999` or read Mailpit |
+| A new user (or the first admin) gets no setup email | No working mail. Support never writes the secret anywhere but the email | Set up email ([user guide, chapter 4](user-guide-4-connect-outside-services.md#your-domain-cloudflare-and-email)). On this machine use `999999` or read Mailpit |
 | Someone lost their authenticator | Their secret is never emailed again once they have signed in | Another admin clicks **New authenticator** on their row under **Users**: a new setup email goes out. If it says the email was not sent, the old authenticator is already gone; fix mail, then click it again. Keep two admins |
 | **Reply** says `<SERVICE>_WEBHOOK_URL not configured` | That service has no reply webhook | Set it under **Settings** → **Reply webhooks** |
 | Sign-in answers "Too many attempts" for everyone | Support sees every visitor as the router's address | Re-run `/install <env>`, which sets the proxy trust. The lock lifts by itself after 15 minutes |
@@ -193,16 +193,16 @@ it on.
 | Fix jobs never get proposed | Autofix off, or its key does not match | Check `AUTOFIX_ENABLE` and `journalctl -u autofix-runner` |
 
 The full runbook, with every log line, is in
-Support's operations guide.
+Support's operations guide (`Support/_my_stuff/generated_docs/operations.md`).
 
 ## More detail
 
-- [Incident response runbook](reference/INCIDENT_RESPONSE.md) and [user guide, 5.5](user-guide-5-operations.md#_55-security-incidents)
-- The error-reporting rule every module follows
-- [Installing and reconfiguring](user-guide-5-operations.md#_52-installing-and-reconfiguring), rotating minted secrets
-- Maintainer docs: overview,
-  staff UI,
-  incidents,
-  autofix,
-  alerting,
-  system registry
+- [Incident response runbook](reference/INCIDENT_RESPONSE.md) and [user guide, chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#when-personal-information-may-have-been-exposed)
+- The error-reporting rule every module follows (`knowledge/error-reporting.md`)
+- [Install again, or change settings](user-guide-11-put-it-on-a-server.md#install-again-or-change-settings), rotating minted secrets (`Installer/README.md`)
+- Maintainer docs: overview (`Support/_my_stuff/generated_docs/README.md`),
+  staff UI (`Support/_my_stuff/generated_docs/modules/staff-ui.md`),
+  incidents (`Support/_my_stuff/generated_docs/modules/incidents.md`),
+  autofix (`Support/_my_stuff/generated_docs/modules/autofix.md`),
+  alerting (`Support/_my_stuff/generated_docs/modules/alerting.md`),
+  system registry (`Support/_my_stuff/generated_docs/modules/system-registry.md`)

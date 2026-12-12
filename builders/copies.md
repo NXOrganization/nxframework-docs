@@ -9,6 +9,24 @@ The framework is **one private GitHub repository**, `github.com/NXOrganization/n
 holding the root files and every module folder. In a project made from it, the same is true of the
 project's own repository.
 
+## Setting up a computer, underneath
+
+How `setenv.bat` (Windows) installs each tool:
+
+| Tool | Why | How |
+|---|---|---|
+| Git and the GitHub CLI | `clone.bat`, `devsite.bat` and `fork.bat` download with them | `winget` |
+| VS Code | the editor the whole workflow uses | `winget` |
+| Claude Code (VS Code extension) | Claude works inside VS Code | `code --install-extension anthropic.claude-code` |
+| Node.js LTS | `/use-framework` runs its scripts with `node`; local tests | `winget` |
+| Chrome (optional, asked separately) | for the "Claude in Chrome" extension | `winget` |
+| WSL 2 with Ubuntu, then Docker Engine inside it | runs the platform on your machine; Docker Desktop is not needed | `wsl --install`, then Docker's own script |
+
+`setenv.sh` (Linux) runs as your own user and uses `sudo` for the installs. It installs with apt
+or dnf from each tool's own package source: Git, the GitHub CLI, VS Code with the Claude Code
+extension, Node.js LTS (22 or newer), optionally Chrome, plus PowerShell 7 (`pwsh`, which runs the
+deploy scripts on Linux) and Docker Engine.
+
 ## How the scripts sign in
 
 - Each script signs in with the GitHub CLI in your browser (`gh auth login --web`), because a
@@ -129,6 +147,31 @@ protected, and troubleshooting: [the devsite reference](reference/DEVSITE_REFERE
 | Secrets | The owner's `secrets.env`, sealed | Its own: `fork take` builds it with freshly generated keys and empty credentials |
 | Servers | The owner's | Its own |
 | Afterwards | `devsite sync` every day | Independent; its copy of `devsite.bat` serves its own developers |
+
+`Installer\fork.bat` (on Linux `Installer/fork.sh`, run with `bash`) does the mechanical work;
+`NEWORG` stands for the receiving organization. The fork starts with an empty `_handoffs/`
+mailbox: the owner's handoff files do not go with it. By invitation (the default), in order:
+
+1. **Owner:** settle the decisions first (copy or transfer, history, scope, secrets, data,
+   legal): [Phase 0](reference/FORK_PLAYBOOK.md#phase-0-decide-first). Then `fork check`
+   ([Phase 1](reference/FORK_PLAYBOOK.md#phase-1-owner-pre-flight)).
+2. **Receiving admin:** create the organization `NEWORG` on GitHub, as an organization, not a
+   personal account ([Phase 2a](reference/FORK_PLAYBOOK.md#_2a-create-the-organization-receiving-organizations-owner)).
+3. **Owner:** `fork stage`, review every item of `REVIEW.txt`, `fork seal`
+   ([Phase 6](reference/FORK_PLAYBOOK.md#phase-6-hand-off-archive-everything-that-is-not-in-git)),
+   then `fork publish-handoff` (the private package `ghcr.io/nxproject/nxframework_fork-handoff:current`)
+   and `fork invite <admin>`, and grant **Read** on the page it prints
+   ([6f](reference/FORK_PLAYBOOK.md#_6f-publish-and-invite-way-a)).
+4. **Owner:** give the seal password by phone or another channel, never by email.
+5. **Receiving admin:** accept the invitation, download `Installer/fork.bat` (or
+   `Installer/fork.sh`) from the repo page into any folder, and run `fork take NEWORG --plan`,
+   then `fork take NEWORG`; then `devsite.bat setup` (or `bash devsite.sh setup`); fill the keys
+   listed in `fork-export\FORK_TODO.md` with your own accounts; images and server
+   ([Phase 7](reference/FORK_PLAYBOOK.md#phase-7-receiving-org-bring-up-receiving-lead)).
+6. **Both:** `fork verify NEWORG`, then separate: access removed, the hand-off package deleted,
+   handed-over credentials rotated ([Phases 8 and 9](reference/FORK_PLAYBOOK.md#phase-9-separate)).
+
+Details of each step:
 
 - `fork take` mirrors the repo into `NEWORG` (all branches and tags, a `fork-base` tag), rebrands
   it, commits and pushes, clones it, and puts the sealed hand-off in place: the workspace at

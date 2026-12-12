@@ -3,7 +3,7 @@
 **Prepared:** November 2026
 **Audience:** The platform owner doing the hand-off. Phase 7 is for the receiving organization's lead.
 **Status:** Ready to use with fork.bat. Tested on 2026-11-20 (check, rebrand, stage, seal and receive; --plan for the rest). No handover has been run. On 2026-11-25 reduced to the platform module set, with the workspace root taken from fork.bat's location, and split into a GitHub owner and a separate GHCR account with an image prefix; later that day moved to one repo for the whole workspace. Later still, the invite-driven handover was added (`fork publish-handoff`, `fork invite`, `fork take`); it was tested locally end to end with the test switches (a bare repo as the source, a folder as NEWORG and another as GHCR), together with the older `mirror`, `rebrand`, `push` and `verify`. Nothing has been run against GitHub or GHCR.
-**Companion to:** [DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md). The short version of the handover is [1.5 in the user guide](user-guide-1-getting-the-framework.md#_15-fork-another-organization-takes-ownership).
+**Companion to:** [DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md). The short version of the handover is [chapter 2 in the user guide](user-guide-2-get-your-own-copy-of-the-framework.md#handing-the-project-to-another-organization-fork).
 **Tagline:** One handover: the new organization's own copy of all code and development notes.
 
 `devsite.bat` adds a developer to **this** project. The developer works in
@@ -38,7 +38,7 @@ and covers the decisions and reviews no script should make for you. Throughout,
 ## Two ways to run the handover
 
 **A. By invitation (the default)** — the same GitHub-invite mechanism as `clone.bat` and
-`devsite.bat` ([chapter 1 of the user guide](user-guide-1-getting-the-framework.md#_11-how-access-works)). The receiving organization does the
+`devsite.bat` ([chapter 2 of the user guide](user-guide-2-get-your-own-copy-of-the-framework.md#how-access-works)). The receiving organization does the
 GitHub work **with its own account**; the owner never joins NEWORG. Nothing is emailed.
 
 | Step | Owner | Receiving organization's admin |
@@ -68,12 +68,12 @@ Settle these before running any command. The defaults are the recommended choice
 |---|---|---|
 | **Copy or transfer** | **Copy (mirror).** The owner keeps `github.com/NXOrganization/nxframework` and continues working. | GitHub "Transfer repository" moves the repo away from the owner. Use it only if the owner is leaving the project entirely. **Never use the Fork button.** A fork of a private repo stays linked to the original and is deleted when access is revoked. |
 | **Git history** | **Keep the full history.** Commit messages and blame are development notes too. | Squash to one "initial import" commit per repo. Choose this only if the secret scan in Phase 1 finds something you cannot rotate. |
-| **History papers** (`_framework/`, only if the repo or its history has it) | **Never handed over.** They are removed from the fork's files and history ([the history papers](#the-history-papers-_framework)). | — |
+| **Framework-only papers** (`_framework/`, only if the repo or its history has it) | **Never handed over.** They are removed from the fork's files and history ([the framework-only papers](#the-framework-only-papers-_framework)). | — |
 | **Repos in scope** | The workspace repo plus the Claude config repo (see the scope table below) | Add any other repos the new org wants by hand. |
 | **Production secrets** | **Not handed over.** No secret value is in the hand-off. `fork take` mints every generated key afresh, leaves every third-party credential empty for the new org's own accounts, and refuses to finish while any value equals one of the owner's (see [what take builds](#the-new-secretsenv)). | Hand over specific **third-party** values deliberately, for a service both sides keep sharing: `FORK_HAND_OVER=KEY1,KEY2` on `fork stage` ([6a–6d](#_6a6d-stage)), then **rotate them on the owner's side**. Generated keys are never handed over. |
 | **Personal stacks** | **Removed from the fork** (Phase 4c), if the workspace deploys any | |
 | **Product names, domains, trademarks** | Out of scope here. The fork runs on its own domains (`*_DOMAIN` in secrets.env). | |
-| **Production data** (databases, S3 or the local object store, mail) | **Out of scope.** It can contain client data (and PHI), so moving it is a legal matter, not a development task. | If it is ever required: an agreement first, then [the backups section of the user guide](user-guide-5-operations.md#_54-backups) |
+| **Production data** (databases, S3 or the local object store, mail) | **Out of scope.** It can contain client data (and PHI), so moving it is a legal matter, not a development task. | If it is ever required: an agreement first, then [the backups section of the user guide](user-guide-15-keep-it-safe-and-backed-up.md#what-is-backed-up-stage-by-stage) |
 | **Legal** | Sign the IP / licence agreement **before Phase 3**. | Check the licences of any vendored third-party code; their obligations go with the code. |
 
 ### Scope
@@ -312,7 +312,7 @@ it:
 1. Makes a bare copy in `fork-export\mirrors`. That carries every branch and tag, and leaves
    out GitHub's hidden pull-request refs, which GitHub refuses on push. If its history holds
    `_framework/`, that copy (never the owner's repo) is
-   rewritten first: the papers never go to a fork ([the history papers](#the-history-papers-_framework)).
+   rewritten first: the papers never go to a fork ([the framework-only papers](#the-framework-only-papers-_framework)).
 2. Tags the default branch `fork-base`, the record of where the fork started.
 3. Creates `NEWORG/<repo>` as a **private** repo if it does not exist, pushes all branches and
    tags, and sets the default branch.
@@ -455,7 +455,7 @@ It builds `fork-export\handoff`:
 | `secrets.handover.env` | **Only when you set `FORK_HAND_OVER`:** the values of the third-party keys you chose to hand over (sealed into the package; the plain copy is deleted from the staging folder right after sealing) | Everything else |
 | `SECRET_FILES.md` | The other secret files the projects expect, from devsite.bat | |
 | `FORK_MANIFEST.txt` | From phase 3 | |
-| `HANDOFF_MANIFEST.txt` | Your answer for the history papers: `history-papers: included`, `excluded` or `none` | |
+| `HANDOFF_MANIFEST.txt` | Your answer for the framework-only papers: `history-papers: included`, `excluded` or `none` | |
 | `REVIEW.txt` | Your review checklist | |
 
 It then prints `REVIEW.txt`. **Work through every item before sealing.** The checklist covers:
@@ -492,10 +492,10 @@ Make your edits directly in `fork-export\handoff`. Running `fork stage` again re
 overwrite the folder. `fork stage --restage` rebuilds it from scratch, and **discards your edits**.
 Run it after phase 3 if you staged before mirroring, so the manifest is included.
 
-### The history papers (`_framework/`)
+### The framework-only papers (`_framework/`)
 
-`_framework/` holds the framework's historical papers. They name the organisation the framework
-came from and are confidential, so they **never go to a fork** (owner, 2026-11-26). Nothing is
+`_framework/` holds framework-only papers. They name the organisation the framework came from,
+so they **never go to a fork** (owner, 2026-11-26). Nothing is
 asked. `HANDOFF_MANIFEST.txt` (sealed) and `HANDOFF.txt` record `history-papers: excluded` (or
 `none` when the repo never had them).
 
@@ -535,7 +535,7 @@ fork invite <their-admin>
 ```
 
 `fork publish-handoff` pushes `handoff.sealed`, with a `HANDOFF.txt` that records its SHA-256
-and your history-papers answer (it refuses when the hand-off was staged again after sealing),
+and your answer for the framework-only papers (it refuses when the hand-off was staged again after sealing),
 as `ghcr.io/nxproject/nxframework_fork-handoff:current` — a `FROM scratch` image that is never
 run. It has **no** `org.opencontainers.image.source` label, so it is not linked to the repo and
 the repo's other collaborators (development sites, `clone.bat` readers) do not inherit access.
@@ -599,7 +599,7 @@ table below). If the package is not published yet, or you have no Read on it, it
    `imagePrefix` (phase 4a and 4b). Generate your own deploy key, then
    run `Installer\deploy.ps1 setup-key`. Create the per-project files listed in `SECRET_FILES.md`.
 4. **Your own devsite bundle.** Run `devsite seal-secrets` with your own password, then `devsite publish`. From now on NEWORG's developers get the code (with the notes, and `_handoffs` from here on) through git, and the secrets, the
-   Claude memory and any untracked root files through devsite, as described in [1.4 in the user guide](user-guide-1-getting-the-framework.md#_14-devsite-a-second-development-site).
+   Claude memory and any untracked root files through devsite, as described in [chapter 2 in the user guide](user-guide-2-get-your-own-copy-of-the-framework.md#working-from-a-second-computer-or-place-devsite).
 5. **Images.** Run `/make-it-so` in each module.
    On each new package at `github.com/orgs/NEWORG/packages`, turn on **Inherit access from source repository**.
 6. **Server.** Run `/install` against your own Linux server, and check each stack's health endpoint.

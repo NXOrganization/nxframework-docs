@@ -35,7 +35,7 @@ uploads. Every app talks to it through the S3 API, so the same code runs on the 
 
 On a server running the built-in store, the mail module's Inbox nightly backup also writes to it,
 in its own bucket `mail-inbox-backup` with a key that can reach only that bucket
-([user guide 5.4](user-guide-5-operations.md#the-inbox-nightly-backup)).
+([user guide, chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#the-webmails-nightly-backup)).
 
 ## What you set
 
@@ -77,7 +77,7 @@ other tool that holds the old pair is refused until you give it the new one.
 
 ### Set up a provider store (beta or production)
 
-1. **BAA first** if real health records will be stored there ([user guide 5.1](user-guide-5-operations.md#_51-targets-and-cloud-providers)).
+1. **BAA first** if real health records will be stored there ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#where-a-stage-can-run)).
 2. **Create the bucket(s)** at the provider, one per name in `STORAGE_BUCKETS` (by default just the
    product's), in the same region as the server.
 3. **Set each bucket up:** default encryption on, versioning on, public access blocked, and CORS
@@ -91,9 +91,9 @@ other tool that holds the old pair is refused until you give it the new one.
    reaches every bucket.
 6. `/install <env>`.
 
-The provider steps, click by click: [DigitalOcean](user-guide-5-operations.md#digitalocean),
-[AWS](user-guide-5-operations.md#aws), [Azure](user-guide-5-operations.md#azure),
-[Google Cloud](user-guide-5-operations.md#google-cloud).
+The provider steps, click by click: [DigitalOcean](builders/servers.md#digitalocean),
+[AWS](builders/servers.md#aws), [Azure](builders/servers.md#azure),
+[Google Cloud](builders/servers.md#google-cloud).
 
 ### Add a bucket for a module
 
@@ -107,14 +107,14 @@ A module that starts keeping files gets its own bucket (knowledge/storage.md).
 ### Move an environment to another server
 
 `/target` offers to move the data; `deploy.ps1 move-data` copies the buckets after the databases
-([Moving between targets](user-guide-5-operations.md#moving-between-targets)). It cannot move between the
+([Move a stage to another server](user-guide-11-put-it-on-a-server.md#move-a-stage-to-another-server)). It cannot move between the
 built-in store and a provider store: copy those by hand (for example with rclone).
 
 ### Backups
 
 The database capture tool does not include files. On alpha they are test data in the volume.
 For production, rely on the provider: versioning, and the provider's own backup or replication
-([user guide 5.4](user-guide-5-operations.md#_54-backups)).
+([user guide, chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#what-is-backed-up-stage-by-stage)).
 
 ## Checking it works
 
@@ -151,11 +151,11 @@ For production, rely on the provider: versioning, and the provider's own backup 
 
 ## More detail
 
-- Setup in the user guide: [Object storage](user-guide-2-setting-up-your-project.md#_29-object-storage),
-  [Targets and cloud providers](user-guide-5-operations.md#_51-targets-and-cloud-providers).
+- Setup in the user guide: [File storage](user-guide-4-connect-outside-services.md#file-storage),
+  [Where a stage can run](user-guide-11-put-it-on-a-server.md#where-a-stage-can-run).
 - The rule every module follows (buckets, the portable S3 calls): knowledge/storage.md.
-- Why the store is chosen by endpoint: ADR 0007.
-- Settings, health checks and failures: Installer operations.
-- Moving data between servers: move-data.
-- The `s3.` address on the router: router nginx docs.
+- Why the store is chosen by endpoint: ADR 0007 (`Installer/_my_stuff/generated_docs/adr/0007-object-store-by-endpoint.md`).
+- Settings, health checks and failures: Installer operations (`Installer/_my_stuff/generated_docs/operations.md`).
+- Moving data between servers: move-data (`Installer/_my_stuff/generated_docs/modules/move-data.md`).
+- The `s3.` address on the router: router nginx docs (`router/_my_stuff/generated_docs/modules/nginx.md`).
 - Every key: Installer/secrets.env.template.

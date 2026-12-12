@@ -36,11 +36,11 @@ into a chat or a handoff.
 - **Honest result.** If a stack does not come up, the install still finishes the other stacks,
   then lists the problem as a blocker and exits non-zero, so a broken stack never reports green.
 - **Image check.** Before it pulls, it tells you whether each published image holds your module
-  folder's last commit ([user guide 5.2](user-guide-5-operations.md#_52-installing-and-reconfiguring)).
+  folder's last commit ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#install-again-or-change-settings)).
 
 An install never puts new module code on a server. Servers run the published images; new code
 reaches them through `/make-it-so` (and `/promote` for beta and production), then Watchtower
-pulls it ([user guide 5.3](user-guide-5-operations.md#_53-watchtower-image-auto-updates)).
+pulls it ([user guide, chapter 10](user-guide-10-publish-an-update.md#how-servers-pick-up-a-new-version)).
 
 ## What you set
 
@@ -67,7 +67,7 @@ The rest you fill as your `TO_DO.md` asks. The groups, in the template's order (
 | Data move | `MOVEFROM_<ENV>__*` (written by `/target`; never fill these by hand) |
 
 The full list, with defaults and which keys are required:
-configuration reference.
+configuration reference (`Installer/_my_stuff/generated_docs/operations.md`).
 
 Three ways to vary a value:
 
@@ -97,10 +97,10 @@ in PowerShell. `-Env` defaults to `DEPLOY_ENV`.
 **Install or re-install an environment.**
 1. On this machine, the first time: `/install alpha --local-build`
    (`.\deploy.ps1 install -Env alpha -LocalBuild`), which builds the images from your folders.
-   Then follow [user guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine) to trust the
+   Then follow [user guide, chapter 3](user-guide-3-start-a-project.md#run-it-on-this-computer) to trust the
    certificate and sign in.
 2. On a server: publish and promote the images first
-   ([user guide 2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)), then
+   ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#the-first-install-on-a-server)), then
    `/install <env>`. If a module shows **STALE**, `/install` asks whether to publish first.
 3. To apply a changed setting to every stack, run the same command again.
 
@@ -112,11 +112,11 @@ any other change needs a full install.
 1. `/target <env> <target>`, for example `/target production aws`. It asks for what is missing
    (domain, host, login, storage, GPU tier) and writes `secrets.env`, `workspace.json` and
    `TO_DO.md`. It never installs and never asks for a password in chat.
-2. Do the provider steps it added to `TO_DO.md` ([user guide 2.8](user-guide-2-setting-up-your-project.md#_28-servers),
-   [5.1](user-guide-5-operations.md#_51-targets-and-cloud-providers)).
+2. Do the provider steps it added to `TO_DO.md` ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#choose-a-server-for-a-stage),
+   [chapter 11](user-guide-11-put-it-on-a-server.md#where-a-stage-can-run)).
 3. Once per new host: `.\deploy.ps1 setup-key -Env <env>` (it asks for the host password once).
    Google Cloud has no password login; add the key to the VM instead
-   ([user guide, Google Cloud](user-guide-5-operations.md#google-cloud)).
+   ([Builders: Google Cloud](builders/servers.md#google-cloud)).
 4. `/install <env>`. `/target <env> none` stops using an environment; it deletes no data.
 
 **Move data to a new server.** When `/target` moves an environment from one server to another, it
@@ -129,19 +129,19 @@ offers to record the old one. After `/install <env>` on the new server:
    back if you need to roll back; `/target <env> forget-old` when you are done.
 
 Nothing moves to or from a local install. Full steps:
-[user guide, Moving between targets](user-guide-5-operations.md#moving-between-targets).
+[user guide, chapter 11](user-guide-11-put-it-on-a-server.md#move-a-stage-to-another-server).
 
 **Share a local install.** `/share` gives a `https://….trycloudflare.com` link and a 6-digit
 sign-in code for the product (`/share support`, `/share cerberus` for the others). Give them only to
 the people the share is for. `/share status` lists shares; `/share stop` ends one, `/share stop all`
 ends every one. Local target only, test data only
-([user guide, Sharing a local install](user-guide-5-operations.md#sharing-a-local-install),
+([user guide, Show it to someone](user-guide-12-show-it-to-someone.md),
 [SHARE_TUNNEL.md](reference/SHARE_TUNNEL.md)).
 
 **Switch settings profiles.** `/use-secrets` lists the profiles; `/use-secrets new demo from base`
 makes one; `/use-secrets demo` makes it active, after showing what changes; `/use-secrets base`
 goes back. Nothing changes on a target until that environment's next `/install`, which names the
-profile it deploys ([user guide 4.10](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets)).
+profile it deploys ([user guide, chapter 10](user-guide-10-publish-an-update.md)).
 
 **Promote an image.** `/make-it-so` in a module publishes `:alpha`. `/promote <module|all> beta`
 points `:beta` at that exact image; `/promote all prod` (from beta, or `--from alpha` when there is
@@ -151,7 +151,7 @@ Nothing is rebuilt. A running server picks up the new tag through Watchtower; a 
 
 **Rotate a generated secret.** `.\deploy.ps1 install -Env <env> -Rotate <KEY>[,<KEY>]` (or
 `-Rotate all-generated`). What it refuses and what to do afterwards:
-Installer README.
+Installer README (`Installer/README.md`).
 
 **After adding a module or a configuration key.** Put the key name in `secrets.env.template`, then
 run `/review-install`. It compares what every module needs with what `install.bat` provides and
@@ -188,30 +188,30 @@ updates the installer and the template. Then `/install`.
 | A module is STALE | Its folder changed after the image was built | `/make-it-so` in that module, `/promote` for beta or production, then install |
 | "Support image ... is not available" (or another stack not started) | No image under this environment's tag | Publish and promote it; locally, use `--local-build` |
 | "Let's Encrypt dry-run failed" | A name has no DNS record, or port 80 is closed | Add the records ([Cloudflare checklist](reference/CLOUDFLARE_SETUP.md)), open port 80, install again |
-| Browser warns on `https://<slug>.localhost` | The local certificate authority is not trusted | Install again, or import `Installer\local-ca.pem` ([user guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine)) |
-| "GHCR_TOKEN not set in secrets.env", then image pulls fail | No registry login | Set `GHCR_USER` and `GHCR_TOKEN` ([user guide 2.6.4](user-guide-2-setting-up-your-project.md#_264-the-personal-access-token-ghcr_user--ghcr_token)) |
+| Browser warns on `https://<slug>.localhost` | The local certificate authority is not trusted | Install again, or import `Installer\local-ca.pem` ([user guide, chapter 3](user-guide-3-start-a-project.md#run-it-on-this-computer)) |
+| "GHCR_TOKEN not set in secrets.env", then image pulls fail | No registry login | Set `GHCR_USER` and `GHCR_TOKEN` ([user guide, chapter 4](user-guide-4-connect-outside-services.md#the-access-token)) |
 | "S3_ENDPOINT is set" on alpha, or "no S3_ENDPOINT" on beta or production | Alpha uses the local store; beta and production need an external one | Empty `S3_ENDPOINT` for alpha; set `<ENV>__S3_ENDPOINT` for the others |
 | "secrets.env has CRLF line endings" | The file was saved with Windows line endings | Save it with LF |
 | A server never picks up a new image | Its container is not watched, or Watchtower is off | `/install watchers <env>` |
 | `/use-secrets` refuses a switch | It would change a database password or encryption key on a host that holds data | Keep those values the same in the profile, or move or reset that data first |
-| A database rejects its password (a "DOWN" blocker) | The volume keeps the password it was created with | Follow the blocker text (runbook); re-running does not fix it |
+| A database rejects its password (a "DOWN" blocker) | The volume keeps the password it was created with | Follow the blocker text (runbook (`Installer/_my_stuff/generated_docs/operations.md`)); re-running does not fix it |
 
 ## More detail
 
-- [User guide, chapter 5: Operations](user-guide-5-operations.md): targets and providers,
+- [User guide, chapter 11](user-guide-11-put-it-on-a-server.md): targets and providers,
   installing and reconfiguring, Watchtower, backups.
-- [User guide 4.10: Environments, deploys and secrets](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets).
-- Installer README: every file in the folder, the deploy verbs,
+- [User guide, chapter 10](user-guide-10-publish-an-update.md).
+- Installer README (`Installer/README.md`): every file in the folder, the deploy verbs,
   generated secrets and rotation.
-- Maintainer docs: overview,
-  architecture,
-  deploy rules,
-  what an install leaves on a box,
-  operations and runbook,
+- Maintainer docs: overview (`Installer/_my_stuff/generated_docs/README.md`),
+  architecture (`Installer/_my_stuff/generated_docs/architecture.md`),
+  deploy rules (`Installer/_my_stuff/generated_docs/business-rules.md`),
+  what an install leaves on a box (`Installer/_my_stuff/generated_docs/data-model.md`),
+  operations and runbook (`Installer/_my_stuff/generated_docs/operations.md`),
   deploy.ps1,
-  move-data,
-  share.
+  move-data (`Installer/_my_stuff/generated_docs/modules/move-data.md`),
+  share (`Installer/_my_stuff/generated_docs/modules/share.md`).
 - The sharing rule: knowledge/remote-share.md.
 - Second development site and hand-off to another organization (also Installer tools):
-  [user guide 1.4](user-guide-1-getting-the-framework.md#_14-devsite-a-second-development-site) and
-  [1.5](user-guide-1-getting-the-framework.md#_15-fork-another-organization-takes-ownership).
+  [user guide, chapter 2](user-guide-2-get-your-own-copy-of-the-framework.md#working-from-a-second-computer-or-place-devsite) and
+  [chapter 2](user-guide-2-get-your-own-copy-of-the-framework.md#handing-the-project-to-another-organization-fork).

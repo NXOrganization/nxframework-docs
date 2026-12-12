@@ -26,8 +26,8 @@ Choose the **phone** record feature in `/new-module` (with **documents**). It co
 the `ws` and `qrcode` packages, and asks whether calls and texts are wanted. Then:
 
 1. Build the Android app with your project's own signing key and publish it at
-   `https://apps.<domain>/phone` (the app's README;
-   [User guide, "The phone app"](user-guide-3-creating-the-application.md#the-phone-app)).
+   `https://apps.<domain>/phone` (the app's README (`kits/phone-kit/android/README.md`);
+   [User guide, chapter 7](user-guide-7-add-a-module-or-a-second-product.md#build-and-publish-the-phone-app)).
 2. Install it on a phone from that address (allow "Install unknown apps" for the browser once).
 3. On the page, open "Your phone" and scan the code with the app.
 

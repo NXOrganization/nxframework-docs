@@ -1,0 +1,176 @@
+# Modules — the technical details
+
+For builders. The user guide's [chapter 14](user-guide-14-work-with-other-modules-and-sites.md)
+says how to work across modules and sites; this page says what happens underneath. The commands
+below are what Claude runs when you ask it; you don't need to type them.
+
+## How modules talk to each other
+
+- **Signed calls.** Every call between modules is signed (`nx-hmac v2`, from
+  `kits/service-kit/`): a key id, a timestamp, a one-time nonce and a signature over the method,
+  the path and the body. The other side checks it before reading anything. Each pair of modules
+  has its own secret, which the install makes and keeps. Never send a shared key or a bearer
+  token, and never put a secret in the browser. Details: [Service calls](kits/service-calls.md).
+- **Errors.** Every service reports its errors to Support, with personal data removed first:
+  [Support](modules/support.md).
+- **Documents for AI agents (MCP).** An app that declares `mcp` lets AI agents read its documents
+  over MCP: [Documents for AI](kits/documents-for-ai.md).
+- **Events from Cerberus** reach a module at its receiver path (below: *Its Cerberus entity*).
+
+## Handoffs, underneath
+
+- **One repository, one module per session.** Every module is a folder of the one repo; open the
+  module you are changing in its own VS Code window, so its `CLAUDE.md` is loaded.
+- **A handoff** is a dated Markdown file in `_handoffs\` plus a row in `_handoffs\INDEX.md`. The
+  format is in `_handoffs/README.md`:
+  - one file per message, `<FROM>__<TO>__<topic>__YYYY-MM-DD.md` (`FROM` and `TO` are module folder
+    names); a reply keeps the topic and adds `__REPLY` (then `__REPLY2`, …); the files sharing a
+    topic form one thread;
+  - each message opens with its subject and the lines **Date**, **From**, **To**, **Re** and
+    **Status** (`OPEN`, `ANSWERED` or `CLOSED`);
+  - a finished thread moves, every file of it, into `_handoffs/completed/`, its rows set to
+    `CLOSED`. Nothing is deleted.
+- **`/handle-handoffs`** (or the words "handle handoffs") answers what waits on a module at its
+  next start: it decides each ask, does or plans the work and posts the reply.
+  **`/complete-handoffs`** drives the threads you started to completion.
+- **A handoff to a framework module** (e.g. Product → Cerberus), or a change of code to answer one,
+  makes the session tell you that framework code may change, and decide the kind with you first
+  ([Builders: releases](builders/releases.md#framework-updates-underneath)).
+- **Platform-wide changes** (a new module, a new configuration key, a new subdomain) go through
+  `/new-module`, `/review-install`, `/install` and `/update-arch`, in that order.
+
+## The registration file (platform.json)
+
+A module can carry a `platform.json` in its folder (its key, `converting` or `active`, its
+containers, volumes and bucket) and a compose template, `deploy/compose.yaml`, written with the
+platform's placeholders. Then nothing is added to `install.bat` by hand: `/install` compiles the
+file on your machine (Node.js is needed then), stops on a mistake with the file and the key named,
+and installs the module as its own stack. devsite (`devsite list`) and the image check pick it up
+too, so registering a module changes no framework file: `/new-module` writes these files for you.
+
+- **Status.** A `converting` module runs on alpha only, so you can bring a product over while beta
+  and production stay as they are; set it to `active` when it is ready.
+- **Check the files without installing:** `node Installer/platform-modules.mjs --root . --check`.
+- **Request size.** Its hosts accept request bodies up to 10 MB. A module that takes larger
+  uploads sets `"maxBodyMb"` (up to 200) to at least its app's own limit, or a bigger upload is
+  refused by the router before the app sees it.
+- **Hosts and card.** Its `subdomains` give it its own hosts (`<label>.<your domain>`, with the
+  same protections as the product's: certificate, maintenance page while it is down, country
+  block, legal pages), and `landing` its card on the landing page once it is `active`. Add a DNS
+  record for each new host before the install, as for any platform name; the router needs no
+  change.
+- **Redis.** `"redis": true` gives it a Redis cache.
+- **Secrets and signed calls.** `"secrets"` gives it its secrets (ones you enter in `secrets.env`,
+  and ones the installer generates and keeps) and its signed calls to and from Support, Cerberus,
+  the product or another module. The installer writes all of it into the module's env file.
+- **Support and autofix.** Its `support` key gives it its row in Support (its errors land there,
+  its signed calls are accepted, and Support's dead-man polls its health unless
+  `"monitor": false`). `autofix` lets the autofix runner work on it (off unless
+  `"enabled": true`; `protected` names paths it must never edit).
+- **Reconfigure one module** without a full install: `/install reconfig <key>`. For a MongoDB
+  module installed before its application user existed, run one full `/install` first; reconfig
+  says so.
+
+### Its database
+
+`"database": "postgres"` or `"mongo"` gives the module its own database, in its own stack.
+
+- A MongoDB is a one-node replica set, so the module can use transactions; the installer adds that
+  to the module's compose itself.
+- The module's app signs in to its MongoDB as its own application user, not as root: it can read,
+  write, create and drop its databases (its tenants' too) but cannot manage users or the server.
+  The root password stays out of the app's env file, in a `.db.env` beside it that only the
+  database container reads.
+- If an install stops because the module's `<key>-db-data` volume holds another database engine's
+  files (the module changed from MariaDB to MongoDB, say), export what you need from it, move it
+  aside or remove it, and install again. The installer never deletes it.
+
+### Append-only collections
+
+A MongoDB module can list collections that must never change (`"appendOnly"`). Their rows are
+chained by hash, so that a change is detected within the hour and reaches Support's security desk
+as a `ledger-integrity` alert. Support keeps each chain's anchors and prune records and lists them
+under **Chains** ([Service calls: append-only records](kits/service-calls.md#append-only-records-tamper-evidence)).
+A collection that already holds rows starts its chain after them, leaving them as they are and not
+covered.
+
+### Its mail
+
+A module that sends mail (a new tenant Owner's setup link, alerts) says `"mail": true`. Its env
+file then gets the same `EMAIL_*` settings Support and the product get.
+
+- On this machine that is always Mailpit, with the local certificate authority the module must
+  trust for the mail connection (`EMAIL_TLS_CA_B64`), so a module can create tenants in a local
+  install.
+- On a server it is your mail provider, or the `mail-smtp` bridge with the module's own login when
+  you add its key to `MAIL_SMTP_APPS`. Only if nothing it mails can carry health or legal case
+  content: the bridge has no BAA.
+- Read the settings the way Support's mailer does.
+
+### Its Cerberus entity
+
+A module that Cerberus bills says `"cerberusEntity": { "receiver": "/api/accounting/events" }`
+(the path its app takes Cerberus's events on). Each install then registers it in Cerberus under
+its key, with an internal address (`http://<key>-app:<port><path>`, no public route needed),
+whether or not the module runs yet. It needs no billing secret in `secrets.env`: the two signed
+pairs between the module and Cerberus are its only credential, and the installer adds them. If
+Cerberus is not up yet, the install says so and the next install registers it. A module you
+registered in Cerberus by hand before this moves to the key at its next `/framework-update`.
+
+**Tenants.** Add `"tenants": true` when Cerberus should also create and retire the module's
+tenants. A platform owner (`ADMIN_USER`, or one listed in `ADMIN_OWNERS`) then finds the module on
+the Cerberus console's **Module tenants** page (what the page does: the user guide's
+[chapter 14](user-guide-14-work-with-other-modules-and-sites.md#manage-a-modules-tenants-keys-and-settings-from-cerberus)). The
+module answers two signed routes for this, and takes Cerberus's events at its receiver path. The
+service kit gives it all three (`kits/service-kit/platformTenants.js`), and `/new-module` wires
+them: the module writes only its own site creation, teardown and audit.
+
+**API keys.** A module whose partners call it with API keys declares them too:
+`"keys": { "prefix": "acme_live_", "bindings": ["tenant", "vendor"], "scopes": ["orders.read"] }`.
+Add `"scopeMode": "one"` when each key carries exactly one of those scopes (the module then reads
+`scope` as one word, not a list). An owner issues and revokes those keys on Cerberus's **Module
+keys** page. Cerberus keeps only a key's first characters and a fingerprint, and sends the module
+what it needs to check it. The module checks a key with the service kit
+(`kits/service-kit/platformKeys.js`, wired by `/new-module`). It keeps its own copy of the keys'
+records (never the keys), so a key keeps working while Cerberus is down. Once a day it compares its
+copy with Cerberus's; a key Cerberus no longer lists keeps working and is reported to Support, and
+only a revoke stops it.
+
+**Configuration kept in Cerberus.** A module can keep some of its configuration in Cerberus (its
+webhooks, its partners, its thresholds), so an owner edits it on Cerberus's console with a record
+of every change. It lists the kinds in `"cerberusConfig"` beside its `cerberusEntity`, each with
+the shape of one item:
+`[ { "kind": "webhooks", "event": "webhook", "id": "name", "ops": ["set", "status", "removed"], "schema": { … } } ]`.
+The owner edits it on the **Module configuration** page. A secret field is write-only: Cerberus
+keeps it, and sends it to the module, only sealed for that module; if you rotate the module's
+Cerberus pair, enter the secret again. The module applies the changes with the service kit
+(`kits/service-kit/platformConfig.js`, wired by `/new-module`). Like its keys, it keeps its own
+copy, so it works while Cerberus is down, and compares it with Cerberus's once a day.
+
+## Switching a module off, underneath
+
+`/disable-module <key> beta` (or `alpha`, `production`, `all`) edits `secrets.env` only
+(`<ENV>__MODULES_OFF` for a registered module; `<ENV>__IMAGING=off` / `on` for `imaging`). The next
+`/install` of that environment stops and removes its containers, the router stops serving its
+hosts, its landing card goes, and Watchtower and the backup stop covering it. Its volumes, bucket,
+secrets and folders stay, so `/enable-module <key> beta` and the next `/install` bring it back as
+it was. Modules that call it keep running, but their calls to it fail while it is off; the command
+lists them before you confirm. The core modules and the product cannot be switched off; removing a
+product for good is the planned `/remove-product` (not built yet).
+
+## A second site, underneath
+
+- **`devsite sync`** pulls the repo (`--ff-only`; it never merges or overwrites your changes), the
+  Claude config and the latest bundle. A `sync` or `pull` that cannot fast-forward reports `WARN`.
+- **`/commit-session`**, anywhere in the workspace, commits the one repo once, pushes, merges into
+  `main` and cleans up the branch. In `~\.claude` (the **Commands** shortcut opens it) it saves a
+  changed Claude command or skill.
+- **`devsite publish`** after resealing the secrets or changing an untracked root file (the last
+  publish wins).
+- **Both sites deploy to the same `:alpha` tag**, and a server picks up whichever image was pushed
+  last. `/make-it-so` step 0 refuses to build when the code is missing commits already on `main`
+  ("HEAD is missing N commit(s)"); run `git merge origin/main`, resolve any conflicts, then deploy.
+- **The router's externally built assets** it serves are optional: where their sources are
+  missing, the committed copies are used, and the report says so (optional pairs in the module's
+  `.deploy-assets` manifest).
+- Every devsite command and message: the [devsite reference](reference/DEVSITE_REFERENCE.md#troubleshooting).

@@ -17,7 +17,7 @@ maintainer docs in `<module>/_my_stuff/generated_docs/`. Click a module name bel
 | **[Support](modules/support.md)** | Error and health intake for every service, the staff desk that triages them, security alerts, and an optional autofix runner. | `support.nxframework.com` |
 | **[Cerberus](modules/cerberus.md)** | Billing: one Stripe account, products as revenue segments, invoices, usage, credit limits and lockout, an append-only ledger, and QuickBooks Online. Stored secrets are encrypted at rest. | `cerberus.nxframework.com` |
 | **[mail](modules/mail.md)** | Email: a submission bridge (`mail-smtp`) that apps send through, sending via Cloudflare Email Sending, and the Inbox webmail on Cloudflare Workers. | `inbox.nxframework.com` |
-| **imaging** (optional) | A DICOMweb service for products that keep clinical images (X-ray, CT, MR, ultrasound): stores, finds and returns them for the product, one tenant per signed call; bytes in the object store, index in its own Postgres. Off until a project turns it on (`IMAGING=on`; [User guide](user-guide-3-creating-the-application.md#imaging-optional-module), `imaging/README.md`). | none (reached only inside the platform) |
+| **imaging** (optional) | A DICOMweb service for products that keep clinical images (X-ray, CT, MR, ultrasound): stores, finds and returns them for the product, one tenant per signed call; bytes in the object store, index in its own Postgres. Off until a project turns it on (`IMAGING=on`; [User guide](user-guide-7-add-a-module-or-a-second-product.md#medical-images-the-imaging-module), `imaging/README.md`). | none (reached only inside the platform) |
 | **[Storage](modules/storage.md)** | An S3-compatible object store. Locally and on alpha it is SeaweedFS (`storage-s3`); elsewhere a provider's S3 (AWS S3, DigitalOcean Spaces, …). | `s3.nxframework.com` (local/alpha only) |
 | **[Installer](modules/installer.md)** | Turns one `secrets.env` into every stack's configuration and brings the platform up on a target. Not a running service. | — |
 
@@ -67,7 +67,7 @@ There are three environments, each with its own domain, its own image tag and it
 A local install is a full platform on your machine: `https://nxframework.localhost`,
 `https://app.nxframework.localhost`, … with a local certificate authority and every email
 caught by Mailpit at `http://localhost:8025`. It is for building and testing with made-up
-data only. See [Targets and cloud providers](user-guide-5-operations.md#_51-targets-and-cloud-providers) in the user guide for what each target needs.
+data only. See [Where a stage can run](user-guide-11-put-it-on-a-server.md#where-a-stage-can-run) in the user guide for what each target needs.
 
 ## Configuration
 
@@ -92,14 +92,14 @@ flowchart LR
 ```
 
 1. **Make the project.** Get a fresh copy of the framework with `clone.bat`
-   ([user guide, chapter 1](user-guide-1-getting-the-framework.md#_13-clone-a-new-project-of-your-own)) and run `/use-framework` in it. It asks for the
+   ([user guide, chapter 2](user-guide-2-get-your-own-copy-of-the-framework.md#a-new-project-of-your-own-clone)) and run `/use-framework` in it. It asks for the
    name, domain, GitHub owner and repo, and targets, rewrites every placeholder, mints
    fresh local secrets (no secret from the copy is ever kept), creates ONE git repository at
    the root — the root files and every module folder — and writes `TO_DO.md` with every
-   remaining manual step ([user guide, chapter 2](user-guide-2-setting-up-your-project.md)).
+   remaining manual step ([user guide, chapter 3](user-guide-3-start-a-project.md)).
 2. **Build the product.** Run `/new-module` in the product's folder (`Product`). It reads
    `functionality.txt`, asks for whatever is missing, applies every rule in `knowledge/` that
-   fits, and builds nothing until you confirm ([user guide, chapter 3](user-guide-3-creating-the-application.md)).
+   fits, and builds nothing until you confirm ([user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md)).
 3. **Run it locally.** `/install alpha --local-build` builds the images from your folders
    and starts everything on your machine.
 4. **Publish images.** `/make-it-so` in a module builds its image and pushes `git-<sha>`
@@ -149,10 +149,10 @@ for student data — is listed in the project's `TO_DO.md`.
 
 | You want to… | Read |
 |---|---|
-| Build the product day to day (the Claude Code workflow, commands, testing, deploys) | [User guide, chapter 4](user-guide-4-working-with-the-application.md) |
-| Install or change a target | [User guide, chapter 5](user-guide-5-operations.md), ../Installer/README.md |
-| Describe your product (`functionality.txt`, desk vs sidebar, …) | [User guide, chapter 3](user-guide-3-creating-the-application.md) |
-| Give someone a copy, or get one | [User guide, chapter 1](user-guide-1-getting-the-framework.md) |
+| Build the product day to day (the Claude Code workflow, commands, testing, deploys) | [User guide, chapter 8](user-guide-8-change-how-something-works.md) |
+| Install or change a target | [User guide, chapter 11](user-guide-11-put-it-on-a-server.md), ../Installer/README.md |
+| Describe your product (`functionality.txt`, desk vs sidebar, …) | [User guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md) |
+| Give someone a copy, or get one | [User guide, chapter 2](user-guide-2-get-your-own-copy-of-the-framework.md) |
 | Everything you need to do, in order | [USER_GUIDE.md](USER_GUIDE.md) |
 | Know the rules every module follows (sign-in, tenancy, tenant settings, errors, billing, …) | ../knowledge/INDEX.md |
 | Understand one module | `<module>/_my_stuff/generated_docs/README.md` |

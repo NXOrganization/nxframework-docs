@@ -34,7 +34,7 @@ through Cloudflare Email Routing in the **Inbox**, a webmail that runs on Cloudf
   person's **fail-safe** address outside your domain. Admins manage mailboxes and members.
 - **Error reports without content.** Bridge and Inbox errors go to Support, stripped of addresses,
   subjects, bodies and tokens.
-- **A nightly Inbox backup** off Cloudflare ([The Inbox nightly backup](user-guide-5-operations.md#the-inbox-nightly-backup)).
+- **A nightly Inbox backup** off Cloudflare ([The webmail's nightly backup](user-guide-15-keep-it-safe-and-backed-up.md#the-webmails-nightly-backup)).
 
 **Not for health or legal content.** Cloudflare has no BAA, so the bridge and the Inbox are outside
 the HIPAA/CMIA boundary. Never route an app through the bridge if its mail can carry health
@@ -44,7 +44,7 @@ The Inbox stores mail in Cloudflare too, and its sign-in page says so.
 ## What you set
 
 **Cloudflare first.** The Workers Paid plan, Email Sending on your domain, Email Routing, SPF, DKIM,
-DMARC and the three tokens: [2.7 Domain, Cloudflare and email](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email),
+DMARC and the three tokens: [chapter 4](user-guide-4-connect-outside-services.md#your-domain-cloudflare-and-email),
 click by click in [CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).
 
 **Sending** (in `Installer/secrets.env`):
@@ -88,7 +88,7 @@ leave `MAIL_SUPPORT_KEY` empty.
 1. Do the Cloudflare steps above and fill the **Sending** keys, with
    `<PFX>_MAIL_SEND_DRIVER=cloudflare` for that environment.
 2. Publish the images once: `/make-it-so` in `mail` (it publishes both), then `/promote` for beta
-   or production ([2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)).
+   or production ([chapter 11](user-guide-11-put-it-on-a-server.md#the-first-install-on-a-server)).
 3. `/install <env>`. The log says `mail-smtp is up — …` with the routed apps, or
    `mail-smtp not started: <reason>` (the apps then keep their direct `EMAIL_*`).
 
@@ -135,7 +135,7 @@ The nightly timer runs at about 03:30 on the `MAIL_INBOX_DEPLOY_ENV` server and 
 environment's object store: on the built-in store the install makes the bucket and its key; on a
 provider store you create the bucket and a key limited to it (`MAIL_INBOX_BACKUP_S3_ACCESS_KEY` /
 `_SECRET`), and the install proves the key lists the bucket first. Run one now with `sudo systemctl start mail-inbox-backup.service`. Details and restore:
-[5.4](user-guide-5-operations.md#the-inbox-nightly-backup) and the restore steps.
+[chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#the-webmails-nightly-backup) and the restore steps (`mail/_my_stuff/generated_docs/operations.md`).
 
 ## Checking it works
 
@@ -169,13 +169,13 @@ provider store you create the bucket and a key limited to it (`MAIL_INBOX_BACKUP
 | Install: `The Inbox will NOT be deployed: ADMIN_USER … is inside the Inbox's own domain` | `ADMIN_USER` is an address the Inbox itself receives | Set `ADMIN_USER` to an address outside your domain and re-run |
 | Mail to an address never arrives | Its routing rule does not point at the Worker | Cloudflare *Email Routing* → the rule → **Send to a Worker → `orange-inbox-email`** |
 
-More: mail troubleshooting.
+More: mail troubleshooting (`mail/_my_stuff/generated_docs/operations.md`).
 
 ## More detail
 
-- mail maintainer docs:
-  operations (every setting, logs, health),
-  business rules (budgets, sign-in, limits).
+- mail maintainer docs (`mail/_my_stuff/generated_docs/README.md`):
+  operations (`mail/_my_stuff/generated_docs/operations.md`) (every setting, logs, health),
+  business rules (`mail/_my_stuff/generated_docs/business-rules.md`) (budgets, sign-in, limits).
 - The bridge's design and run order: DESIGN_SEND_DRIVERS.md;
   the Inbox run record: ORANGE_INBOX_RUN.md.
 - Cloudflare and DNS, step by step: [CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).

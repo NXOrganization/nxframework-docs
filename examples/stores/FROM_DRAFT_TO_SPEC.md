@@ -1,6 +1,6 @@
 # From the first draft to a working spec
 
-The spec in [USER_GUIDE.md §3.5](user-guide-3-creating-the-application.md#_35-example) is a **first draft**: a
+The spec in [USER_GUIDE.md, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#an-example) is a **first draft**: a
 reasonable description of a grocery point-of-sale system that still breaks several of the
 platform's rules. [functionality.txt](examples/stores/functionality.txt ':ignore') in this folder is the **same product
 after review**. This page walks through every difference, says which rule caused it, and ends

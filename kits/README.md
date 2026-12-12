@@ -31,7 +31,7 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 
 ## How a kit is attached
 
-1. Say what you want in `functionality.txt` (the options are in [the user guide, 3.3](user-guide-3-creating-the-application.md#_33-the-options)).
+1. Say what you want in `functionality.txt` (the options are in [the user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#what-you-can-choose)).
 2. `/new-module` shows the kits it will copy before building, copies them, wires them up and adds
    the drift test. For data a kit needs from you — note types, a workflow, AI features — it asks.
 3. Some kits also run their own container (the converter for documents-for-AI, the LLM). Those are

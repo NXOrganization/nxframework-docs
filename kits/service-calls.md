@@ -39,7 +39,7 @@ removal is recorded. The record of each check, and of each removal, is kept outs
 database, in Support, so whoever can write the database cannot also rewrite the evidence.
 
 A collection that already holds rows when its module first uses the chain starts the chain **after**
-them (`ensureChain` with `startAfterSeq`, the kit's README). The
+them (`ensureChain` with `startAfterSeq`, the kit's README (`kits/service-kit/README.md`)). The
 older rows are left exactly as they are, and they are not covered: Support receives one low
 `ledger-integrity` message saying how many rows came before the chain.
 
@@ -77,10 +77,10 @@ Two more files work the same way, also wired in by `/new-module`:
 
 Each copy is compared with Cerberus's once a day. Something Cerberus no longer lists is kept and
 reported, never dropped
-(Its configuration in Cerberus).
+(Its configuration in Cerberus (`knowledge/platform-registration.md`)).
 
 One more file every module with a server copies: **`trustProxy.js`**. Behind the router every
 request arrives from the router's address; with it, the module sees the real client's address, so
 one caller cannot use up everyone's rate limit. It trusts the forwarded address only when the
 request really came through the router (the installer writes `TRUST_PROXY_HOSTS=router-app` for
-every module; Its client address).
+every module; Its client address (`knowledge/platform-registration.md`)).

@@ -22,7 +22,7 @@ there with sign-in, tenants, error reporting, storage and billing already wired 
 | full | `app` | the UI and the API: login with two-factor codes, tenants, your pages |
 | headless | `headless` | only `/api/*` and `/health`; any other address goes to the landing page |
 
-**What the platform gives it** ([user guide, 3.7](user-guide-3-creating-the-application.md#_37-what-the-platform-gives-the-product)), so
+**What the platform gives it** ([user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#what-the-platform-gives-your-product)), so
 you never build these yourself:
 
 - **Sign-in** (full mode). Email plus a 6-digit code from an authenticator app, with a setup email
@@ -30,7 +30,7 @@ you never build these yourself:
   always `999999` (knowledge/sign-in.md).
 - **Tenants.** Every product is multi-tenant. A product for one organization simply has one
   tenant. Each tenant has its own database and its own id (like `1A2B3-CXY4Z`); the platform owner
-  creates tenants ([user guide, Tenant ids and the system office](user-guide-3-creating-the-application.md#tenant-ids-and-the-system-office)).
+  creates tenants ([user guide, Tenant ids and the system office](user-guide-5-describe-your-product-and-have-it-built.md#tenant-ids-and-the-system-office)).
 - **Errors go to Support.** The product reports caught errors with `reportHandled` (in the
   browser, `nx.reportHandled`), and server faults are forwarded too. Each report is scrubbed of
   personal data and appears in [Support](modules/support.md) under "Product".
@@ -39,7 +39,7 @@ you never build these yourself:
   If Cerberus reports a tenant as locked (unpaid), that tenant can still read but not save
   (knowledge/tenant-billing.md).
 - **Files in S3 storage**, in the product's own bucket (`product` by default). Locally that is
-  SeaweedFS; on servers your provider's S3 ([user guide, 2.9](user-guide-2-setting-up-your-project.md#_29-object-storage)).
+  SeaweedFS; on servers your provider's S3 ([user guide, chapter 4](user-guide-4-connect-outside-services.md#file-storage)).
   User files never go to the container's disk.
 - **Data** in `product-db`: one system database plus one database per tenant. It is a one-node
   replica set (`rs0`), so the product can use transactions. The product connects with `MONGO_URL`
@@ -62,8 +62,8 @@ you never build these yourself:
 description: who uses it, the roles, the record, the screens and the data it holds. The framework
 ships a placeholder that starts with `REPLACE THIS FILE`; until you replace it, the product counts
 as "not specified yet". The format and every option are in
-[user guide, 3.1–3.4](user-guide-3-creating-the-application.md#_31-the-spec-file), with a worked example in
-[3.5](user-guide-3-creating-the-application.md#_35-example).
+[user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#your-products-description-file), with a worked example in
+[chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#an-example).
 
 **In `Installer/secrets.env`:**
 
@@ -79,7 +79,7 @@ as "not specified yet". The format and every option are in
 | `PRODUCT_JWT_SECRET` | Minted. Signs sign-in sessions; pin it |
 | `PRODUCT_S3_BUCKET` | The bucket (default `product`) |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET` | Storage on beta and production (empty locally) |
-| `CRB_NXFRAMEWORK_STRIPE_KEY` and the other Stripe keys | Billing, held by Cerberus only ([user guide, 2.10](user-guide-2-setting-up-your-project.md#_210-stripe-quickbooks-online-and-anthropic)) |
+| `CRB_NXFRAMEWORK_STRIPE_KEY` and the other Stripe keys | Billing, held by Cerberus only ([user guide, chapter 4](user-guide-4-connect-outside-services.md#stripe-quickbooks-online-and-anthropic)) |
 | `PRODUCT_CONVERTER`, `PRODUCT_LLM` (and its `PRODUCT_LLM_*` keys) | `on` runs the documents-for-AI converter or the self-hosted model ([Documents for AI](kits/documents-for-ai.md), [LLM](kits/llm.md)) |
 | `RESET_ON_BOOT` | Danger, test environments only: `true` asks the product to wipe its data once on its next boot, if your product supports it |
 | `PRODUCT_<ANYTHING>` | Your own settings. Every `PRODUCT_*` key reaches the product unchanged, except the two database passwords |
@@ -91,10 +91,10 @@ The signing keys between the product and Support or Cerberus (`NXS_PRODUCT__*`, 
 
 ### Build the product the first time
 
-1. Write `Product/functionality.txt` ([user guide, 3.2](user-guide-3-creating-the-application.md#_32-the-format)).
+1. Write `Product/functionality.txt` ([user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#write-the-description)).
 2. Open `Product` in VS Code, start a Claude session, and type `/new-module`. Answer what it asks,
    check the summary, and confirm. It builds nothing before you do
-   ([user guide, 3.6](user-guide-3-creating-the-application.md#_36-build-it-with-new-module)).
+   ([user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md#have-it-built)).
 3. It writes the module's `CLAUDE.md` (the rules it follows) and `_my_stuff/PROJECT_OVERVIEW.md`,
    registers the product with the platform, and ends with `/audit-codebase` and `/audit-api`.
 4. Run it: `/install alpha --local-build`, then sign in at `https://app.nxframework.localhost`
@@ -106,7 +106,7 @@ You get a clean base, not your features. The spec's `Features to build next` lis
 
 One feature per Claude session in `Product`: describe it, let Claude build and test it, check it
 in the running app, review the diff, then `/make-it-so` and `/commit-session`. The full loop is
-[user guide, 4.6](user-guide-4-working-with-the-application.md#_46-the-daily-loop).
+[user guide, chapter 8](user-guide-8-change-how-something-works.md#change-something-in-your-product).
 
 ### Add a kit or an option later
 
@@ -114,7 +114,7 @@ Add the line to `functionality.txt` (for example `record features: notes`), then
 `Product` session to apply the matching rule, for example "apply knowledge/record-features.md".
 The rules are listed in knowledge/INDEX.md. Adding billing later is a
 supported step. Switching `desk` and `sidebar` rebuilds the UI; switching `app` and `headless` is
-in effect a new module ([user guide, 3.11](user-guide-3-creating-the-application.md#_311-changing-your-mind-later)).
+in effect a new module ([user guide, chapter 8](user-guide-8-change-how-something-works.md#change-your-mind-about-the-products-shape)).
 
 ### Add a setting of your own
 
@@ -126,7 +126,7 @@ in effect a new module ([user guide, 3.11](user-guide-3-creating-the-application
 
 1. `/make-it-so` in `Product` publishes the image as `:alpha`.
 2. `/promote product beta` (or `prod`) moves that same image on. On a server, Watchtower picks it
-   up; the first time, run `/install <env>` ([user guide, 2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)).
+   up; the first time, run `/install <env>` ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#the-first-install-on-a-server)).
 3. After the first deploy, make sure Support watches the product
    ([Support: Watch the product](modules/support.md#watch-the-product-once-it-is-deployed)).
 
@@ -134,7 +134,7 @@ in effect a new module ([user guide, 3.11](user-guide-3-creating-the-application
 
 `/share` puts your local install on a temporary public link and prints a sign-in code for it
 (`999999` does not work through a share). See
-[Sharing a local install](user-guide-5-operations.md#sharing-a-local-install).
+[Show it to someone](user-guide-12-show-it-to-someone.md).
 
 ## Checking it works
 
@@ -151,7 +151,7 @@ in effect a new module ([user guide, 3.11](user-guide-3-creating-the-application
 |---|---|---|
 | `app.` shows a maintenance page | The product isn't built or deployed, or `product-app` is down | Build it (`/new-module`), then `/install alpha --local-build`; on a server, check `docker logs nxframework-product-app` |
 | `/new-module` says the product is "not specified yet" | The placeholder spec is still there | Replace `Product/functionality.txt` |
-| `/install` lists the product as STALE or unpublished | The image is older than the folder, or was never published | `/make-it-so` in `Product`, then `/promote` for beta or production ([user guide, 5.2](user-guide-5-operations.md#_52-installing-and-reconfiguring)) |
+| `/install` lists the product as STALE or unpublished | The image is older than the folder, or was never published | `/make-it-so` in `Product`, then `/promote` for beta or production ([user guide, chapter 11](user-guide-11-put-it-on-a-server.md#install-again-or-change-settings)) |
 | `999999` is refused | Not a local install, or you came in through a share | Use the authenticator code, or the share's own code |
 | No setup email on a server | The mailbox settings `EMAIL_*` are empty | Fill them in and run `/install reconfig product <env>` |
 | `product-db` refuses the app after a reinstall, or stays unhealthy | `PRODUCT_DB_PASSWORD` changed, but the database keeps its first one (its healthcheck signs in, so it never becomes healthy) | Put the original value back in `secrets.env` |
@@ -164,20 +164,20 @@ in effect a new module ([user guide, 3.11](user-guide-3-creating-the-application
 | Data vanished after an install | `RESET_ON_BOOT=true` was left on | Set it back to `false` |
 
 **Backups.** On a server, the on-demand database capture tool also dumps `product-db`
-(`product-mongo.archive.gz`; [user guide, The database capture tool](user-guide-5-operations.md#the-database-capture-tool)).
+(`product-mongo.archive.gz`; [user guide, chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#keep-a-copy-of-a-servers-databases)).
 It is for test data and moves between environments, not a backup system: plan the product's
-production backups with the rest ([5.4](user-guide-5-operations.md#_54-backups)).
+production backups with the rest ([chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#what-is-backed-up-stage-by-stage)).
 
 ## More detail
 
-- Specifying and building it: [user guide, chapter 3](user-guide-3-creating-the-application.md);
-  working on it day to day: [chapter 4](user-guide-4-working-with-the-application.md)
-- More than one product: [user guide, 3.8](user-guide-3-creating-the-application.md#_38-more-than-one-product)
+- Specifying and building it: [user guide, chapter 5](user-guide-5-describe-your-product-and-have-it-built.md);
+  working on it day to day: [chapter 8](user-guide-8-change-how-something-works.md)
+- More than one product: [user guide, chapter 7](user-guide-7-add-a-module-or-a-second-product.md#add-a-second-product)
 - The rules it follows: knowledge/INDEX.md, especially
   tenancy, error-reporting,
   storage, tenant-billing,
   headless-service and
   platform-registration
-- [Kits](kits/README.md) and [the standard product UI](user-guide-3-creating-the-application.md#_39-the-standard-product-ui)
+- [Kits](kits/README.md) and [the standard product UI](user-guide-5-describe-your-product-and-have-it-built.md#the-standard-look-and-the-help-button)
 - Once built: `Product/CLAUDE.md` (written by `/new-module`) and `Product/_my_stuff/generated_docs/`
   (written by `/document-codebase`) for the maintainer view

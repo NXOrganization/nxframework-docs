@@ -99,7 +99,7 @@ refund and a settings change; the alert routing (who receives what); records of 
 - TLS for every public name, HTTP only redirecting to HTTPS, and HTTP Strict Transport Security:
   `router/nginx/templates/default.conf.template`. Certificates renew automatically and nginx
   reloads them (`router/docker/40-cert-reload.sh`). Cloudflare's SSL mode is "Full (strict)", so
-  the leg from Cloudflare to the server is verified TLS too: `Documentation/USER_GUIDE.md` section 2.7.
+  the leg from Cloudflare to the server is verified TLS too: `Documentation/USER_GUIDE.md` chapter 4.
 - Stored credentials in the billing service (Stripe keys, QuickBooks tokens, sign-in seeds)
   sealed with AES-256-GCM under a key the installer mints: `Cerberus/src/dataKey.js`.
 - Secrets kept in one file that is never committed, `Installer/secrets.env` (key names only in
@@ -133,7 +133,7 @@ and rotation record; a TLS scan of each public name.
 - Beta and production run only images already tested on an earlier tier, moved by tag without a
   rebuild: `claude_commands/promote.md`.
 - Separate environments (alpha, beta, production), with synthetic data only below production:
-  `Documentation/USER_GUIDE.md` section 4.10.
+  `Documentation/USER_GUIDE.md` chapter 10.
 - A verification gate before any framework change is called done (tests, script checks,
   container checks), and a rule that every change to framework code is decided and recorded:
   `Documentation/MAINTAINERS_GUIDE.md` section 5, rule `knowledge/framework-changes.md`.
@@ -162,7 +162,7 @@ whom).
 - Reinstalling keeps every data volume, so re-running the installer is the recovery procedure:
   `Installer/install.bat`, test `Installer/test/data-volumes.test.sh`.
 - An on-demand database capture tool on each server, installed by `Installer/install.bat`
-  (section 8c), and the Inbox's nightly backup: `Documentation/USER_GUIDE.md` section 5.4.
+  (section 8c), and the Inbox's nightly backup: `Documentation/USER_GUIDE.md` chapter 15.
 - A verified move of an environment's data to a new server: `Installer/move-data.sh`.
 
 **The company must still:**
@@ -190,7 +190,7 @@ the continuity plan and its last review.
   materials per image: `Installer/third-party-notices.mjs` (writes `THIRD_PARTY_NOTICES.md` and
   `sbom/`).
 - Base images pinned, and servers updated automatically when a new image is published
-  (Watchtower: `Documentation/USER_GUIDE.md` section 5.3).
+  (Watchtower: `Documentation/USER_GUIDE.md` chapter 10).
 - Security headers and a strict content security policy on the public pages (`router/CLAUDE.md`).
 
 **The company must still:**

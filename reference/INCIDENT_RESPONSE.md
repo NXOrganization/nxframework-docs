@@ -94,7 +94,7 @@ data:** keep it encrypted, give access only to the people in §1, and delete it 
 - **Request logs:** the router's and Cloudflare's. They are kept only a short time
   (`router/legal/privacy.md`: at most [30] days), so copy them first.
 - **Disk and database snapshots** of affected servers, taken before anything is changed
-  (provider snapshots; production's backups and point-in-time recovery, USER_GUIDE §5.4).
+  (provider snapshots; production's backups and point-in-time recovery, USER_GUIDE chapter 15).
 - **What was running:** the image tags (`git-<sha>`) of every container at the time, and the
   `secrets.env` key **names** that were exposed (never copy their values into the log).
 
