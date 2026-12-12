@@ -11,7 +11,7 @@ runs when you ask it; you don't need to type them.
 - a project that was already converted;
 - a tree that still has a git remote.
 
-In a converted project it is gone from the project (it removes `claude_commands/use-framework.md`).
+In a converted project it is gone from the project (it removes `claude_commands/use-framework.md`). The copy `clone.bat` installed in `%USERPROFILE%\.claude\commands` stays, and refuses to run there: `workspace.json` says `"skeleton": false`.
 
 **What it reads first.** If `Product\functionality.txt` holds your spec, it takes the product mode,
 the landing-page tagline and a first draft of the compliance answer from it.
@@ -40,7 +40,7 @@ runs.
 | | What happens |
 |---|---|
 | **Placeholders** | every framework placeholder (the template's name, slug, domain, GitHub repo and image names) in every text file is rewritten. The product folder stays `Product`. The copy is checked afterwards: no placeholder may remain |
-| **Removed** | the framework-only files, among them `TBD.txt`, `PLAYBOOK.md`, `_framework/`, `claude_commands/use-framework.md` and `.claude-session` |
+| **Removed** | the framework-only files: `TBD.txt`, `PLAYBOOK.md`, `_framework/`, `claude_commands/use-framework.md`, `.github/workflows/publish-docsify.yml`, the `.github/nxdocs-fix/` folder (and `.github/` when left empty), `.claude-session`, any `.claude/settings.local.json` and `all-projects.code-workspace`. `_handoffs/` is reset to an empty mailbox (its `README.md` and an empty `INDEX.md`) |
 | **Kept** | `clone.bat`, `devsite.bat`, `fork.bat`, the kits and the docs (the maintainers' guide included, without its framework-only parts), rewritten to point at your repo |
 | **`workspace.json`** | your identity and targets; `"skeleton": false`; `framework` (the framework repository and the commit the copy came from, for `/framework-update`: [chapter 13](user-guide-13-take-in-framework-updates.md)) |
 | **`Installer\secrets.env`** | rebuilt from the template. Every secret is reset: all generated keys (including the service-auth pair keys and any `clone.bat` made) are minted fresh, and a value copied from another project is never kept; if one matches the master's, the command stops. The identity keys (GitHub, GHCR, admin, targets, domains, product mode) are filled; every third-party credential (Stripe, Cloudflare, S3, SMTP, Anthropic…) is left empty. Values are never shown |

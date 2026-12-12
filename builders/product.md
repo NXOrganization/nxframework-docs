@@ -237,8 +237,9 @@ is the imaging rule in the knowledge base; the API, limits and configuration are
 - **Backups:** the images are in the bucket, which the nightly backup does not copy: protect it with
   the store's own versioning or replication (a local SeaweedFS: back up its volume). If the
   database is lost, the index can be rebuilt from the bucket (`imaging/README.md`).
-- **Switching it off:** what an install does with a running imaging service once it is switched off
-  is being confirmed with the owner; its database volume, bucket and secrets are kept either way.
+- **Switching it off:** with `IMAGING=off` (what `/disable-module imaging` writes) the install stops
+  and removes imaging's containers and keeps its database volume, bucket and secrets. A setting
+  left empty after an install that had it on only warns.
 - **Limits:** each tenant gets a fair share of the upload and retrieve slots, a store has five
   minutes for a whole batch, an image whose descriptive fields are oversized is refused (the
   product shows it as refused), and a search that matches too much is refused until it is

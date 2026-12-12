@@ -69,6 +69,8 @@ platform. `/new-module` writes this file for you, so adding a module changes no 
 - **Large uploads.** A module's web addresses accept uploads of up to 10 MB. If a module takes
   bigger files, Claude raises its limit (up to 200 MB) to at least the module's own; otherwise a
   bigger upload is refused before it reaches the module.
+- **Billing.** A module that Cerberus bills is registered in Cerberus automatically, at every
+  install. Nothing is added by hand, and no billing password goes in the settings file.
 - **Changing one module's settings** doesn't need a full install. Ask Claude to reconfigure that
   module (`/install reconfig <key>`, where the key is the module's short name).
 

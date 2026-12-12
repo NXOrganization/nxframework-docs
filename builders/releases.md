@@ -185,19 +185,27 @@ its `platform.json`: [Builders: modules](builders/modules.md#the-registration-fi
 | Cerberus | `cerberus-app` | `ghcr.io/nxproject/nxframework_cerberus:$APP_IMAGE_TAG` |
 | mail | `mail-smtp` | `ghcr.io/nxproject/nxframework_mail:$APP_IMAGE_TAG` |
 | Product | `product-app` | `ghcr.io/nxproject/nxframework_product:$APP_IMAGE_TAG` (once the image exists) |
+| Product | `product-converter` | `ghcr.io/nxproject/nxframework_product-converter:$APP_IMAGE_TAG` (only with `PRODUCT_CONVERTER=on`: the document converter) |
+| Product | `product-llm` | `ghcr.io/nxproject/nxframework_product-llm:$APP_IMAGE_TAG` (only with `PRODUCT_LLM=on`: the self-hosted model's gateway) |
 | Product | `product-db` | `mongo:7.0` (third-party, so never watched; it starts with `product-app`) |
+| imaging (optional) | `imaging-app` | added by the install when `IMAGING=on` |
+| Every other product or module | the containers its `platform.json` lists for watching | added by the install from the module's `platform.json`, for each module active in that environment (never its database or cache) |
 
-The container names above are the short names; on the host each starts with the project's slug.
-The authoritative set is the `APP_CONTAINERS` line in `appenv.lib.sh`; read it, not this table,
-when checking coverage.
+The list is only complete at install time. The fixed part is the `APP_CONTAINERS` line in
+`appenv.lib.sh`; each install adds imaging and every registered product or module to it, so a
+product added later is watched from its first install, with no change to any script. The install
+prints the full list, and the coverage check above reads the same one. The container names above
+are the short names; on the host each starts with the project's slug.
 
 ## Framework updates, underneath
 
 - **Where it starts.** `workspace.json` `framework` records the framework repository (`source`)
   and the framework commit the project matches (`base`). `clone.bat` / `clone.sh` note the commit
-  they copied, and `/use-framework` keeps it there. A project made before this existed has no
-  `base`: `detect-base` compares the project's first commit with the framework's commits from
-  that time (each rewritten with the project's identity), shows the closest, and `record` stores
+  they copied that day (`clonedCommit`), and `/use-framework` keeps it there; devsite and fork copy
+  the project's `workspace.json`, so a second site or a fork keeps the same `base`. A project made
+  before this existed has no `base`: `detect-base` compares the project's first commit (made by
+  `/use-framework`) with up to 40 framework commits before it (`--max`; each rewritten with the
+  project's identity), shows the closest, and `record` stores
   it once you agree; only `workspace.json` is committed.
 - **The engine** is `Installer/framework-update.mjs` (subcommands `status`, `detect-base`,
   `record`, `plan`, `apply`, `finish`, `abort`, and for the project's own changes `drift`,

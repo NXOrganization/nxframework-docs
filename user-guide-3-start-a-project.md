@@ -11,7 +11,8 @@ Once, right after you have a fresh copy of the framework (chapter 2,
 - it has a checklist, **`TO_DO.md`**, of every step left before it can run on real servers.
 
 In a project that has already been set up, the setup command `/use-framework` is gone from the
-project: it removes itself when it finishes. This chapter is then the record of what was done, and its later sections
+project: it removes the project's copy of itself when it finishes. The copy on your computer stays,
+but refuses to run in a project that is already set up. This chapter is then the record of what was done, and its later sections
 (*Your to-do list*, *Run it on this computer*) still apply.
 
 ### Before you start
@@ -72,7 +73,7 @@ from where it stopped.
 | | What happens |
 |---|---|
 | **Your names** | Every framework placeholder (the template's name, slug, domain, GitHub repository and image names) in every file becomes yours. The product folder stays `Product`. Afterwards the copy is checked: no placeholder may remain |
-| **Removed** | The files that only make sense in the framework itself |
+| **Removed** | The files that only make sense in the framework itself: its plans, its original brief, its framework-only records, the setup command, the tool that publishes the framework's own website, and this computer's session notes. The modules' shared mailbox is emptied |
 | **Kept** | The clone, devsite and fork scripts, the ready-made kits, and these documents (the maintainers' guide too, without its framework-only parts), all pointed at your repository |
 | **The project's identity file** (`workspace.json`) | Your names and where each stage runs. It also records which version of the framework your copy came from, so you can take in framework updates later ([chapter 13](user-guide-13-take-in-framework-updates.md)) |
 | **The settings file** (`Installer\secrets.env`) | Built again from scratch. **Every secret is new**: every key the platform makes for itself is made fresh, and a value copied from another project is never kept. If one matches the framework's own, setup stops. Your names, addresses and choices are filled in. Every account of an outside service (Stripe, Cloudflare, file storage, email, Anthropic…) is left empty for you ([chapter 4](user-guide-4-connect-outside-services.md)). Values are never shown |

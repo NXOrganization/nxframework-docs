@@ -45,9 +45,12 @@ So:
 
 Claude runs `/framework-update`. It changes nothing until you say so at each step.
 
-1. **Where it starts.** Your project records which framework version it matches (its *base*).
+1. **Where it starts.** Your project records which framework version it matches (its *base*): the
+   framework as it was on the day the copy was made. Clone records the exact version it copied, and
+   a second site (devsite) or a handed-over project (fork) carries the same record.
    - A project made before this was recorded has no base. The first update finds it by comparing
-     your project's first saved version with the framework's versions from that time. It shows
+     your project's first saved version (made when it was set up, right after the copy) with the
+     framework's versions from just before then. It shows
      you the match, records it once you agree, and saves only that record (in `workspace.json`).
 2. **Your own changes to framework code, first.** If your project has changed framework files
    that nobody has reviewed yet, Claude lists them and offers to review them before the update

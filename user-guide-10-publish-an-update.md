@@ -111,6 +111,8 @@ Every server runs one small helper, called **Watchtower**, that keeps its module
   published.
 - It updates only the modules' own parts. Databases, file storage and the web server are never
   restarted by it.
+- It watches every product and module the server runs, including ones you add later: each install
+  adds them to its list, so a new product is kept up to date from its first install.
 - A copy on your own computer has no Watchtower: run `/install` there instead.
 
 **If a module on a server isn't updating,** tell Claude:

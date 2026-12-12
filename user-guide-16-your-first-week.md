@@ -28,9 +28,9 @@ for, and the habits that keep it working.
 5. **Make one small, real change from start to finish**, a wording fix, say. Run the whole loop
    ([chapter 8](user-guide-8-change-how-something-works.md)): try it locally, `/code-review`, `/make-it-so`,
    check that the running version is your latest, then `/commit-session`.
-6. **Run a small audit first**, to see what an audit report looks like before you run the audits
-   that fix things as they go: try `/audit-db` or `/audit-npm` (the table below says what each
-   one does).
+6. **Run a small audit first**, to see what an audit report looks like: try `/audit-db`, which
+   only reports. `/audit-npm` fixes as it goes: it applies the safe, in-range fixes itself (the
+   table below says what each one does).
 7. **Look at the handoff mailbox** (`_handoffs\INDEX.md`) to see how the modules ask each other
    for work ([chapter 14](user-guide-14-work-with-other-modules-and-sites.md)).
 8. **Write your first rule.** When you correct Claude on something it will meet again, add it to

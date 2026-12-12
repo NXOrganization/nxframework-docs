@@ -194,8 +194,9 @@ imaging service. The study can't be found from that moment, and never comes back
 it with the storage's own versions or copies (on this computer: back up the storage's data). If
 the database is lost, the list used to find images can be rebuilt from the storage.
 
-**Turning it off again.** Turning it off keeps its images and its database. What the install does
-with the service that is already running is being confirmed; ask Claude before you turn it off.
+**Turning it off again.** Ask Claude to switch imaging off (`/disable-module imaging`). The next
+install removes its containers and keeps its images, its database and its settings, so turning it
+back on starts it again on the same data.
 
 **Fair limits.** Its limits keep one tenant, or one misbehaving caller, from blocking the others:
 - each tenant gets a fair share of the upload and retrieval slots;
