@@ -18,7 +18,7 @@ address, a phone number or any content.
 | Phone calls (Twilio) | minute | Cerberus → Service markups: the unit cost per minute |
 | Voice AI agent (ElevenLabs) | minute | the same, per agent minute |
 | Phone numbers (Twilio) | number per month | the same, per number per month |
-| Printed mail (Lob) | piece | what Lob charged for that piece |
+| Printed mail (Lob) | piece | Lob bills you for each letter itself, but does not say what a letter cost, so the tenant's price comes from your price sheet: your Lob plan's prices, copied in ([Letters by post](kits/mail-kit.md)) |
 
 On top of each, the markup and fixed amount you set (Service markups, the product's rates on
 **Apps**, or one tenant's own rates).

@@ -48,8 +48,11 @@ documents sees them; Managers and up change them (the product can name other rol
 
 ## Licences
 
-Only permissive licences (MIT, Apache-2.0, Zlib). Thumbnails are drawn with PDF.js and a canvas
-library in a separate, limited process; there is no GPL-family code.
+The document dashboard itself uses only permissive licences (MIT, Apache-2.0, Zlib). Thumbnails are
+drawn with PDF.js and a canvas library in a separate, limited process; the dashboard has no
+GPL-family code. Other kits do (Snippets is GPL, Documents for AI uses an AGPL library). The licence
+of every part of the platform is recorded in your project's `PROVENANCE.md` and
+`THIRD_PARTY_NOTICES.md`, at its root.
 
 ## Checking it
 

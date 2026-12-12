@@ -233,7 +233,7 @@ check it.
     host and its databases*), per environment with the `<ENV>__` prefix.
   - A database whose working set is larger than 0.25 GB gets a larger cap.
 - **Check:**
-  - On an alpha install, run `docker exec <key>-db mongosh --quiet -u root -p <its DB_PASSWORD>
+  - On an alpha install, run `docker exec nxframework-<key>-db mongosh --quiet -u root -p <its DB_PASSWORD>
     --authenticationDatabase admin --eval 'db.serverStatus().wiredTiger.cache["maximum bytes configured"]'`.
     It shows the cap in bytes (0.25 GB = 268435456).
   - `docker stats` shows each database's memory under its limit.

@@ -1,7 +1,8 @@
 # LLM
 
 Your product's language model runs **in its own containers, on every target** — this machine, a
-cloud VM, your own Linux box. Nothing is sent to an outside AI service.
+cloud VM, your own Linux box. While your product uses this self-hosted model, nothing is sent to an
+outside AI service.
 
 ```
 ai: general        (or legal, or medical)

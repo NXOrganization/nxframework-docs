@@ -13,6 +13,7 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 | UI (`ui_default`) | The standard look, popups, the assist button (notifications, help on every page), the relay | every full app | [UI](kits/ui-default.md) |
 | Documents | PDF viewing and form filling, a Word editor, a video viewer — and the record's folders and files | `documents: pdf, docx, video` | [Documents](kits/documents.md) |
 | Record features | Notes, activities (tasks and a timeline), appointments (calendar, reminders), workflow | `record features: notes, activities, appointments, workflow` | [Record features](kits/record-features.md) |
+| Combined PDF | One PDF from several of a record's documents (PDFs and Word documents), in your order, filled forms printed as filled, optionally marked DRAFT; adds about 300 MB to the app's image | `documents: …, combine` | [Documents](kits/documents.md) |
 | Documents for AI | Every document as text — scans read by OCR, page by page — readable by AI agents over MCP | `documents: …, mcp` | [Documents for AI](kits/documents-for-ai.md) |
 | Document dashboard | The documents of every record a user may open on one page and as dashboard panels: tags (with an inbox), types, correspondents, custom fields, saved views as a table or as cards with thumbnails, bulk edit | `documents: …, docboard` | [Document dashboard](kits/docboard.md) |
 | LLM | A self-hosted language model in your product's own containers, on every target | `ai: general`, `legal` or `medical` | [LLM](kits/llm.md) |
@@ -22,6 +23,7 @@ app without Word documents has no Word editor, and no kit's tests, docs or build
 | Phone calls | A 📞 button beside every phone number: your phone rings first, then you are connected; each call billed to the tenant | `providers: voice_carrier` | [Phone calls](kits/voice-kit.md) |
 | AI phone calls | An AI assistant calls the person about a record, says it is an AI, and leaves a draft you review and apply | `providers: voice_carrier, voice_agent` | [AI phone calls](kits/voice-kit.md#ai-phone-calls) |
 | Dictation | A 🎤 beside text boxes: speak and the words appear; billed per minute | `providers: speech_to_text` | [Dictation](kits/voice-kit.md#dictation) |
+| Phone numbers | Numbers from Twilio held for a tenant; each number billed to that tenant once a month, and released when the tenant is removed | `providers: phone_number` | [Phone calls](kits/voice-kit.md) |
 | Text messages | Texts from templates with the opt-out line, a consent registry, STOP/START/HELP, replies on the right tenant; billed per segment | `providers: sms_carrier` | [Text messages](kits/sms-kit.md) |
 | Letters by post | A record's document mailed as printed letters (First-Class, Certified), one per recipient and never twice, with an address check; billed per letter | `providers: mail_lob` | [Letters by post](kits/mail-kit.md) |
 | A paired phone | Each user pairs their phone by QR code; "From phone" puts photos into a record's documents; optional calls and texts from the phone; an Android app with your product's name | `record features: phone` | [A paired phone](kits/phone-kit.md) |

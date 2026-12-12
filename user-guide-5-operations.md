@@ -442,7 +442,7 @@ Rules:
   for c in $APP_CONTAINERS; do
     docker inspect "$c" >/dev/null 2>&1 && echo "present: $c"
   done
-  docker logs --tail 3 watchtower   # Scanned=N should equal the count above
+  docker logs --tail 3 nxframework-watchtower   # Scanned=N should equal the count above
   ```
 
 **Image tags, never `:latest`.** Every stack's compose pins `:$APP_IMAGE_TAG`, resolved by

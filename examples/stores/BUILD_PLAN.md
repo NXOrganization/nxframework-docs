@@ -15,7 +15,8 @@
 > - `/new-module` fills the product slot from `Product/`, and the spec's `name:` is only the
 >   display name;
 > - the product slot now comes with its own MongoDB (`product-db`), the database the rules are
->   written for. This plan chose PostgreSQL, which would now be a stated deviation;
+>   written for. This example keeps PostgreSQL, the owner's choice (D9), as its stated
+>   deviation from that;
 > - the maintainer guide ships with every project.
 >
 > The product-specific rules this plan needed (store scope, the storefront, payments, hardware,
