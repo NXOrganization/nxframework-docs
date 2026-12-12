@@ -1,7 +1,7 @@
 # Cloudflare + registrar setup: the platform mail domain (nxframework.com)
 
 A click-by-click checklist for the dashboards, for the **single platform domain**. What is needed and in which order is in
-[2.7 Domain, Cloudflare and email](USER_GUIDE.md#_27-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
+[2.7 Domain, Cloudflare and email](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
 `DESIGN_SEND_DRIVERS.md` §4 (the bridge) and `ORANGE_INBOX_RUN.md` (the Inbox), both in `mail/_my_stuff/documentation/`; they use this checklist's steps.
 
 **Who does what**

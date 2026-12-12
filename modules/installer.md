@@ -36,11 +36,11 @@ into a chat or a handoff.
 - **Honest result.** If a stack does not come up, the install still finishes the other stacks,
   then lists the problem as a blocker and exits non-zero, so a broken stack never reports green.
 - **Image check.** Before it pulls, it tells you whether each published image holds your module
-  folder's last commit ([user guide 5.2](USER_GUIDE.md#_52-installing-and-reconfiguring)).
+  folder's last commit ([user guide 5.2](user-guide-5-operations.md#_52-installing-and-reconfiguring)).
 
 An install never puts new module code on a server. Servers run the published images; new code
 reaches them through `/make-it-so` (and `/promote` for beta and production), then Watchtower
-pulls it ([user guide 5.3](USER_GUIDE.md#_53-watchtower-image-auto-updates)).
+pulls it ([user guide 5.3](user-guide-5-operations.md#_53-watchtower-image-auto-updates)).
 
 ## What you set
 
@@ -97,10 +97,10 @@ in PowerShell. `-Env` defaults to `DEPLOY_ENV`.
 **Install or re-install an environment.**
 1. On this machine, the first time: `/install alpha --local-build`
    (`.\deploy.ps1 install -Env alpha -LocalBuild`), which builds the images from your folders.
-   Then follow [user guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine) to trust the
+   Then follow [user guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine) to trust the
    certificate and sign in.
 2. On a server: publish and promote the images first
-   ([user guide 2.12](USER_GUIDE.md#_212-emails-and-the-first-remote-install)), then
+   ([user guide 2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)), then
    `/install <env>`. If a module shows **STALE**, `/install` asks whether to publish first.
 3. To apply a changed setting to every stack, run the same command again.
 
@@ -112,11 +112,11 @@ any other change needs a full install.
 1. `/target <env> <target>`, for example `/target production aws`. It asks for what is missing
    (domain, host, login, storage, GPU tier) and writes `secrets.env`, `workspace.json` and
    `TO_DO.md`. It never installs and never asks for a password in chat.
-2. Do the provider steps it added to `TO_DO.md` ([user guide 2.8](USER_GUIDE.md#_28-servers),
-   [5.1](USER_GUIDE.md#_51-targets-and-cloud-providers)).
+2. Do the provider steps it added to `TO_DO.md` ([user guide 2.8](user-guide-2-setting-up-your-project.md#_28-servers),
+   [5.1](user-guide-5-operations.md#_51-targets-and-cloud-providers)).
 3. Once per new host: `.\deploy.ps1 setup-key -Env <env>` (it asks for the host password once).
    Google Cloud has no password login; add the key to the VM instead
-   ([user guide, Google Cloud](USER_GUIDE.md#google-cloud)).
+   ([user guide, Google Cloud](user-guide-5-operations.md#google-cloud)).
 4. `/install <env>`. `/target <env> none` stops using an environment; it deletes no data.
 
 **Move data to a new server.** When `/target` moves an environment from one server to another, it
@@ -129,19 +129,19 @@ offers to record the old one. After `/install <env>` on the new server:
    back if you need to roll back; `/target <env> forget-old` when you are done.
 
 Nothing moves to or from a local install. Full steps:
-[user guide, Moving between targets](USER_GUIDE.md#moving-between-targets).
+[user guide, Moving between targets](user-guide-5-operations.md#moving-between-targets).
 
 **Share a local install.** `/share` gives a `https://….trycloudflare.com` link and a 6-digit
 sign-in code for the product (`/share support`, `/share cerberus` for the others). Give them only to
 the people the share is for. `/share status` lists shares; `/share stop` ends one, `/share stop all`
 ends every one. Local target only, test data only
-([user guide, Sharing a local install](USER_GUIDE.md#sharing-a-local-install),
+([user guide, Sharing a local install](user-guide-5-operations.md#sharing-a-local-install),
 [SHARE_TUNNEL.md](reference/SHARE_TUNNEL.md)).
 
 **Switch settings profiles.** `/use-secrets` lists the profiles; `/use-secrets new demo from base`
 makes one; `/use-secrets demo` makes it active, after showing what changes; `/use-secrets base`
 goes back. Nothing changes on a target until that environment's next `/install`, which names the
-profile it deploys ([user guide 4.10](USER_GUIDE.md#_410-environments-deploys-and-secrets)).
+profile it deploys ([user guide 4.10](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets)).
 
 **Promote an image.** `/make-it-so` in a module publishes `:alpha`. `/promote <module|all> beta`
 points `:beta` at that exact image; `/promote all prod` (from beta, or `--from alpha` when there is
@@ -188,8 +188,8 @@ updates the installer and the template. Then `/install`.
 | A module is STALE | Its folder changed after the image was built | `/make-it-so` in that module, `/promote` for beta or production, then install |
 | "Support image ... is not available" (or another stack not started) | No image under this environment's tag | Publish and promote it; locally, use `--local-build` |
 | "Let's Encrypt dry-run failed" | A name has no DNS record, or port 80 is closed | Add the records ([Cloudflare checklist](reference/CLOUDFLARE_SETUP.md)), open port 80, install again |
-| Browser warns on `https://<slug>.localhost` | The local certificate authority is not trusted | Install again, or import `Installer\local-ca.pem` ([user guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine)) |
-| "GHCR_TOKEN not set in secrets.env", then image pulls fail | No registry login | Set `GHCR_USER` and `GHCR_TOKEN` ([user guide 2.6.4](USER_GUIDE.md#_264-the-personal-access-token-ghcr_user--ghcr_token)) |
+| Browser warns on `https://<slug>.localhost` | The local certificate authority is not trusted | Install again, or import `Installer\local-ca.pem` ([user guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine)) |
+| "GHCR_TOKEN not set in secrets.env", then image pulls fail | No registry login | Set `GHCR_USER` and `GHCR_TOKEN` ([user guide 2.6.4](user-guide-2-setting-up-your-project.md#_264-the-personal-access-token-ghcr_user--ghcr_token)) |
 | "S3_ENDPOINT is set" on alpha, or "no S3_ENDPOINT" on beta or production | Alpha uses the local store; beta and production need an external one | Empty `S3_ENDPOINT` for alpha; set `<ENV>__S3_ENDPOINT` for the others |
 | "secrets.env has CRLF line endings" | The file was saved with Windows line endings | Save it with LF |
 | A server never picks up a new image | Its container is not watched, or Watchtower is off | `/install watchers <env>` |
@@ -198,9 +198,9 @@ updates the installer and the template. Then `/install`.
 
 ## More detail
 
-- [User guide, chapter 5: Operations](USER_GUIDE.md#_5-operations): targets and providers,
+- [User guide, chapter 5: Operations](user-guide-5-operations.md): targets and providers,
   installing and reconfiguring, Watchtower, backups.
-- [User guide 4.10: Environments, deploys and secrets](USER_GUIDE.md#_410-environments-deploys-and-secrets).
+- [User guide 4.10: Environments, deploys and secrets](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets).
 - Installer README: every file in the folder, the deploy verbs,
   generated secrets and rotation.
 - Maintainer docs: overview,
@@ -213,5 +213,5 @@ updates the installer and the template. Then `/install`.
   share.
 - The sharing rule: knowledge/remote-share.md.
 - Second development site and hand-off to another organization (also Installer tools):
-  [user guide 1.4](USER_GUIDE.md#_14-devsite-a-second-development-site) and
-  [1.5](USER_GUIDE.md#_15-fork-another-organization-takes-ownership).
+  [user guide 1.4](user-guide-1-getting-the-framework.md#_14-devsite-a-second-development-site) and
+  [1.5](user-guide-1-getting-the-framework.md#_15-fork-another-organization-takes-ownership).

@@ -34,7 +34,7 @@ through Cloudflare Email Routing in the **Inbox**, a webmail that runs on Cloudf
   person's **fail-safe** address outside your domain. Admins manage mailboxes and members.
 - **Error reports without content.** Bridge and Inbox errors go to Support, stripped of addresses,
   subjects, bodies and tokens.
-- **A nightly Inbox backup** off Cloudflare ([The Inbox nightly backup](USER_GUIDE.md#the-inbox-nightly-backup)).
+- **A nightly Inbox backup** off Cloudflare ([The Inbox nightly backup](user-guide-5-operations.md#the-inbox-nightly-backup)).
 
 **Not for health or legal content.** Cloudflare has no BAA, so the bridge and the Inbox are outside
 the HIPAA/CMIA boundary. Never route an app through the bridge if its mail can carry health
@@ -44,7 +44,7 @@ The Inbox stores mail in Cloudflare too, and its sign-in page says so.
 ## What you set
 
 **Cloudflare first.** The Workers Paid plan, Email Sending on your domain, Email Routing, SPF, DKIM,
-DMARC and the three tokens: [2.7 Domain, Cloudflare and email](USER_GUIDE.md#_27-domain-cloudflare-and-email),
+DMARC and the three tokens: [2.7 Domain, Cloudflare and email](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email),
 click by click in [CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).
 
 **Sending** (in `Installer/secrets.env`):
@@ -88,7 +88,7 @@ leave `MAIL_SUPPORT_KEY` empty.
 1. Do the Cloudflare steps above and fill the **Sending** keys, with
    `<PFX>_MAIL_SEND_DRIVER=cloudflare` for that environment.
 2. Publish the images once: `/make-it-so` in `mail` (it publishes both), then `/promote` for beta
-   or production ([2.12](USER_GUIDE.md#_212-emails-and-the-first-remote-install)).
+   or production ([2.12](user-guide-2-setting-up-your-project.md#_212-emails-and-the-first-remote-install)).
 3. `/install <env>`. The log says `mail-smtp is up — …` with the routed apps, or
    `mail-smtp not started: <reason>` (the apps then keep their direct `EMAIL_*`).
 
@@ -135,7 +135,7 @@ The nightly timer runs at about 03:30 on the `MAIL_INBOX_DEPLOY_ENV` server and 
 environment's object store: on the built-in store the install makes the bucket and its key; on a
 provider store you create the bucket and a key limited to it (`MAIL_INBOX_BACKUP_S3_ACCESS_KEY` /
 `_SECRET`), and the install proves the key lists the bucket first. Run one now with `sudo systemctl start mail-inbox-backup.service`. Details and restore:
-[5.4](USER_GUIDE.md#the-inbox-nightly-backup) and the restore steps.
+[5.4](user-guide-5-operations.md#the-inbox-nightly-backup) and the restore steps.
 
 ## Checking it works
 

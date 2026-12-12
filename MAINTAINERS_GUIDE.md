@@ -7,31 +7,9 @@ how a request flows, read the [overview](OVERVIEW.md); for everything a user and
 day to day, the [user guide](USER_GUIDE.md). Keep the user guide in step when a script, a command
 or the daily loop changes (each fact lives in one place in it).
 
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-**In the framework.** This folder is the template that projects are made from. This guide
-ships with every project, because a project may change its own copy of the platform code
-too; `/use-framework` removes these framework-only blocks (and the last two sections) and
-rewrites the rest. Decisions, history and open items of the framework live in
-PLAYBOOK.md.
-<!-- SKELETON-ONLY:END -->
 
 ## 1. Ground rules
 
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-- **The framework is never deployed.** Nothing is installed, and no DNS, certificate or
-  cloud resource is created for it. `workspace.json` has `"skeleton": true`, and
-  `deploy.ps1`, `/install`, `/share`, `/target`, `/make-it-so` and `/audit-end-to-end` refuse while
-  it does. To see a change running, make a throwaway project (§6).
-- **Placeholders only.** The project identity is `NXframework` / `NXFRAMEWORK` /
-  `nxframework` / `nxframework.com`, read from `workspace.json`. Never hard-code a real
-  name, domain, email, org or path (§8).
-- **The framework's GitHub account holds other repos and images.** The framework is the
-  repo `github.com/NXOrganization/nxframework` and the images `ghcr.io/nxproject/nxframework_<module>`.
-  Never create or touch a repo or image in that account whose name does not start with
-  `nxframework`, and never write an image name there without the `nxframework_` prefix.
-- **No references to any other workspace**: its name, paths, products, people, domains or
-  credentials. The deny-list (§5) enforces it.
-<!-- SKELETON-ONLY:END -->
 - **The identity comes from `workspace.json`.** Name, slug, domain, GitHub owner and repo,
   image namespace and prefix: read them, never hard-code them in a script or a doc.
 - **One source for secrets.** Every value that survives an install lives in
@@ -92,20 +70,6 @@ private `github.com/NXOrganization/nxframework`. Every path below is a folder or
 | `CLAUDE.md` | Workspace rules. |
 | `.gitignore`, `.gitattributes` | The union of the modules' ignore rules (secrets, keys, `*.sealed`, local state), and LF for everything that runs on Linux (`install.bat` included), CRLF for `*.bat` / `*.ps1`. |
 
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-Framework-only, deleted from a project's copy by `/use-framework` (and never taken by
-`/framework-update`): `PLAYBOOK.md`, `TBD.txt` (the original brief, never modified),
-`claude_commands/use-framework.md`, `.github/workflows/publish-docsify.yml` (publishes the
-framework's documentation site; it also refuses to run in any other repo), and `_framework/`
-(records kept verbatim: `history/THE_CHANGE.md`, the paper on the methodology the framework
-applies, written about the platform it came from, and `history/NXI_ONE_ARCHITECTURE.md`, that
-platform's current architecture; both confidential). `_framework/` names that organisation and
-its products, so it is excluded from the deny-list. It never goes to a fork: `fork take` removes
-it from the fork's files and history. Never link it from a shipped file. In the framework,
-`workspace.json` also has `"skeleton": true` and `masterPath` (a `clone.bat` copy has
-`clonedFrom` instead), and `README.md` has a `FRAMEWORK-INTRO` block that `/use-framework`
-replaces.
-<!-- SKELETON-ONLY:END -->
 
 `devsite.bat` clones and pulls this one repo (the root IS the clone); its GHCR bundle only
 carries the sealed secrets and untracked root files.
@@ -142,10 +106,6 @@ the only thing shared out of band, and every message that mentions it says so.
 | A change a project's own code may have to follow (a value a product or module read that the framework no longer gives it, a contract that changes shape) | the framework, as above | an entry at the top of `Documentation/reference/UPGRADE_NOTES.md` (who, what changed, what to do, how to check): `/framework-update` shows the entries an update adds in its plan and its report |
 | In a project: a change to a framework module (Installer, router, Support, Cerberus, mail, the kits, …) | decide first (knowledge/framework-changes.md): project-specific at an extension point (make it here), general (send it to the framework, then `/framework-update`), or a last-resort local change | record it: `framework-update.mjs review … --as local\|upstream`; `/commit-session` asks about unreviewed ones (`touched`), `/framework-update drift` lists them all; a handoff to a framework module alerts the user |
 
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-In the framework, also log every decision in `PLAYBOOK.md`'s progress log (and its
-carry-forward table if something stays open).
-<!-- SKELETON-ONLY:END -->
 
 ## 4. Shared commands and skills
 
@@ -173,16 +133,6 @@ carry-forward table if something stays open).
 
 Run all of it before calling a change done.
 
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-- **Deny-list** (framework only): the patterns in PLAYBOOK.md §8 item 1 (one case-insensitive
-  list plus a case-sensitive one), run over everything except `.git`, `node_modules`, `vendor`,
-  `PLAYBOOK.md`, `TBD.txt` and `_framework/`. Only the whitelisted hits listed there may
-  remain. (The patterns are kept only in PLAYBOOK.md so that no shipped file contains them;
-  details and the whitelist: PLAYBOOK.md §8.)
-- **Empty mailbox** (framework only): `_handoffs/` holds `README.md`, `INDEX.md` and open threads
-  only. A closed thread is deleted (not moved to `completed/`) and its rows removed, so no copy
-  ships another workspace's history (`_handoffs/README.md`, "A new copy starts empty").
-<!-- SKELETON-ONLY:END -->
 - **Secrets scan:** no `.env`, `secrets.env` or private key in the repo; token shapes
   (`ghp_`, `sk-ant-`, `sk_live_`, `AKIA`, `-----BEGIN`) only in test fixtures.
 - **Scripts:** `bash -n` on every `.sh` outside `vendor/` (upstream code stays unmodified; report a fault upstream) and on `install.bat`; `deploy.ps1` and
@@ -293,20 +243,6 @@ Run all of it before calling a change done.
     names only), every third-party key is empty and listed in `fork-export\FORK_TODO.md`, every
     `NXS_*` pair is present and well-formed, an owner value pasted into the new file is refused,
     and a re-run leaves the file byte-identical.
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-  - **History papers** (framework only; they never go to a fork): build the test source with a
-    commit that adds `_framework/history/x.md` (plus a branch and an annotated tag that change
-    it), and run the whole fork. `fork stage` asks nothing. In `<dest>\<repo>.git`, the take workspace and `fork-export\mirrors`,
-    `git log --all --full-history -- _framework` is empty and none of the owner's paper blob ids
-    (`git ls-tree -r <commit> -- _framework` over those commits) is in
-    `git cat-file --batch-check --batch-all-objects`; every branch and tag is still there; the
-    owner's repo is unchanged. A `fork take` with no published hand-off strips it the same way;
-    a re-run changes nothing.
-- **A `/use-framework` dry run** on the copy, with a test identity (e.g. `Acme`, alpha =
-  `local`, `acme.localhost`). Skip the `~/.claude` merge for a test. Then `grep -ri nxframework`
-  in the copy must be empty and the deny-list must pass; `clone.bat` must name `<owner>/<repo>`,
-  and `git -C <copy> log` shows one fresh commit.
-<!-- SKELETON-ONLY:END -->
 - **A local install of the copy:** `/install alpha --local-build` there. Check
   `https://<slug>.localhost`, `app.` (maintenance until a product exists), `support.`,
   `cerberus./console/`, `cerberus./health`, `s3.`, and that email reaches Mailpit at
@@ -329,65 +265,3 @@ Run all of it before calling a change done.
   rules, operations, ADRs, and the questions its code does not answer.
 - **`TO_DO.md`** at the root of a project: every step that needs a person, an account or a
   credential (written by `/use-framework`, extended by `/target`).
-<!-- SKELETON-ONLY:BEGIN — /use-framework deletes everything between these markers -->
-- **PLAYBOOK.md** (framework only): the plan, every decision (Q1–Q13), the progress log and
-  the carry-forward table of open items.
-
-## 8. Framework only: writing text that rewrites correctly
-
-`/use-framework` rewrites every text file (not `.git`, `node_modules`, `mail/vendor`, binaries)
-in this order, longest and most specific first:
-
-| # | Form in the framework | Becomes |
-|---|---|---|
-| 0 | a drive-letter path to the master, in any case (`D:\NXFramework\…`, `d:/nxframework/…`) | `<root>\…` |
-| 1 | `github.com/NXOrganization/nxframework`, `github.com:NXOrganization/nxframework`, `repos/NXOrganization/nxframework`, a bare `NXOrganization/nxframework` (never `…/nxframework_<image>`), the docs site host `nxorganization.github.io/nxframework`, `nxframework-claude-config`, `GITHUB_ORG=NXOrganization`, `GITHUB_REPO=nxframework`, `"githubOrg": "NXOrganization"`, `"repo": "nxframework"` | the project's `<owner>/<repo>` (repo defaults to the slug). Every owner form also accepts the framework's previous owner name, for older framework text |
-| 2 | `ghcr.io/nxproject/nxframework_` | `ghcr.io/<namespace>/<prefix>` |
-| 3 | devsite.bat's `set "ORG=…"`, `set "REPO=…"`, `set "GHCR_NS=…"`, `set "IMAGE_PREFIX=…"`, and the rows documenting them in `Documentation/reference/DEVSITE_REFERENCE.md` / `reference/FORK_PLAYBOOK.md` | the new identity |
-| 3b | `com.nxframework.phone` (the phone app's Android package id, `kits/phone-kit/android/gradle.properties`) | `com.<slug with - as _>.phone` |
-| 4 | `NXframework Entity` | the legal entity |
-| 5 | `nxframework.com` | the root domain |
-| 6 | `NXFRAMEWORK` | the slug as a constant (`CRB_NXFRAMEWORK_STRIPE_KEY` → `CRB_ACME_STRIPE_KEY`) |
-| 7 | `NXframework` | the display name |
-| 8 | `nxframework` | the slug (paths, volumes, the `nxframework-shared` network, `nxframework.localhost`) |
-
-So, when you write:
-
-- **Mean the repo?** Use one of the forms in row 1 (`github.com/NXOrganization/nxframework`,
-  `NXOrganization/nxframework`), or `<owner>/<repo>` in prose. A bare `nxframework` is read as
-  the slug. There are no per-module repos: a module is `<repo>/<Module>/`.
-- **Mean an image?** Write `ghcr.io/nxproject/nxframework_<module>`. The image account and
-  the repo's owner can be different names (row 2 and row 1). A bare account or owner name
-  survives the rewrite unchanged, so avoid it: the residue step must then decide by hand
-  which one it meant. Scripts derive both from rewritten forms (fork.bat:
-  `$DefaultSource` and `$DefaultImages`; devsite.sh and fork.sh: `DEFAULT_SOURCE` and
-  `DEFAULT_IMAGES`) instead of spelling them out.
-- **Mean the company?** `NXframework Entity`.
-- **Mean a path on this machine?** Write `<root>`. Row 0 catches a master path that slipped
-  into a report, but a path to any other folder is not rewritten.
-- **A shared command** (`claude_commands/`, `claude_skills/`) must not quote a placeholder
-  value as a rule (e.g. "the prefix must be `nxframework_`"): the rewrite would turn it into
-  the project's value in the project's copy. Say where the value comes from instead.
-- **Third-party text** (vendored code, lockfiles) must not contain `nxframework` at all.
-- **A reference to a framework-only file** (`PLAYBOOK.md`, `TBD.txt`, `_framework/`,
-  `use-framework.md`) goes inside a `SKELETON-ONLY` block, in `CLAUDE.md` or a Markdown file
-  under `Documentation/`, or not into a shipped file at all.
-- Run a `/use-framework` dry run (§6) after adding a new form; then grep the copy for
-  `nxframework`: it must be empty.
-- **The rules live in two places:** `/use-framework`'s `rewrite.mjs` (§3.2, the first conversion)
-  and `makeRules` in `Installer/framework-update.mjs` (every later update). Change both in the
-  same commit, and add the new form to the drift test's corpus (`Installer/test/`). The test fails
-  if the two give different output.
-- A project's `workspace.json` keeps `framework.source` (`github.com/NXOrganization/nxframework`): the
-  only place a project may name the framework, so that `/framework-update` knows where to fetch.
-
-## 9. Framework only: publishing framework images
-
-Only when explicitly asked, and only to `ghcr.io/nxproject/nxframework_<module>`. The same
-holds for the repo: creating `NXOrganization/nxframework` (after checking the name is unused),
-pushing `main`, inviting people (`devsite invite <user> [pull]`, `fork invite <admin>`, see
-user guide chapter 1) and publishing the `nxframework_devsite-workspace` or
-`nxframework_fork-handoff` packages happen only on the user's explicit OK.
-`/make-it-so` and `/promote` refuse in the framework unless the request says so. Publishing an image is
-not deploying it: nothing is installed anywhere.
-<!-- SKELETON-ONLY:END -->

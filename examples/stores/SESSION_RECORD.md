@@ -3,7 +3,7 @@
 > **Worked example, kept as written.** This is the record of the whole session (in the project: `HOW_IT_WAS_CREATED.md`). It was recorded on 2026-11-26 on
 > NECSales, a test project made from the framework to try the whole process (clone →
 > `/use-framework` → `/install` → `/new-module`) with the spec of
-> [USER_GUIDE.md §3.5](USER_GUIDE.md#_35-example). Paths are shortened to `<root>` (the
+> [USER_GUIDE.md §3.5](user-guide-3-creating-the-application.md#_35-example). Paths are shortened to `<root>` (the
 > project folder) and a personal name is left out; nothing else was changed.
 >
 > **Since then** the framework took in the session's findings (§6 of

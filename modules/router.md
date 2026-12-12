@@ -37,7 +37,7 @@ service by its address. It also serves the landing page, the legal pages and
   screen can say what happened.
 - **Certificates.** On a server, Let's Encrypt issues one certificate for the domain and every
   subdomain, and the router picks up each renewal by itself. A local install uses a local
-  certificate authority instead ([user guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine)).
+  certificate authority instead ([user guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine)).
 - **The landing page.** It shows your project name, a one-line tagline, one card per product
   with its Sign in button, the legal links, and a **Request access** form. The form takes
   structured fields only (email, optional name and organization, a type from a list), checks
@@ -71,10 +71,10 @@ service by its address. It also serves the landing page, the legal pages and
 | `LE_EMAIL` | `Installer/secrets.env` | The Let's Encrypt account email (default `ADMIN_USER`). |
 | Tagline | `router/html/index.html` (the `#tagline` paragraph and the meta description) | The line under your name on the landing page. `/use-framework` writes it. |
 | Product cards | `router/html/products.json` | One entry per product: `subdomain`, `product`, `title`, `description`, and optional `hide` and `mode`. List order is display order. |
-| Legal pages | `router/legal/legal.json` and one `.md` file per page | Business details, flags, and the list of pages. See [Legal pages, notices and launch checks](USER_GUIDE.md#legal-pages-notices-and-launch-checks). |
+| Legal pages | `router/legal/legal.json` and one `.md` file per page | Business details, flags, and the list of pages. See [Legal pages, notices and launch checks](user-guide-2-setting-up-your-project.md#legal-pages-notices-and-launch-checks). |
 | Security contact | `router/legal/legal.json` `business.securityEmail` | Where vulnerability reports go: shown in `security.txt` and on the Security page. Empty = `business.email`. |
-| `BLOCK_COUNTRIES` | `Installer/secrets.env` | Optional. ISO two-letter codes; visitors from them get **451** on every site except `/legal/` and `/.well-known/` ([user guide 4.10](USER_GUIDE.md#_410-environments-deploys-and-secrets)). Empty = nobody blocked. |
-| `APPS_DOWNLOADS` | `Installer/secrets.env` | Optional. `on` serves `https://apps.<domain>/<name>` as the Android app `<name>.apk` from the `apps-downloads` volume ([user guide 4.10](USER_GUIDE.md#_410-environments-deploys-and-secrets), [The phone app](USER_GUIDE.md#the-phone-app)). Empty = no such site. |
+| `BLOCK_COUNTRIES` | `Installer/secrets.env` | Optional. ISO two-letter codes; visitors from them get **451** on every site except `/legal/` and `/.well-known/` ([user guide 4.10](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets)). Empty = nobody blocked. |
+| `APPS_DOWNLOADS` | `Installer/secrets.env` | Optional. `on` serves `https://apps.<domain>/<name>` as the Android app `<name>.apk` from the `apps-downloads` volume ([user guide 4.10](user-guide-4-working-with-the-application.md#_410-environments-deploys-and-secrets), [The phone app](user-guide-3-creating-the-application.md#the-phone-app)). Empty = no such site. |
 | `SECURITY_TXT_DAYS` | the router's environment (`router/compose.yaml`, written by `install.bat`) | How many days ahead the `security.txt` `Expires:` date is set (default 180; outside 1 to 364 falls back to 180). |
 
 `install.bat` turns the `secrets.env` keys into the router's own settings files. You never edit
@@ -92,7 +92,7 @@ so a change reaches a site only through a new image.
    builds the image and pushes `:alpha`. Watchtower on an alpha server pulls it.
 3. For beta or production, then `/promote router beta`, or `/promote router prod` (add
    `--from alpha` when there is no beta). Watchtower there pulls the moved tag
-   ([user guide 5.3](USER_GUIDE.md#_53-watchtower-image-auto-updates)).
+   ([user guide 5.3](user-guide-5-operations.md#_53-watchtower-image-auto-updates)).
 
 A change to a `secrets.env` key needs `/install <env>` instead. (`/install reconfig` does not
 cover the router.)
@@ -109,7 +109,7 @@ cover the router.)
 ### Edit the legal pages
 
 1. Edit the Markdown in `router/legal/` and, if needed, `legal.json`
-   ([how](USER_GUIDE.md#legal-pages-notices-and-launch-checks)).
+   ([how](user-guide-2-setting-up-your-project.md#legal-pages-notices-and-launch-checks)).
 2. Check them: `node router/legal-build/build.mjs router/legal <any-folder>`. It stops on any
    mistake, and the image build runs the same check.
 3. Publish.
@@ -123,12 +123,12 @@ cover the router.)
 3. Publish, then open `https://<domain>/.well-known/security.txt` and check the `Contact:` line.
 
 A report that shows personal data may have been exposed is a security incident: follow
-[user guide 5.5](USER_GUIDE.md#_55-security-incidents).
+[user guide 5.5](user-guide-5-operations.md#_55-security-incidents).
 
 ### Turn on Request access
 
 1. In Cloudflare, create a Turnstile widget whose hostnames include each apex
-   ([user guide 2.7](USER_GUIDE.md#_27-domain-cloudflare-and-email), step 4).
+   ([user guide 2.7](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email), step 4).
 2. Put its keys in `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, and optionally set
    `ROUTER_CONTACT_TO`.
 3. `/install <env>`.
@@ -164,7 +164,7 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 | One address shows "temporarily unavailable" or "Under Maintenance" | The router cannot reach its service: down, updating, not deployed yet, or too slow to answer (the service's own error answers are passed through, never replaced) | `sudo docker ps` for that container, then its logs. For `app.` before the product exists, this is expected. |
 | A name shows "This address isn't available" | No address is set up for that name (a typo, or a subdomain the router does not serve) | Use a served name. A new subdomain is a maintainer change. |
 | Certificate warning on every address (server) | Still on the start-up self-signed certificate: DNS not pointed yet, or issuance failed | Check the `A @` and `A *` records, then re-run `/install <env>`. The install prints the exact certbot command when it fails. |
-| Certificate warning on a local install | The local certificate authority is not trusted | [User guide 2.5](USER_GUIDE.md#_25-run-it-on-this-machine), step 3 |
+| Certificate warning on a local install | The local certificate authority is not trusted | [User guide 2.5](user-guide-2-setting-up-your-project.md#_25-run-it-on-this-machine), step 3 |
 | `router-app` restarts in a loop | A broken `products.json`, a bad domain value, or a missing certificate | `sudo docker logs nxframework-router-app`, fix the cause, publish or re-install |
 | Request access always says requests are unavailable | Turnstile keys missing, no mailbox (`ROUTER_CONTACT_TO` and `EMAIL_USER` empty), or `router-mail` is down | Set the keys, `/install <env>`. `sudo docker logs nxframework-router-mail` says what is missing. |
 | Request access says it could not confirm you are a person | The Turnstile widget does not list this apex | Add the hostname to the widget in Cloudflare |
@@ -177,12 +177,12 @@ Set `PRODUCT_MODE=headless` in `secrets.env` (or `PROD__PRODUCT_MODE` for one en
 | `security.txt` shows the support address, not the security one | `business.securityEmail` is empty | Set it in `legal.json`, publish |
 | A legal page shows "template, not reviewed" | `reviewed` is `false` in `legal.json` | Set it to `true` once counsel has approved the pages (an address is required) |
 | `s3.<domain>` answers 502 | No built-in object store on this box (beta and production) | Nothing: no one uses `s3.` there |
-| A change to `router/` does not show on the site | The running image is older than the change | Publish it; `/install` warns when an image is STALE ([user guide 5.2](USER_GUIDE.md#_52-installing-and-reconfiguring)) |
+| A change to `router/` does not show on the site | The running image is older than the change | Publish it; `/install` warns when an image is STALE ([user guide 5.2](user-guide-5-operations.md#_52-installing-and-reconfiguring)) |
 
 ## More detail
 
-- Setup steps in the user guide: [Domain, Cloudflare and email](USER_GUIDE.md#_27-domain-cloudflare-and-email),
-  [Compliance](USER_GUIDE.md#_211-compliance), [Installing and reconfiguring](USER_GUIDE.md#_52-installing-and-reconfiguring).
+- Setup steps in the user guide: [Domain, Cloudflare and email](user-guide-2-setting-up-your-project.md#_27-domain-cloudflare-and-email),
+  [Compliance](user-guide-2-setting-up-your-project.md#_211-compliance), [Installing and reconfiguring](user-guide-5-operations.md#_52-installing-and-reconfiguring).
 - Cloudflare click by click: [reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).
 - The rules for legal pages: knowledge/legal-and-privacy.md.
 - Maintainer docs: overview,

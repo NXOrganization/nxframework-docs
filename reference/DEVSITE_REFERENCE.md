@@ -8,11 +8,11 @@ a new site starts from the GitHub invite alone, like `clone.bat`).
 
 The steps (what moves how, preparing a new site as the owner, setting one up, and working with
 two sites day to day) are in the user guide:
-[1.4 Devsite: a second development site](USER_GUIDE.md#_14-devsite-a-second-development-site)
-and [4.12 A second site day to day](USER_GUIDE.md#_412-a-second-site-day-to-day). This page
+[1.4 Devsite: a second development site](user-guide-1-getting-the-framework.md#_14-devsite-a-second-development-site)
+and [4.12 A second site day to day](user-guide-4-working-with-the-application.md#_412-a-second-site-day-to-day). This page
 is the detail behind them: where the workspace goes, every command, the repo layout, security
 and troubleshooting. Someone who only wants a copy of the code uses `clone.bat`
-([1.3](USER_GUIDE.md#_13-clone-a-new-project-of-your-own)); handing the whole platform to
+([1.3](user-guide-1-getting-the-framework.md#_13-clone-a-new-project-of-your-own)); handing the whole platform to
 another organization is a fork ([FORK_PLAYBOOK.md](reference/FORK_PLAYBOOK.md)).
 
 **Project identity.** Four values decide where things live, and devsite.bat reads them
@@ -259,7 +259,7 @@ What follows depends on the access level:
 | Level | For | Also does |
 |---|---|---|
 | `push` (default) | A second development site | Adds the same push access on the Claude config repo, when it exists (otherwise a `note`). Then lists the 7 package settings pages (`devsite-workspace` plus the 6 app images, each with `IMAGE_PREFIX` in front), says what the person does next (download `Installer/devsite.bat` from the repo page and run it), reminds you to give the seal password by phone, and offers to open the pages in your browser. |
-| `pull` | Someone who only gets a copy with `clone.bat` | Nothing else: no Claude config, no packages. Nothing to send either: they download `clone.bat` from the repo page; see [1.3 in the user guide](USER_GUIDE.md#_13-clone-a-new-project-of-your-own). |
+| `pull` | Someone who only gets a copy with `clone.bat` | Nothing else: no Claude config, no packages. Nothing to send either: they download `clone.bat` from the repo page; see [1.3 in the user guide](user-guide-1-getting-the-framework.md#_13-clone-a-new-project-of-your-own). |
 
 For another organization that takes its own copy and ownership, use `fork invite <admin>`
 instead ([FORK_PLAYBOOK.md](reference/FORK_PLAYBOOK.md)).
@@ -362,7 +362,7 @@ which devsite adds itself. It names the desktop shortcuts and the folders of
 
 The daily routine with two sites, and the `/make-it-so` safeguards that keep one site from
 undoing the other's work, are in the user guide:
-[4.12 A second site day to day](USER_GUIDE.md#_412-a-second-site-day-to-day).
+[4.12 A second site day to day](user-guide-4-working-with-the-application.md#_412-a-second-site-day-to-day).
 
 ---
 

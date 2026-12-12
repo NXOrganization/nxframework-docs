@@ -30,7 +30,7 @@ an append-only ledger and copies receivables to QuickBooks Online.
   emails the client's billing address before it renews or the trial turns paid: the product, the
   amount, the date and how to cancel online. Once per renewal; monthly plans get none (and
   today's plans are monthly). Cancelling stays one call for your product, behind the same
-  sign-in as subscribing ([user guide 2.10](USER_GUIDE.md#_210-stripe-quickbooks-online-and-anthropic)).
+  sign-in as subscribing ([user guide 2.10](user-guide-2-setting-up-your-project.md#_210-stripe-quickbooks-online-and-anthropic)).
 - **An append-only ledger.** Every charge, refund, dispute and payout is one ledger row. Rows are
   never edited; a correction is a new row.
 - **QuickBooks Online.** Receivables are mirrored to QuickBooks as invoices, and closed there when
@@ -67,7 +67,7 @@ capitals, `NXFRAMEWORK` here):
 
 | Key | What it is | Who fills it |
 |---|---|---|
-| `CRB_NXFRAMEWORK_STRIPE_KEY` | Your Stripe restricted secret key | you ([2.10](USER_GUIDE.md#_210-stripe-quickbooks-online-and-anthropic)) |
+| `CRB_NXFRAMEWORK_STRIPE_KEY` | Your Stripe restricted secret key | you ([2.10](user-guide-2-setting-up-your-project.md#_210-stripe-quickbooks-online-and-anthropic)) |
 | `CRB_NXFRAMEWORK_STRIPE_WH` | The webhook's signing secret (`whsec_…`) | you |
 | `CRB_NXFRAMEWORK_STRIPE_ACCT` | The Stripe account id (`acct_…`) | you |
 | `ALPHA__CRB_NXFRAMEWORK_STRIPE_KEY` | A test key for alpha only (any key can be overridden per environment this way) | you, optional |
@@ -94,7 +94,7 @@ the security policy and operators (in the console).
 
 ### Sign in for the first time
 
-- **Local install:** enter `ADMIN_USER` and the code `999999` ([Local: this machine](USER_GUIDE.md#local-this-machine)).
+- **Local install:** enter `ADMIN_USER` and the code `999999` ([Local: this machine](user-guide-5-operations.md#local-this-machine)).
 - **Server:** enter `ADMIN_USER`, click **email me the authenticator setup**, scan the QR code from
   that email into your authenticator app, then sign in with its code.
 
@@ -113,7 +113,7 @@ replace a lost phone, click **Reset TOTP** on their row.
 
 ### Connect Stripe
 
-1. Follow [2.10 Stripe, QuickBooks Online and Anthropic](USER_GUIDE.md#_210-stripe-quickbooks-online-and-anthropic):
+1. Follow [2.10 Stripe, QuickBooks Online and Anthropic](user-guide-2-setting-up-your-project.md#_210-stripe-quickbooks-online-and-anthropic):
    the three `CRB_<CONST>_STRIPE_*` keys and the webhook endpoint
    `https://cerberus.<domain>/webhooks/stripe/<slug>`.
 2. Send the webhook these events: `charge.*`, `invoice.*`, `charge.dispute.*`, `payout.paid`,
@@ -197,14 +197,14 @@ the **Due by** date.
 ### Change a setting or add a product
 
 - A changed key in `secrets.env`: `/install reconfig cerberus [env]`, or `/install <env>` for Stripe keys.
-- A second product: `/new-module` registers its Cerberus entity ([3.8](USER_GUIDE.md#_38-more-than-one-product)).
+- A second product: `/new-module` registers its Cerberus entity ([3.8](user-guide-3-creating-the-application.md#_38-more-than-one-product)).
   Pick its id once: renaming an entity later creates a second one.
 
 ### Back it up
 
 Back up the Cerberus database **and** `CERBERUS_DATA_KEY`, stored apart: a database restored
 without its key cannot open any stored secret. What each environment needs, and the capture tool
-(`cerberus-postgres.sql.gz`), are in [5.4 Backups](USER_GUIDE.md#_54-backups).
+(`cerberus-postgres.sql.gz`), are in [5.4 Backups](user-guide-5-operations.md#_54-backups).
 
 ## Checking it works
 
@@ -244,5 +244,5 @@ More symptoms: the Cerberus runbook.
   QuickBooks,
   operations.
 - How a product bills through Cerberus: knowledge/tenant-billing.md
-  and the `billing` option in [3.3](USER_GUIDE.md#_33-the-options).
-- Installing and reconfiguring: [5.2](USER_GUIDE.md#_52-installing-and-reconfiguring).
+  and the `billing` option in [3.3](user-guide-3-creating-the-application.md#_33-the-options).
+- Installing and reconfiguring: [5.2](user-guide-5-operations.md#_52-installing-and-reconfiguring).

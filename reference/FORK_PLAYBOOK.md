@@ -3,7 +3,7 @@
 **Prepared:** November 2026
 **Audience:** The platform owner doing the hand-off. Phase 7 is for the receiving organization's lead.
 **Status:** Ready to use with fork.bat. Tested on 2026-11-20 (check, rebrand, stage, seal and receive; --plan for the rest). No handover has been run. On 2026-11-25 reduced to the platform module set, with the workspace root taken from fork.bat's location, and split into a GitHub owner and a separate GHCR account with an image prefix; later that day moved to one repo for the whole workspace. Later still, the invite-driven handover was added (`fork publish-handoff`, `fork invite`, `fork take`); it was tested locally end to end with the test switches (a bare repo as the source, a folder as NEWORG and another as GHCR), together with the older `mirror`, `rebrand`, `push` and `verify`. Nothing has been run against GitHub or GHCR.
-**Companion to:** [DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md). The short version of the handover is [1.5 in the user guide](USER_GUIDE.md#_15-fork-another-organization-takes-ownership).
+**Companion to:** [DEVSITE_REFERENCE.md](reference/DEVSITE_REFERENCE.md). The short version of the handover is [1.5 in the user guide](user-guide-1-getting-the-framework.md#_15-fork-another-organization-takes-ownership).
 **Tagline:** One handover: the new organization's own copy of all code and development notes.
 
 `devsite.bat` adds a developer to **this** project. The developer works in
@@ -38,7 +38,7 @@ and covers the decisions and reviews no script should make for you. Throughout,
 ## Two ways to run the handover
 
 **A. By invitation (the default)** — the same GitHub-invite mechanism as `clone.bat` and
-`devsite.bat` ([chapter 1 of the user guide](USER_GUIDE.md#_11-how-access-works)). The receiving organization does the
+`devsite.bat` ([chapter 1 of the user guide](user-guide-1-getting-the-framework.md#_11-how-access-works)). The receiving organization does the
 GitHub work **with its own account**; the owner never joins NEWORG. Nothing is emailed.
 
 | Step | Owner | Receiving organization's admin |
@@ -73,7 +73,7 @@ Settle these before running any command. The defaults are the recommended choice
 | **Production secrets** | **Not handed over.** No secret value is in the hand-off. `fork take` mints every generated key afresh, leaves every third-party credential empty for the new org's own accounts, and refuses to finish while any value equals one of the owner's (see [what take builds](#the-new-secretsenv)). | Hand over specific **third-party** values deliberately, for a service both sides keep sharing: `FORK_HAND_OVER=KEY1,KEY2` on `fork stage` ([6a–6d](#_6a6d-stage)), then **rotate them on the owner's side**. Generated keys are never handed over. |
 | **Personal stacks** | **Removed from the fork** (Phase 4c), if the workspace deploys any | |
 | **Product names, domains, trademarks** | Out of scope here. The fork runs on its own domains (`*_DOMAIN` in secrets.env). | |
-| **Production data** (databases, S3 or the local object store, mail) | **Out of scope.** It can contain client data (and PHI), so moving it is a legal matter, not a development task. | If it is ever required: an agreement first, then [the backups section of the user guide](USER_GUIDE.md#_54-backups) |
+| **Production data** (databases, S3 or the local object store, mail) | **Out of scope.** It can contain client data (and PHI), so moving it is a legal matter, not a development task. | If it is ever required: an agreement first, then [the backups section of the user guide](user-guide-5-operations.md#_54-backups) |
 | **Legal** | Sign the IP / licence agreement **before Phase 3**. | Check the licences of any vendored third-party code; their obligations go with the code. |
 
 ### Scope
@@ -599,7 +599,7 @@ table below). If the package is not published yet, or you have no Read on it, it
    `imagePrefix` (phase 4a and 4b). Generate your own deploy key, then
    run `Installer\deploy.ps1 setup-key`. Create the per-project files listed in `SECRET_FILES.md`.
 4. **Your own devsite bundle.** Run `devsite seal-secrets` with your own password, then `devsite publish`. From now on NEWORG's developers get the code (with the notes, and `_handoffs` from here on) through git, and the secrets, the
-   Claude memory and any untracked root files through devsite, as described in [1.4 in the user guide](USER_GUIDE.md#_14-devsite-a-second-development-site).
+   Claude memory and any untracked root files through devsite, as described in [1.4 in the user guide](user-guide-1-getting-the-framework.md#_14-devsite-a-second-development-site).
 5. **Images.** Run `/make-it-so` in each module.
    On each new package at `github.com/orgs/NEWORG/packages`, turn on **Inherit access from source repository**.
 6. **Server.** Run `/install` against your own Linux server, and check each stack's health endpoint.

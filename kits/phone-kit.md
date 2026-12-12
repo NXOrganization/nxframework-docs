@@ -27,7 +27,7 @@ the `ws` and `qrcode` packages, and asks whether calls and texts are wanted. The
 
 1. Build the Android app with your project's own signing key and publish it at
    `https://apps.<domain>/phone` (the app's README;
-   [User guide, "The phone app"](USER_GUIDE.md#the-phone-app)).
+   [User guide, "The phone app"](user-guide-3-creating-the-application.md#the-phone-app)).
 2. Install it on a phone from that address (allow "Install unknown apps" for the browser once).
 3. On the page, open "Your phone" and scan the code with the app.
 

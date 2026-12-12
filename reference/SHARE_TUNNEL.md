@@ -2,7 +2,7 @@
 
 How to show a project running on your own machine (the `local` target) to someone on another
 machine, what happens underneath, and what to do when it does not work. The short version is in
-the user guide, [Sharing a local install](USER_GUIDE.md#sharing-a-local-install); the rule the
+the user guide, [Sharing a local install](user-guide-5-operations.md#sharing-a-local-install); the rule the
 modules follow is knowledge/remote-share.md.
 
 ## What a Cloudflare tunnel is
