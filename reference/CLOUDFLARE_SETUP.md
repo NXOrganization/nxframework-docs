@@ -15,7 +15,12 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 - The domain's nameservers are **Cloudflare**, so **all DNS is edited in Cloudflare**. The registrar only holds the
   registration (and, if the domain already has a mailbox provider that `EMAIL_*` uses as its fallback sender, that
   provider). A domain with no mail yet has no fallback: skip every step below that names one.
-- **Inbound:** Cloudflare Email Routing. Each routed address is a rule **Send to a Worker → `orange-inbox-email`**.
+- **Inbox names:** the Inbox deploys the Workers `orange-inbox-web`, `orange-inbox-email` and `nx-mail-tail`, D1
+  `orange-inbox`, R2 `orange-inbox-raw` / `orange-inbox-attachments` and KV `orange-inbox-DRAFTS`. With
+  `MAIL_INBOX_NAME_PREFIX` set in `secrets.env` (e.g. `acme-`), every one of them carries it (`acme-orange-inbox-email`,
+  ...), and so does every step below that names one: read each name below with the prefix in front.
+- **Inbound:** Cloudflare Email Routing. Each routed address is a rule **Send to a Worker → `orange-inbox-email`**
+  (`<MAIL_INBOX_NAME_PREFIX>orange-inbox-email` when set).
   `support@` (the domain catch-all mailbox) and `admin@` each land in their own Inbox mailbox. There is no forwarding
   to outside mailboxes.
 - **Outbound:** Cloudflare Email Sending, used by the SMTP bridge `mail-smtp` (REST API) and by the Inbox Workers
@@ -28,7 +33,11 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 - [ ] **A1. Workers Paid plan.** Cloudflare → *Workers & Pages* → *Plans* → subscribe to **Workers Paid**. Email
   Sending requires it.
 - [ ] **A2. Name check.** *Workers & Pages* → confirm there are **no** Workers named `orange-inbox-web`,
-  `orange-inbox-email` or `nx-mail-tail` that something else owns. If there are, stop: the deployer would overwrite them.
+  `orange-inbox-email` or `nx-mail-tail` that something else owns (and, under *Storage & Databases*, no D1
+  `orange-inbox`, R2 `orange-inbox-raw` / `orange-inbox-attachments` or KV `orange-inbox-DRAFTS`). If there are, the
+  deployer would overwrite those Workers and write into that database: set `MAIL_INBOX_NAME_PREFIX` in `secrets.env`
+  (lower-case letters, digits and `-`, ending in `-`, at most 39 characters) **before the first Inbox deploy**, and
+  check the prefixed names are free instead. Changing the prefix later deploys a second, empty Inbox.
 - [ ] **A3. Send token** (the bridge). *Manage Account* → *Account API Tokens* → *Create Token* → *Custom token* →
   **Entire account: Email Sending → Edit**, nothing else. No DNS or routing rights. Copy the **token secret** (not the
   token ID, and without "Bearer").
@@ -70,7 +79,8 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 - [ ] **C3. Mailboxes** 🟢. After the Inbox deploy (`ORANGE_INBOX_RUN.md` Phase 5), the admin creates the domain and
   the mailboxes `support@` (catch-all) and `admin@` in the Inbox.
 - [ ] **C4. Move addresses one at a time** 🔴.
-  1. *Routing rules* → the address → **Send to a Worker → `orange-inbox-email`**.
+  1. *Routing rules* → the address → **Send to a Worker → `orange-inbox-email`** (`<MAIL_INBOX_NAME_PREFIX>orange-inbox-email`
+     when set).
   2. Test: send to it from an outside mailbox and check it arrives in its Inbox mailbox.
   3. Repeat for each address.
 

@@ -9,6 +9,51 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-11 — The imaging service signs its answers; callers verify them
+
+- **Who:** a project with the optional imaging module (`IMAGING=on`) and every module that calls it
+  (`IMAGING_CALLERS`), through its copy of `imaging/client/`. A project without imaging needs nothing.
+- **What changed:** every answer imaging gives a verified request (QIDO and metadata JSON, WADO
+  bytes, a STOW result, a delete's counts, an empty 204, and a refusal after the verify) now carries
+  `X-NX-Key` / `X-NX-Signature`: nx-hmac v2 over `<t>.<n>.RESPONSE.<status>.<request nonce>.<body hash>`,
+  under the same pair key the request was signed with (`NXS_<CALLER>__IMAGING_*`; no new secret),
+  over the exact body bytes (service-auth, *Responses*). Only the
+  refusals given before the verify (the generic 401, a 429 or 503, a STOW refused on its framing)
+  stay unsigned. `imaging/client/imagingClient.js` now verifies every answer before reading it: an
+  answer that does not verify is an `ImagingError` with code `answer_unverified` (status 502,
+  retryable) and is never acted on; an unsigned 401, 429 or 503 is read for its status and
+  `Retry-After` only (codes `unauthorized`, `too_many_requests`, `unavailable`; its body is not read).
+- **Do:** `/make-it-so` in `imaging` and promote it to each environment **before** a caller takes the
+  new client (an older imaging answers unsigned, and the new client refuses every unsigned answer).
+  Then re-copy `imaging/client/` into each caller (the drift test names it). A caller that wraps the
+  client's `fetch` must hand back the service's `X-NX-Key` and `X-NX-Signature` headers and the
+  exact body bytes. A caller that read an error's `code` from an unsigned 503 body (for example
+  `service_unavailable`) now gets `unavailable`.
+- **Check:** `npm test` in `imaging/` (`test/signed-answers.test.js`); in the caller, a search and an
+  image read still work, and the caller's drift test passes.
+
+## 2026-12-11 — The Inbox's Cloudflare names can carry a prefix
+
+- **Who:** a project that deploys the mail module's Inbox (`MAIL_INBOX_DEPLOY=true`) into a Cloudflare
+  account where another platform's Inbox already runs, or may. A project that leaves the new key empty
+  needs nothing: its names do not change.
+- **What changed:** a new `secrets.env` key, `MAIL_INBOX_NAME_PREFIX`. Empty = the names as before (the
+  Workers `orange-inbox-web`, `orange-inbox-email` and `nx-mail-tail`, D1 `orange-inbox`, R2
+  `orange-inbox-raw` / `orange-inbox-attachments`, KV `orange-inbox-DRAFTS`). Set (lower-case letters,
+  digits and `-`, ending in `-`, at most 39 characters, e.g. `acme-`), every one of those names carries
+  it, and so does every binding, service binding, `tail_consumers` entry, migration target, Mail Drop
+  link and the nightly backup's key root (`<prefix>orange-inbox/` in the backup bucket). Inbox patch
+  `0017` makes the web Worker read the attachments bucket and email Worker names from the deployer
+  instead of hard-coding them. A malformed prefix stops the Inbox deploy and its backup timer, with
+  the rule in the install log.
+- **Do:** only if the names above are taken in your account: set `MAIL_INBOX_NAME_PREFIX` **before the
+  first Inbox deploy** (changing it later deploys a second, empty Inbox beside the first), `/make-it-so`
+  in `mail`, then `/install` on the Inbox's environment. In Cloudflare, attach `inbox.<domain>` to
+  `<prefix>orange-inbox-web` and point every Email Routing rule at `<prefix>orange-inbox-email`
+  ([CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md), A2 and C4).
+- **Check:** the deploy log's `Cloudflare names (MAIL_INBOX_NAME_PREFIX …)` line lists only prefixed
+  names, and *Workers & Pages* shows the prefixed Workers beside the other platform's, untouched.
+
 ## 2026-12-10 — A registered module sees the real client address
 
 - **Who:** a registered module (its own `platform.json`) with a server, above all one reached through

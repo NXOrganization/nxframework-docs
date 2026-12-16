@@ -202,6 +202,11 @@ holds the registration.
    record set to `p=none`, with reports going to `support@`.
 9. **The Inbox's address:** `inbox.<domain>`, set up in Cloudflare as the Inbox's own custom
    domain (never on your server or its certificate), and the `MAIL_INBOX_` settings.
+   The Inbox uses the same fixed names in Cloudflare every time (for example `orange-inbox-web`).
+   If your Cloudflare account already holds another platform's Inbox, give this one a prefix
+   with `MAIL_INBOX_NAME_PREFIX` (lower-case letters, digits and `-`, ending in `-`, for example
+   `acme-`), so the two never overwrite each other. Set it once, before the Inbox is first set up:
+   changing it later sets up a second, empty Inbox.
 10. For each stage that sends mail through Cloudflare, set `<PFX>_MAIL_SEND_DRIVER=cloudflare`.
 
 **What to tell Claude:**

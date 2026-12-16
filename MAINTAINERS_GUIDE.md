@@ -141,6 +141,8 @@ Run all of it before calling a change done.
   machine with Docker (in WSL on Windows). It runs a real round trip on throwaway `mdtest-*`
   containers and refuses to start if any exists, so a local install on the same engine is safe.
 - **Secrets profiles** (when `apply_env_overrides` or `secrets-profile.ps1` changed): `bash Installer/test/secrets-profiles.test.sh`.
+- **Router module list** (when install.bat's §7·router write or `up` block changed): `bash Installer/test/router-modules-restart.test.sh`
+  (runs install.bat's own blocks against a fake docker: a changed `modules.json` restarts the router, an unchanged one or a failed `up` does not).
 - **Espanso kit** (when `kits/espanso-kit/` changed): `npm ci && npm test` in it; after a rebuild,
   `VERSION` carries the new sha256 (its test checks it).
 - **Record, LLM and AI kits:** `node --test kits/record-kits/tests`, `node --test kits/llm-kit/gateway/tests`,

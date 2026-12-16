@@ -26,7 +26,9 @@ through Cloudflare Email Routing in the **Inbox**, a webmail that runs on Cloudf
 - **A fallback.** An app that is not routed, or any app while the bridge cannot start, sends
   through the direct SMTP mailbox in `EMAIL_*`. The install decides this before it configures any
   app, so mail keeps working.
-- **Receiving.** Email Routing hands every routed address to the Worker `orange-inbox-email`.
+- **Receiving.** Email Routing hands every routed address to the Worker `orange-inbox-email`
+  (`<MAIL_INBOX_NAME_PREFIX>orange-inbox-email` when that key is set; every Inbox name in this page
+  carries the prefix then).
   `support@` (the catch-all) and `admin@` each have a mailbox in the Inbox. Nothing is forwarded to
   outside mailboxes, and no server listens on port 25.
 - **The Inbox.** Webmail for your team, based on the open-source orange-inbox. People sign in with
@@ -66,6 +68,7 @@ click by click in [CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md).
 | `MAIL_INBOX_DEPLOY` | `true` to deploy the Inbox |
 | `MAIL_INBOX_DEPLOY_ENV` | The one environment that deploys it. Empty: the first of alpha, beta and production that runs on a server with a domain (a local install never deploys the Inbox) |
 | `MAIL_INBOX_HOST` | The Inbox's address (default `inbox.<domain>`) |
+| `MAIL_INBOX_NAME_PREFIX` | Empty: the Inbox's Cloudflare names as upstream has them (`orange-inbox-web`, `orange-inbox-email`, `nx-mail-tail`, D1 `orange-inbox`, R2 `orange-inbox-raw` / `-attachments`, KV `orange-inbox-DRAFTS`). Set (lower-case letters, digits and `-`, ending in `-`, at most 39 characters, e.g. `acme-`): every one of them carries it, so two platforms can share one Cloudflare account. Set it once, before the first deploy; changing it later deploys a second, empty Inbox |
 | `MAIL_CF_DEPLOY_TOKEN` | Workers Scripts, D1, R2 and KV **Edit**; no zone, DNS or routing rights |
 | `MAIL_INBOX_LOGIN_DOMAINS` | Who may sign in: your domain, e.g. `nxframework.com` |
 | `MAIL_INBOX_AUTH_FROM` | The sender of setup mail, e.g. `nxframework.com=support@nxframework.com` |
@@ -100,7 +103,7 @@ To take an app off the bridge, remove it from `MAIL_SMTP_APPS` and run `/install
 2. `/install <env>` on the `MAIL_INBOX_DEPLOY_ENV` environment. The deployer creates the
    Cloudflare resources, deploys the Workers and sets their secrets.
 3. The first time, the log says `admin provisioning DEFERRED`. In Cloudflare, add `inbox.<domain>`
-   as a **custom domain** of the Worker `orange-inbox-web`, then run `/install <env>` again. Each
+   as a **custom domain** of the Worker `orange-inbox-web` (with the prefix, if set), then run `/install <env>` again. Each
    admin's setup link goes to `ADMIN_USER`; it is valid for 30 minutes.
 
 The Workers change only when an install runs the deployer. Watchtower updates the bridge, not the
@@ -110,7 +113,8 @@ Inbox, so after `/make-it-so` in `mail`, run `/install` on that environment for 
 
 In the Inbox, as an admin, create the domain and the mailboxes `support@` and `admin@`. Then in
 Cloudflare record today's routing rules (your rollback), and move one address at a time to
-**Send to a Worker → `orange-inbox-email`**, testing each from an outside mailbox
+**Send to a Worker → `orange-inbox-email`** (`<MAIL_INBOX_NAME_PREFIX>orange-inbox-email` when set),
+testing each from an outside mailbox
 ([CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md), Phase C).
 
 ### Add a person to the Inbox
@@ -167,7 +171,8 @@ provider store you create the bucket and a key limited to it (`MAIL_INBOX_BACKUP
 | Inbox: no auto-replies, no Verified chip | `MAIL_TRUSTED_AUTHSERV_ID` is wrong | Set it to `mx.cloudflare.net`, `/install <env>` |
 | Install: `mail-inbox backup NOT installed — …` | No backup token, no backup key for a provider store, a key that cannot list its bucket, or a bad retention value | The line says which |
 | Install: `The Inbox will NOT be deployed: ADMIN_USER … is inside the Inbox's own domain` | `ADMIN_USER` is an address the Inbox itself receives | Set `ADMIN_USER` to an address outside your domain and re-run |
-| Mail to an address never arrives | Its routing rule does not point at the Worker | Cloudflare *Email Routing* → the rule → **Send to a Worker → `orange-inbox-email`** |
+| Mail to an address never arrives | Its routing rule does not point at the Worker | Cloudflare *Email Routing* → the rule → **Send to a Worker → `orange-inbox-email`** (with the prefix, if set) |
+| Install: `mail-inbox NOT deployed — MAIL_INBOX_NAME_PREFIX …` | The prefix breaks the naming rule | Fix it in `secrets.env` and re-run |
 
 More: mail troubleshooting (`mail/_my_stuff/generated_docs/operations.md`).
 
