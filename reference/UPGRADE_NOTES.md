@@ -33,6 +33,10 @@ check it.
     module's `.env`, has a new `EDGE_ONLY` setting per stage (the server answers only Cloudflare),
     and `deploy.ps1 edge-rules <env>` prints the Cloudflare rules to paste. The landing page's
     Request access now refuses a Turnstile answer that does not name its own action.
+  - **The Support desk and the Cerberus console** check the token on their sign-in and setup-email
+    requests, with one shared file, `kits/service-kit/turnstile.cjs`. A module of yours copies that
+    file unchanged and checks the token the same way (`/new-module` does it for a new module; the
+    kit's README shows how).
 - **Do:** take this framework update and run an install on each server stage, so every module's
   `.env` has the keys. Then ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in
   each of your modules' sessions: without the keys, a module that checks the token refuses sign-in

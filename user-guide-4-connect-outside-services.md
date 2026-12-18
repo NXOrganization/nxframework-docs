@@ -185,7 +185,11 @@ holds the registration.
    each stage's main domain, and put its keys in the `TURNSTILE_` settings. Every sign-in page, every
    sign-up form and the landing page's *Request access* box use it, so most people never see a
    puzzle and scripts cannot sign in. On your own computer the platform uses Cloudflare's test keys
-   instead, so nothing is needed there.
+   instead, so nothing is needed there. On a server without the keys, or while Cloudflare cannot
+   be reached, the sign-in pages say *Sign-in is unavailable right now* instead of letting anyone
+   in; *Could not confirm you are a person* means the check itself said no, so try again. Someone
+   who cannot pass the check (it asks for something they cannot do) contacts you through the
+   address on the *Accessibility* page, linked under every sign-in.
 5. **The Workers Paid plan** on your Cloudflare account. Cloudflare's Email Sending requires it.
 6. **Mail tokens and the account ID**, in the `MAIL` section of the settings file. Make each token
    under **Account API Tokens → Create Token → Custom token**, with only the rights shown:
