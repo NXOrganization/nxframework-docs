@@ -175,9 +175,13 @@ the project. The engine is `Installer/remove-product.mjs`:
 
 It refuses the framework itself, the product slot, a framework module and an unregistered folder.
 Nothing on a host is touched: the data stays there, switched off, and the `removedModules` record
-keeps its container, volume and bucket names for the host step. That step (archive each
-environment's data, read the archive back, then remove it and retire the Cerberus entity) is not
-built yet.
+keeps its container, volume and bucket names for the host step. Its host side is
+`Installer/remove-data.sh` (run as root on the host): `archive` copies each volume, encrypted, into
+`/var/backups/<slug>/removed/<key>-<time>/`; `verify` reads it back (checksums, then each volume
+unpacked into a throwaway volume and counted); `remove` deletes the volumes only with a verified
+archive of them, never one a container still mounts or one not named `<key>-…`; `restore` puts a volume
+back into a new one. Running it from the workstation, the bucket and retiring the Cerberus entity are
+not built yet.
 
 ## A second site, underneath
 

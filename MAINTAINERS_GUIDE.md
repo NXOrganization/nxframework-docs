@@ -140,6 +140,9 @@ Run all of it before calling a change done.
 - **Data move** (when `move-data.*` changed): `sudo bash Installer/test/move-data.test.sh` on a
   machine with Docker (in WSL on Windows). It runs a real round trip on throwaway `mdtest-*`
   containers and refuses to start if any exists, so a local install on the same engine is safe.
+- **Module removal** (when `remove-data.sh` changed): `sudo bash Installer/test/remove-data.test.sh` on a
+  machine with Docker (in WSL on Windows): archive, verify, remove and restore on throwaway `mdtest-orbit-*`
+  volumes (Postgres comes back with the same rows); it refuses to start if any exists.
 - **Secrets profiles** (when `apply_env_overrides` or `secrets-profile.ps1` changed): `bash Installer/test/secrets-profiles.test.sh`.
 - **Compliance switches** (when `Get-SessionIdleMax` / `Get-NotesPrivateOnly`, their resolvers or the env writers changed): `bash Installer/test/session-idle.test.sh`, `bash Installer/test/notes-private.test.sh`, and `bash Installer/test/ps-tools.test.sh`.
 - **Cloudflare in front** (when the Turnstile or `API_RATE_*` writers, `EDGE_ONLY`, install.bat §9b, the
