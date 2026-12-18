@@ -94,7 +94,9 @@ signing in).
 - **Keep real data off this computer.** It is for building and trying things with made-up data
   only: never real customers' details, health records or student records. Its settings file
   holds your project's passwords and keys in plain text, because the installer reads it there, so
-  keep the computer itself secure.
+  keep the computer itself secure. A part of the project that keeps its own small test copy for
+  trying things gets that copy's settings file from the installer too, at each install on this
+  computer: nobody types passwords into it, and it is never saved in the project's history.
 - **Watch the disk.** Each part of the platform takes a few hundred MB, and old versions pile up.
   When space runs low, ask Claude: *"Docker is using a lot of disk; clean up what we no longer
   need."*
