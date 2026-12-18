@@ -140,7 +140,7 @@ API. Do it once per stage's domain, after that stage's first install has its cer
   starts_with(http.request.uri.path, "/.well-known/acme-challenge/")
   or (http.request.method eq "GET" and http.request.uri.path eq "/health")
   or (http.host eq "cerberus.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/webhooks/stripe/"))
-  or (http.host eq "support.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/api/v1/"))
+  or (http.host eq "support.nxframework.com" and http.request.method eq "POST" and http.request.uri.path eq "/api/v1/errors")
   ```
   The printout adds the routes your product and modules declare for programs (their webhooks, `/api/mcp`). Never
   skip a whole host.

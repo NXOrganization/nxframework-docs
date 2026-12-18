@@ -37,6 +37,13 @@ check it.
     requests, with one shared file, `kits/service-kit/turnstile.cjs`. A module of yours copies that
     file unchanged and checks the token the same way (`/new-module` does it for a new module; the
     kit's README shows how).
+  - **The Support desk and the Cerberus console** now have these limits: per address, 600 requests
+    a minute and 12 000 an hour (10 and 60 on sign-in), and per signed-in person 120 a minute and
+    1 800 an hour (30 and 900 for the page's own timed requests). A person who uses up the hour
+    shows up in the Support desk as "Hourly request budget spent". Their machine routes (Support's
+    signed intake, Cerberus's Stripe webhook and app API) refuse a request that carries a browser
+    session. Cloudflare now lets only Support's `POST /api/v1/errors` past its bot check, not all of
+    `/api/v1/`: re-paste the skip rule that `deploy.ps1 edge-rules <env>` prints.
 - **Do:** take this framework update and run an install on each server stage, so every module's
   `.env` has the keys. Then ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in
   each of your modules' sessions: without the keys, a module that checks the token refuses sign-in

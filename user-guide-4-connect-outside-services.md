@@ -234,8 +234,11 @@ holds the registration.
       Cloudflare for each stage.
     - **Limits on how fast anyone can go:** Cloudflare limits each internet address on the sign-in
       pages and the API, and each site limits each signed-in person as well as each address, per
-      minute and per hour. Someone who goes past a limit is asked to wait a moment, and a person
-      who keeps going past the hourly limit is reported to your Support desk.
+      minute and per hour. Someone who goes past a limit sees **Too many requests — wait a moment
+      and try again.** A person who uses up the hourly limit shows up in your Support desk as
+      "Hourly request budget spent", which usually means a script is using their sign-in. The
+      limits are sized for a person working fast; if real people reach them, ask Claude to raise
+      them (they are settings, `API_RATE_…`, and take effect at the next install).
 
 **What to tell Claude:**
 
