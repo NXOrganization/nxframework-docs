@@ -8,6 +8,8 @@
 - You want your users' **phone app** built and published.
 - Your product keeps **medical images** (X-rays and other scans), through the optional imaging
   module.
+- Two or more parts of your project turn **Word documents into PDFs**, and should share one
+  converter (the optional conversion module).
 
 A *module* is one part of the platform with its own folder, such as your product, Support or
 Cerberus.
@@ -212,11 +214,55 @@ The defaults suit a normal product.
 **How to check it worked.** Store a test image in a record (made-up data only) and open it again:
 the preview is labelled "not for diagnosis", and the original file downloads.
 
+### Word documents to PDF, shared (the conversion module)
+
+A product that makes one PDF from several documents turns its Word documents into PDF with a
+program called LibreOffice, which makes the product about 300 MB bigger. That is fine for one
+product. When **two or more** parts of your project do it (your product and a second product, say),
+they can share the framework's **conversion** module instead: one copy of LibreOffice for the whole
+project, and smaller products.
+
+It has no screens and no web address. Only your products' servers talk to it, each call signed
+with that product's own key and naming the tenant it is for. It takes a Word document (DOC, DOCX,
+ODT or RTF), hands back the PDF, and keeps nothing: the document is never stored or written to its
+log, and its working files are wiped as soon as the PDF goes back.
+
+It is **off** until you turn it on.
+
+**What to tell Claude.**
+
+> Our product and our second product both make PDFs from Word documents. Share one converter.
+
+(When a new part of the project is built with *Combine*, Claude asks where its Word documents are
+turned into PDFs, and recommends the shared converter when another part already does it.)
+
+**What you will see.**
+1. **It is switched on.** Claude adds the conversion module to the project's modules, copies the
+   small part that talks to it into each product that uses it, and takes LibreOffice out of those
+   products.
+2. **It is published once and installed.** Claude publishes it once (`/make-it-so` in `convert`).
+   The next install starts it and gives each product that uses it its signing keys. Support then
+   watches it and files its errors under **Document conversion**. It needs no settings, storage or
+   web address of yours.
+
+**If it is busy or stopped.** A PDF that needs a Word document waits briefly and then says the
+converter is busy, or not available, and to try again. PDFs that are already PDFs still combine.
+
+**Limits.** A document up to 20 MB, one minute for each conversion, one at a time with up to eight
+waiting. Ask Claude to change one if your documents need it (`CONVERT_MAX_MB`,
+`CONVERT_TIMEOUT_SEC`, `CONVERT_CONCURRENCY`, `CONVERT_QUEUE` in the settings file).
+
+**Turning it off again.** Only once no product uses it: ask Claude to switch the products back to
+their own LibreOffice first, then to switch the conversion module off (`/disable-module convert`).
+
+**How to check it worked.** In a record, combine a Word document (made-up data only) with a PDF:
+the combined PDF has both, and the product's image no longer carries LibreOffice.
+
 ### Good to know
 
 - The technical side (the files and settings a second product or a second face changes, the
-  import's name map and report, the phone app's build commands, and the imaging module's
-  containers, settings and limits) is on [Builders: the product](builders/product.md#more-than-one-product).
+  import's name map and report, the phone app's build commands, the imaging module's
+  containers, settings and limits, and the conversion module's) is on [Builders: the product](builders/product.md#more-than-one-product).
 
 ---
 

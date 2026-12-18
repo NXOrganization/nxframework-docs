@@ -36,7 +36,10 @@ documents: pdf, docx        (any of pdf, docx, video, combine; mcp adds Document
 ```
 
 Only the tools you list are copied into the app (the Word editor's fonts only with `docx`).
-`combine` adds LibreOffice to the app's image (about 300 MB) to turn Word documents into PDF.
+`combine` adds LibreOffice to the app's image (about 300 MB) to turn Word documents into PDF. When
+two or more modules of the project convert, they share the optional conversion module instead
+(`converter: shared`; the user guide's chapter 7, *Word documents to PDF, shared*), and only the
+small client `convert-client.js` is copied into each.
 
 ## Checking it
 

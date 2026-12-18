@@ -142,7 +142,8 @@ tool it doesn't use:
 - **Combine**: make one PDF from several of a record's documents (PDFs and Word documents, in the
   order chosen), for printing, filing or sending as one packet. Filled forms print as filled, and
   a copy for review can be marked DRAFT. Word documents are turned into PDF by LibreOffice, which
-  this choice adds to the product (about 300 MB).
+  this choice adds to the product (about 300 MB). When another part of your project already does
+  this, Claude offers to share one converter instead (the conversion module, chapter 7).
 - **Documents for AI**: every document of a record also gets a text version, kept up to date as
   documents are saved, renamed or deleted. An AI assistant (your app's own, or Claude, connected
   with a short-lived pass the app gives to a user who has the *AI documents* permission) lists

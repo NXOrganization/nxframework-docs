@@ -155,7 +155,8 @@ the kinds listed are copied.
   repeats once per item of a list with `{{#lines}}` … `{{/lines}}`, as docxtemplater writes it.
 - `video`: a video viewer with captions.
 - `combine`: one PDF from several documents; Word documents are converted by LibreOffice, added to
-  the app's image (about 300 MB).
+  the app's image (about 300 MB), or, with `converter: shared`, by the framework's shared `convert`
+  module when two or more modules convert ([the conversion module](builders/product.md#the-conversion-module)).
 - Template filling (`docx`), PDF form filling (`pdf`) and combining run on the server, in the
   document kit's **server part** (`kits\doc-kit\server\`), copied into the app like the tools.
 - `mcp`: a Markdown text of every document, read by AI clients over MCP with the record's own

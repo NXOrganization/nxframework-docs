@@ -246,3 +246,34 @@ is the imaging rule in the knowledge base; the API, limits and configuration are
   narrowed. One tenant's malformed uploads slow only that tenant's uploads. A delete and an upload
   into the same study wait for each other, and the client waits out a busy service before
   repeating a delete. The defaults suit a normal product.
+
+## The conversion module
+
+The framework's optional **convert** module (`convert/`) turns Word-type documents (DOC, DOCX, ODT,
+RTF) into PDF for every module of a project that combines documents, so that LibreOffice is in one
+image instead of each. The rule is in the knowledge base's document-tools rule (*One converter for
+several modules*); the API, limits and settings are in `convert/README.md`.
+
+- **When:** one converting module keeps LibreOffice in its own image (`converter: image`, the
+  default); two or more share this module (`converter: shared`). `/new-module` asks when `combine`
+  is chosen.
+- **Turning it on:** list `convert` in `workspace.json` `modules`: it registers with its own
+  `platform.json` (key `convert`, container `convert-app`), so nothing in `install.bat` changes. Its
+  key is the framework's: a project module named `convert` outside `convert/` stops the compile.
+- **A module that uses it:** copies `kits/doc-kit/server/convert-client.js` (drift test), passes
+  `make({ nx, caller: '<key>' }).forTenant(<tenant>)` to `combine` as its converter, and lists
+  `"convert"` in `secrets.calls` (the product slot is already a caller: `calledBy`). The install
+  writes the pair `NXS_<CALLER>__CONVERT_KEY_ID` / `_SECRET` into both `.env` files.
+- **Installing:** publish the image once (`/make-it-so` in `convert/`), then `/install <env>`. No
+  database, bucket, volume, subdomain or secret of its own; Support watches it as **Document
+  conversion**.
+- **Bounds** (the companion-pair rule's document-service exception): no published port, every call
+  and every answer signed (the answer bound to the request's nonce), a read-only root and a tmpfs
+  emptied after each conversion, one log line per call with no document content, and no outbound
+  call but Support.
+- **Settings:** `CONVERT_MAX_MB` (1–100, 20), `CONVERT_TIMEOUT_SEC` (5–300, 60),
+  `CONVERT_CONCURRENCY` (1–4, 1), `CONVERT_QUEUE` (0–50, 8); a value out of range stops its boot.
+- **Busy or down:** the client maps it to the converter's `busy` (503 with `Retry-After`) or
+  `unavailable`, so `combine` still joins PDFs and names the Word item that needs conversion.
+- **Switching it off:** `/disable-module convert` (`<ENV>__MODULES_OFF`), only once no module
+  calls it.

@@ -9,6 +9,26 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-18 — One shared converter for Word documents (optional)
+
+- **Who:** a project with **two or more** modules that combine documents (`documents: combine`),
+  each carrying LibreOffice in its own image. A project with one such module, or none, needs
+  nothing.
+- **What changed:** the framework has a new optional module, `convert` (`convert/`), that turns
+  DOC, DOCX, ODT and RTF into PDF for every module of the project, so LibreOffice lives in one image.
+  It is off until `convert` is listed in `workspace.json` `modules`. Its client,
+  `kits/doc-kit/server/convert-client.js`, plugs into `combine` as its converter
+  (`make({ nx, caller }).forTenant(tenant)`). The name `convert` is now the framework's: a module
+  of yours with that key, outside `convert/`, stops the install's compile; rename it first.
+- **Do (only if you want to share it):** ask Claude to share one converter between your modules.
+  For each module: copy the client with its drift test, pass it to `combine`, add `"convert"` to
+  `secrets.calls` in its `platform.json` (the product needs none), and remove the LibreOffice line
+  and `SOFFICE_BIN` from its `Dockerfile`. Then list `convert` in `modules`, publish it once
+  (`/make-it-so` in `convert/`) and the modules, and install.
+- **Check:** `node Installer/platform-modules.mjs --root . --check` lists `convert`; after the
+  install, each calling module's `.env` holds `NXS_<MODULE>__CONVERT_KEY_ID`, and combining a Word
+  document with a PDF in a record gives one PDF.
+
 ## 2026-12-18 — A person check on sign-in and sign-up; per-user API limits; Cloudflare in front
 
 - **Who:** every product or module of yours that a person signs in to, or that has an API, and every
