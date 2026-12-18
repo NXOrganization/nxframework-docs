@@ -182,8 +182,10 @@ unpacked into a throwaway volume and counted); `remove` deletes the volumes only
 archive of them, never one a container still mounts or one not named `<key>-…`; `restore` puts a volume
 back into a new one. From the workstation it is `.\deploy.ps1 remove-data <key> -Env <env>` (a dry run)
 and `-Yes` (archive, verify, remove, then the record in `workspace.json`), encrypted with `ARCHIVE_KEY`
-from `secrets.env`, which it writes there the first time. The bucket, the stack folder with its
-passwords, and retiring the Cerberus entity are not built yet.
+from `secrets.env`, which it writes there the first time. Before the volumes go, the passwords its data needs (its database passwords and
+generated secrets) are copied from the host into `secrets.env` as `<ENV>__<NAME>`, never printed;
+afterwards its stored secrets and its stack folder on the host are removed too. The bucket and retiring
+the Cerberus entity are not built yet.
 
 ## A second site, underneath
 

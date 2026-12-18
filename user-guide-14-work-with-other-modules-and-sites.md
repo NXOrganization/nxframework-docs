@@ -165,11 +165,13 @@ Claude first shows what is on that stage's server and asks before it starts. The
 - its data is copied into an archive on that server, locked with a key kept in your settings file
   (`ARCHIVE_KEY`; Claude creates it the first time);
 - the archive is opened again and checked against the data, and only then is the data deleted;
+- the passwords its data needs are copied into your settings file first (never shown), and then its
+  passwords and its folder on the server are deleted too;
 - the project's settings record where the archive is.
 
-Keep `ARCHIVE_KEY`: without it the archive can't be opened. Before you delete a server, copy its
-archives somewhere else. Its file storage (bucket), its passwords on the server and its Cerberus
-entry are not removed by this yet.
+Keep `ARCHIVE_KEY` and those passwords: without them the archive can't be opened or used. Before you
+delete a server, copy its archives somewhere else. Its file storage (bucket) and its Cerberus entry
+are not removed by this yet.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 
