@@ -1,7 +1,7 @@
 # Releases — the technical details
 
-For builders. The user guide's [chapter 10](user-guide-10-publish-an-update.md) says how to
-publish and promote, and [chapter 13](user-guide-13-take-in-framework-updates.md) how to take
+For builders. The user guide's chapter 10 says how to
+publish and promote, and chapter 13 how to take
 in framework updates; this page says what happens underneath. The commands below are what Claude
 runs when you ask it; you don't need to type them.
 
@@ -49,8 +49,8 @@ production pull the same image.
 - `/make-it-so` can't deploy Installer changes; those go through `/install`. The reverse holds too:
   `/install` never puts new module code on a server. It runs the published images, and checks
   first that they hold your folders' last commits (the image check, described in the user guide's
-  [chapter 11](user-guide-11-put-it-on-a-server.md)).
-- More on the Installer: the [Installer module page](modules/installer.md).
+  chapter 11).
+- More on the Installer: the Installer module page.
 
 ## secrets.env, underneath
 
@@ -71,7 +71,7 @@ production pull the same image.
 - **Never** create a second secrets file, commit one, or paste a secret value into a chat or a
   handoff. A new key goes into `Installer\secrets.env.template` (name and comment only), then
   `/review-install`. To share secrets with a second site, seal and publish them
-  ([Builders: getting a copy](builders/copies.md#devsite-what-moves-and-how)).
+  (Builders: getting a copy).
 
 ## Country block, underneath
 
@@ -94,7 +94,7 @@ production pull the same image.
 
 `APPS_DOWNLOADS=on` in `secrets.env` (`<ENV>__APPS_DOWNLOADS` for one environment), then
 `/install <env>`, opens `https://apps.<domain>/<name>`: the router serves `<name>.apk` from the
-`apps-downloads` volume as an Android app download (the phone app: [phone kit](kits/phone-kit.md)).
+`apps-downloads` volume as an Android app download (the phone app: phone kit).
 The certificate then covers `apps.<domain>` too, so its DNS must point at the server first (the
 wildcard record does). Empty or `off` (the default) means no such site; anything else stops
 `/install`. The router reads the volume read-only; you put files in with a throwaway container
@@ -132,7 +132,7 @@ and a slow pull simply lands on a later poll.
 **Adding a stack:** add its `<name>-app` container to `APP_CONTAINERS`, then re-run the
 installer. No compose label is needed. The product's container, `product-app`, is already in the
 list; `/new-module` adds any further module (a registered module's containers join the list from
-its `platform.json`: [Builders: modules](builders/modules.md#the-registration-file-platformjson)).
+its `platform.json`: Builders: modules).
 
 ### Rules
 
@@ -216,7 +216,7 @@ are the short names; on the host each starts with the project's slug.
   framework-only files, and the project's own `workspace.json`, `TO_DO.md`, product folder, rate
   lines (`Cerberus/rates.d/`) and handoff mailbox (only `_handoffs/README.md` comes from the
   framework, never its threads or `INDEX.md`). It shows the upgrade notes the update adds
-  ([upgrade notes](reference/UPGRADE_NOTES.md)).
+  (upgrade notes).
 - **The merge** is an ordinary git merge. A new key in `secrets.env.template` that a person fills
   gets its steps in `TO_DO.md`. Then come the checks: `bash -n`, `node --check`, the tests.
 - **On commit,** `framework.base` moves to the new commit. Changed shared commands are

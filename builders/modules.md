@@ -187,7 +187,9 @@ generated secrets) are copied from the host into `secrets.env` as `<ENV>__<NAME>
 afterwards its stored secrets and its stack folder on the host are removed too. Its bucket goes into the
 same archive (copied with rclone, read back with the volumes) and is then emptied and deleted, only when
 it still holds exactly what was archived and the store no longer lists it; a bucket the platform or
-another module still uses is refused. Retiring the Cerberus entity is not built yet.
+another module still uses is refused. Its Cerberus entity is retired by Cerberus at each environment's next
+install (the record reaches it as `CERBERUS_RETIRED_ENTITIES`): deleted when it holds no billing records,
+otherwise kept with them, its channels cleared, and reported for the owner to reconcile.
 
 ## A second site, underneath
 

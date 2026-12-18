@@ -146,8 +146,10 @@ name**. Anything else cancels.
 - Its folder leaves the project. Its history stays, so it can be brought back.
 - The project's settings record what each server still holds of it.
 - Your to-do list (`TO_DO.md`) gets a section with the steps left for you.
-- Nothing is deleted on any server yet: its data stays there, switched off, and its billing
-  records stay in Cerberus.
+- Nothing is deleted on any server yet: its data stays there, switched off.
+- At the next install of each stage, Cerberus removes the product's billing entry. If the product ever
+  billed anything, the entry and its billing records are kept instead, it is sent nothing more, and
+  you are told (in the error reports) so you can settle it on Cerberus's console.
 - Nothing is saved to the project's history until you say so: Claude asks before it commits.
 
 **How to check it worked.** The product's folder is gone, `TO_DO.md` has a *Removed* section,
@@ -172,7 +174,7 @@ Claude first shows what is on that stage's server and asks before it starts. The
 - the project's settings record where the archive is.
 
 Keep `ARCHIVE_KEY` and those passwords: without them the archive can't be opened or used. Before you
-delete a server, copy its archives somewhere else. Its Cerberus entry is not removed by this yet.
+delete a server, copy its archives somewhere else.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 
