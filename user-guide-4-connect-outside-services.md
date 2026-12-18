@@ -220,12 +220,14 @@ holds the registration.
     things stop them, all done in Cloudflare and in your settings file:
     - **Cloudflare in front of everything:** the address records switched to *Proxied*, encryption
       on "Full (strict)", and your server set to answer only Cloudflare (`EDGE_ONLY=on` for that
-      stage, then reinstall). Nobody can then reach the server around Cloudflare.
+      stage, then reinstall; the install does this only once the records are *Proxied*, and tells
+      you if they are not yet). Nobody can then reach the server around Cloudflare.
     - **Bot protection:** Cloudflare's **Pro** plan or higher, with *Super Bot Fight Mode* (or, on
       the Enterprise plan, *Bot Management*). The Free plan's *Bot Fight Mode* is not used: it would
       also block Stripe's payment notices. A short list of addresses that programs are meant to
       call (payment notices, certificate renewals, health checks) is let through, and those
-      addresses never accept a person's sign-in.
+      addresses never accept a person's sign-in. Claude prints the exact rules to paste into
+      Cloudflare for each stage.
     - **Limits on how fast anyone can go:** Cloudflare limits each internet address on the sign-in
       pages and the API, and each site limits each signed-in person as well as each address, per
       minute and per hour. Someone who goes past a limit is asked to wait a moment, and a person
@@ -236,6 +238,8 @@ holds the registration.
 > Walk me through setting up my domain and email in Cloudflare, one step at a time.
 
 > Put Cloudflare's protection in front of the beta sites.
+
+> Print the Cloudflare rules for production.
 
 **What you will see.** Claude takes you through the Cloudflare checklist,
 [reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md): each step click by click, with the

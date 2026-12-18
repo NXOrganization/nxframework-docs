@@ -29,11 +29,14 @@ check it.
   - **A route that programs call** (a provider's webhook, a signed call, a token API) is declared in
     `platform.json` `edge.machinePaths` and **refuses a session cookie**: these are the only routes
     Cloudflare's bot protection lets through.
-- **Do:** ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in each of your
-  modules' sessions. The Installer's part (the keys in each module's `.env`, `EDGE_ONLY`,
-  `deploy.ps1 edge-rules`) comes with the framework update that brings it; until the keys are
-  there, the check works locally with the test keys and refuses sign-in on a server, so update
-  the framework before you deploy the change. Then do phase E of the Cloudflare checklist
+  - **The Installer** writes the Turnstile pair and any `API_RATE_*` limits you set into each
+    module's `.env`, has a new `EDGE_ONLY` setting per stage (the server answers only Cloudflare),
+    and `deploy.ps1 edge-rules <env>` prints the Cloudflare rules to paste. The landing page's
+    Request access now refuses a Turnstile answer that does not name its own action.
+- **Do:** take this framework update and run an install on each server stage, so every module's
+  `.env` has the keys. Then ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in
+  each of your modules' sessions: without the keys, a module that checks the token refuses sign-in
+  on a server. Then do phase E of the Cloudflare checklist
   ([reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md)) for each server stage.
 - **Check:** sign-in works in a browser; a sign-in posted without a token gets 403; a script that
   replays an API call with a copied cookie is blocked by Cloudflare; Stripe's test webhook still

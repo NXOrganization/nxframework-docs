@@ -132,31 +132,34 @@ API. Do it once per stage's domain, after that stage's first install has its cer
     **Managed Challenge**; Verified bots **Allow**; Static resource protection **Off**; JavaScript detections **On**.
   - **Enterprise, Bot Management:** JavaScript detections **On**; then two custom rules in E8.
 - [ ] **E7. The skip rule for machine paths** 🔴. *Security → WAF → Custom rules → Create rule*, name
-  `nx machine paths`, action **Skip → All Super Bot Fight Mode rules**, placed first. Paste the expression
-  `deploy.ps1 edge-rules <env>` prints, once your framework version has it. Until then, this one, with your domain:
+  `nx machine paths`, placed first, action **Skip** → **All Super Bot Fight Mode rules** and **All rate limiting rules**
+  (Enterprise: also **All remaining custom rules**). Paste the expression that `deploy.ps1 edge-rules <env>` prints
+  (ask Claude: "print the Cloudflare rules for beta"). Without any routes of your own it looks like this, with your
+  domain:
   ```
   starts_with(http.request.uri.path, "/.well-known/acme-challenge/")
   or (http.request.method eq "GET" and http.request.uri.path eq "/health")
   or (http.host eq "cerberus.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/webhooks/stripe/"))
   or (http.host eq "support.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/api/v1/"))
   ```
-  Add the product's webhook and `/api/mcp` routes when it uses the voice, sms, mail or MCP kits. Never skip a whole
-  host.
-- [ ] **E8. Enterprise only: the bot-score rules** 🔴. Two more custom rules after E7, over every name except the
-  machine paths: **Block** when `(starts_with(http.request.uri.path, "/api/") or http.request.method eq "POST") and
+  The printout adds the routes your product and modules declare for programs (their webhooks, `/api/mcp`). Never
+  skip a whole host.
+- [ ] **E8. Enterprise only: the bot-score rules** 🔴. Two more custom rules after E7 (its skip keeps them off the
+  machine paths), both in the printout: **Block** when `(starts_with(http.request.uri.path, "/api/") or http.request.method eq "POST") and
   cf.bot_management.score lt 30 and not cf.bot_management.verified_bot`; **Managed Challenge** a page load
   (`http.request.method eq "GET"`) with the same score test.
 - [ ] **E9. Rate limiting rules** 🔴. *Security → WAF → Rate limiting rules*, counted **per IP**, as many as the plan
   allows, in this order:
-  1. `nx sign-in`: `POST` to the sign-in, setup-email and sign-up routes (`deploy.ps1 edge-rules` lists them):
+  1. `nx sign-in`: `POST` to the sign-in, setup-email and sign-up routes (the printout's expression lists them):
      **10 per minute → Block 10 minutes** (Free: 5 per 10 seconds → Block 10 seconds).
   2. `nx api`: `starts_with(http.request.uri.path, "/api/")` on the product and module names: **600 per minute → Block 1
      minute**.
   3. Enterprise with Advanced Rate Limiting: `nx api session`, `/api/` counted by the session cookie, 120 per minute.
 - [ ] **E10. Lock the server to Cloudflare** 🔴. In `Installer/secrets.env`, `EDGE_ONLY=on` for this stage, then
-  `/install <env>`: the server's firewall then accepts web traffic only from Cloudflare (SSH is unchanged). The install
-  refuses while the domain still points straight at the server (E3 not done). If your framework version does not know
-  `EDGE_ONLY` yet, skip this step and come back after a framework update.
+  `/install <env>`: the server's firewall then accepts web traffic only from Cloudflare (SSH is unchanged), and keeps
+  doing so after a restart. The install locks only once the domain answers through Cloudflare (E3 done); before that it
+  leaves the server open and says so. Instead of this step, a firewall at your cloud provider that lets in only
+  [Cloudflare's addresses](https://www.cloudflare.com/ips/) on ports 80 and 443 does the same job.
 - [ ] **E11. Check** 🟢.
   - `curl -sI https://<domain>` shows `server: cloudflare`; the server's own IP on port 443 does not answer.
   - Sign in to each site in a browser: it works, with no puzzle for most people.

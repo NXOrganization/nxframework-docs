@@ -142,6 +142,11 @@ Run all of it before calling a change done.
   containers and refuses to start if any exists, so a local install on the same engine is safe.
 - **Secrets profiles** (when `apply_env_overrides` or `secrets-profile.ps1` changed): `bash Installer/test/secrets-profiles.test.sh`.
 - **Compliance switches** (when `Get-SessionIdleMax` / `Get-NotesPrivateOnly`, their resolvers or the env writers changed): `bash Installer/test/session-idle.test.sh`, `bash Installer/test/notes-private.test.sh`, and `bash Installer/test/ps-tools.test.sh`.
+- **Cloudflare in front** (when the Turnstile or `API_RATE_*` writers, `EDGE_ONLY`, install.bat §9b, the
+  `edge` keys, `edge-rules.mjs` or `router/nginx/conf.d/cloudflare-realip.conf` changed):
+  `bash Installer/test/edge-only.test.sh` (the lock against a fake iptables, install.bat §9b against fake
+  sudo/systemctl/curl, and the Cloudflare range list equal to the router's) and
+  `node --test Installer/test/edge-rules.test.mjs`; `node --test` in `router/mailer` for Request access.
 - **Router module list** (when install.bat's §7·router write or `up` block changed): `bash Installer/test/router-modules-restart.test.sh`
   (runs install.bat's own blocks against a fake docker: a changed `modules.json` restarts the router, an unchanged one or a failed `up` does not).
 - **Espanso kit** (when `kits/espanso-kit/` changed): `npm ci && npm test` in it; after a rebuild,
