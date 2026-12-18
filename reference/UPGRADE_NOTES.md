@@ -49,6 +49,10 @@ check it.
     and Inbox sign-in answers *Sign-in is unavailable right now*. If the Inbox's address is not under
     the stage's domain, add it to the widget's hostnames. The Accessibility page is now linked under
     every sign-in (`router/legal/legal.json`), where the sign-in cards say help can be found.
+  - **The Inbox** limits each signed-in person too (Inbox patch 0019): 120 requests a minute and
+    1 800 an hour, 30 and 900 for the page's own timed requests, with the same 429 answer as the
+    other modules, and a report in Support ("hourly request budget spent") when someone spends the hour. `API_RATE_USER_*` and `API_RATE_BACKGROUND_*` apply
+    to it; the next install deploys it (a new D1 table, `nx_rate_hour`).
 - **Do:** take this framework update and run an install on each server stage, so every module's
   `.env` has the keys. Then ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in
   each of your modules' sessions: without the keys, a module that checks the token refuses sign-in
