@@ -146,9 +146,8 @@ name**. Anything else cancels.
 - Its folder leaves the project. Its history stays, so it can be brought back.
 - The project's settings record what each server still holds of it.
 - Your to-do list (`TO_DO.md`) gets a section with the steps left for you.
-- Nothing is deleted on any server: its data stays there, switched off, and its billing records
-  stay in Cerberus. Saving that data and then deleting it on each server is a later step, not
-  built yet.
+- Nothing is deleted on any server yet: its data stays there, switched off, and its billing
+  records stay in Cerberus.
 - Nothing is saved to the project's history until you say so: Claude asks before it commits.
 
 **How to check it worked.** The product's folder is gone, `TO_DO.md` has a *Removed* section,
@@ -156,6 +155,21 @@ and checking the other modules' setup files (the section above) reports no mista
 
 **To undo it** before anything else changes: ask Claude to revert the removal commit, then switch
 the product back on and install.
+
+**Then, delete its data on each stage.** When you are sure, one stage at a time:
+
+> Archive the billing portal's data on beta, then delete it there.
+
+Claude first shows what is on that stage's server and asks before it starts. Then:
+
+- its data is copied into an archive on that server, locked with a key kept in your settings file
+  (`ARCHIVE_KEY`; Claude creates it the first time);
+- the archive is opened again and checked against the data, and only then is the data deleted;
+- the project's settings record where the archive is.
+
+Keep `ARCHIVE_KEY`: without it the archive can't be opened. Before you delete a server, copy its
+archives somewhere else. Its file storage (bucket), its passwords on the server and its Cerberus
+entry are not removed by this yet.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 
