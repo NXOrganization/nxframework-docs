@@ -108,10 +108,54 @@ Claude runs `/enable-module <key> beta`, and the next `/install` starts it on th
 
 - The core modules (router, Support, Cerberus, mail, the Installer) and your product can't be
   switched off.
-- Removing a product for good is a planned command, `/remove-product`, that isn't built yet.
+- To remove a product for good, see the next section.
 
 **How to check it worked.** After the install, the module's web addresses are no longer served and
 its landing card is gone. After switching it back on and installing, both return.
+
+### Remove a product for good
+
+A product here is a module your project added: one you built with `/new-module`, or brought in
+with `/import-module`. Your main product and the platform's own modules are never removed.
+
+**First, switch it off** on every stage where it runs, and install each one (the section above).
+Nothing of it is then running anywhere.
+
+**What to tell Claude:**
+
+> Remove the billing portal from the project for good.
+
+**What you will see.** Claude runs `/remove-product <key>` and shows its plan before changing
+anything:
+
+- where it ran, and what of it stays on each server: its data, its files and its billing records;
+- what goes from the project: its folder, its entry in the project's settings, its billing lines,
+  and the other modules' links to it;
+- its passwords and keys in the settings file (names only, never their values);
+- what you will do by hand: the web address records, the published image, the Cloudflare rules;
+- other files that still mention it.
+
+If it is still running on a stage, Claude stops and tells you how to switch it off there first.
+
+Claude then asks whether to remove its passwords and keys too. Keep them until its data is saved
+elsewhere: they are how that data is read. Last, Claude asks you to **type the product's short
+name**. Anything else cancels.
+
+**What happens.**
+
+- Its folder leaves the project. Its history stays, so it can be brought back.
+- The project's settings record what each server still holds of it.
+- Your to-do list (`TO_DO.md`) gets a section with the steps left for you.
+- Nothing is deleted on any server: its data stays there, switched off, and its billing records
+  stay in Cerberus. Saving that data and then deleting it on each server is a later step, not
+  built yet.
+- Nothing is saved to the project's history until you say so: Claude asks before it commits.
+
+**How to check it worked.** The product's folder is gone, `TO_DO.md` has a *Removed* section,
+and checking the other modules' setup files (the section above) reports no mistake.
+
+**To undo it** before anything else changes: ask Claude to revert the removal commit, then switch
+the product back on and install.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 

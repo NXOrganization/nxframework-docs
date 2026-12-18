@@ -155,8 +155,29 @@ copy, so it works while Cerberus is down, and compares it with Cerberus's once a
 hosts, its landing card goes, and Watchtower and the backup stop covering it. Its volumes, bucket,
 secrets and folders stay, so `/enable-module <key> beta` and the next `/install` bring it back as
 it was. Modules that call it keep running, but their calls to it fail while it is off; the command
-lists them before you confirm. The core modules and the product cannot be switched off; removing a
-product for good is the planned `/remove-product` (not built yet).
+lists them before you confirm. The core modules and the product cannot be switched off.
+
+## Removing a product for good, underneath
+
+`/remove-product <Folder|key>` takes a module the project added (its own `platform.json`) out of
+the project. The engine is `Installer/remove-product.mjs`:
+
+- `plan --folder <Folder>` is read-only. It lists where the module runs (each environment's target and
+  state), what stays on the hosts (containers, volumes, bucket, Cerberus entity), what goes from the
+  project, its `secrets.env` key names, the hand steps and the files that mention it. A `BLOCKED` line
+  names an environment with a target where the module is still installed.
+- `apply --folder <Folder> --confirm <key> [--remove-keys]` needs a clean tree and no `BLOCKED` line.
+  It `git rm`s the folder and `Cerberus/rates.d/<key>.json`, takes the module out of `workspace.json`
+  `modules` and records it in `removedModules`, takes its key out of the other modules'
+  `secrets.calls` / `calledBy` and out of the `secrets.env` lists (`MODULES_OFF`, `MAIL_SMTP_APPS`,
+  `IMAGING_CALLERS`), deletes its own `secrets.env` lines only with `--remove-keys`, and appends a
+  `TO_DO.md` section. If what is left no longer registers, it puts everything back. It never commits.
+
+It refuses the framework itself, the product slot, a framework module and an unregistered folder.
+Nothing on a host is touched: the data stays there, switched off, and the `removedModules` record
+keeps its container, volume and bucket names for the host step. That step (archive each
+environment's data, read the archive back, then remove it and retire the Cerberus entity) is not
+built yet.
 
 ## A second site, underneath
 
