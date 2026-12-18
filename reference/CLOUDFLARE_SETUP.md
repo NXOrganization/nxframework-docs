@@ -126,7 +126,8 @@ API. Do it once per stage's domain, after that stage's first install has its cer
 - [ ] **E4. Encryption** 🟢. *SSL/TLS → Overview* → **Full (strict)**. *SSL/TLS → Edge Certificates* → **Always Use
   HTTPS: Off** (the server redirects to HTTPS itself and must answer certificate renewals over plain HTTP).
 - [ ] **E5. Turnstile** 🟢. *Turnstile* → the platform's widget → **Hostnames** include this stage's domain (the names
-  under it are covered). Its keys are the `TURNSTILE_*` settings; sign-in, sign-up and Request access all use it.
+  under it are covered; add the Inbox's address too if it is not under that domain). Its keys are the `TURNSTILE_*`
+  settings; sign-in (the Inbox's too), sign-up and Request access all use it.
 - [ ] **E6. Bot protection** 🔴. *Security → Bots*:
   - **Pro / Business, Super Bot Fight Mode:** Definitely automated **Block**; Likely automated (Business)
     **Managed Challenge**; Verified bots **Allow**; Static resource protection **Off**; JavaScript detections **On**.

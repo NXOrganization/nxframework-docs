@@ -44,6 +44,11 @@ check it.
     signed intake, Cerberus's Stripe webhook and app API) refuse a request that carries a browser
     session. Cloudflare now lets only Support's `POST /api/v1/errors` past its bot check, not all of
     `/api/v1/`: re-paste the skip rule that `deploy.ps1 edge-rules <env>` prints.
+  - **The Inbox** checks the token on its sign-in and its setup-link request too (Inbox patch 0018).
+    The install passes the same `TURNSTILE_*` pair to the Inbox's deploy; without it the deploy warns
+    and Inbox sign-in answers *Sign-in is unavailable right now*. If the Inbox's address is not under
+    the stage's domain, add it to the widget's hostnames. The Accessibility page is now linked under
+    every sign-in (`router/legal/legal.json`), where the sign-in cards say help can be found.
 - **Do:** take this framework update and run an install on each server stage, so every module's
   `.env` has the keys. Then ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in
   each of your modules' sessions: without the keys, a module that checks the token refuses sign-in

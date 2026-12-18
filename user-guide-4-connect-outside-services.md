@@ -182,7 +182,8 @@ holds the registration.
    Cloudflare does both towards your server on its own, so there is nothing to switch on. Anything
    that reaches your server directly, without Cloudflare, must support TLS 1.3.
 4. **Turnstile**, Cloudflare's check that a visitor is a person: add a site whose hostnames include
-   each stage's main domain, and put its keys in the `TURNSTILE_` settings. Every sign-in page, every
+   each stage's main domain (and the Inbox's address, if it is not under that domain), and put its
+   keys in the `TURNSTILE_` settings. Every sign-in page (the Inbox's too), every
    sign-up form and the landing page's *Request access* box use it, so most people never see a
    puzzle and scripts cannot sign in. On your own computer the platform uses Cloudflare's test keys
    instead, so nothing is needed there. On a server without the keys, or while Cloudflare cannot
