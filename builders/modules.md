@@ -184,8 +184,10 @@ back into a new one. From the workstation it is `.\deploy.ps1 remove-data <key> 
 and `-Yes` (archive, verify, remove, then the record in `workspace.json`), encrypted with `ARCHIVE_KEY`
 from `secrets.env`, which it writes there the first time. Before the volumes go, the passwords its data needs (its database passwords and
 generated secrets) are copied from the host into `secrets.env` as `<ENV>__<NAME>`, never printed;
-afterwards its stored secrets and its stack folder on the host are removed too. The bucket and retiring
-the Cerberus entity are not built yet.
+afterwards its stored secrets and its stack folder on the host are removed too. Its bucket goes into the
+same archive (copied with rclone, read back with the volumes) and is then emptied and deleted, only when
+it still holds exactly what was archived and the store no longer lists it; a bucket the platform or
+another module still uses is refused. Retiring the Cerberus entity is not built yet.
 
 ## A second site, underneath
 

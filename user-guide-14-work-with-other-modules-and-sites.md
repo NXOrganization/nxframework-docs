@@ -167,11 +167,12 @@ Claude first shows what is on that stage's server and asks before it starts. The
 - the archive is opened again and checked against the data, and only then is the data deleted;
 - the passwords its data needs are copied into your settings file first (never shown), and then its
   passwords and its folder on the server are deleted too;
+- its file storage (bucket) goes into the same archive, is checked the same way, and is then emptied
+  and deleted; storage that the platform or another product still uses is never touched;
 - the project's settings record where the archive is.
 
 Keep `ARCHIVE_KEY` and those passwords: without them the archive can't be opened or used. Before you
-delete a server, copy its archives somewhere else. Its file storage (bucket) and its Cerberus entry
-are not removed by this yet.
+delete a server, copy its archives somewhere else. Its Cerberus entry is not removed by this yet.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 
