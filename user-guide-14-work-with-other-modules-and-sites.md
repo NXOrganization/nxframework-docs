@@ -174,7 +174,18 @@ Claude first shows what is on that stage's server and asks before it starts. The
 - the project's settings record where the archive is.
 
 Keep `ARCHIVE_KEY` and those passwords: without them the archive can't be opened or used. Before you
-delete a server, copy its archives somewhere else.
+delete a server, copy its archives somewhere else. Getting the data back is in
+[chapter 15](user-guide-15-keep-it-safe-and-backed-up.md#bring-back-a-removed-products-data).
+
+**Last, its keys.** When every stage is done (its data archived and deleted, or it never ran there),
+Claude offers to remove the product's other passwords and keys from your settings file:
+
+> Remove the billing portal's keys from the settings file.
+
+Claude lists them first (names only) and asks before it removes them. Until every stage is done, it
+refuses and says which stages are still waiting. **The passwords its data needs always stay**, and so
+does `ARCHIVE_KEY`: remove them yourself, and only once you will never need its archives again. Your
+to-do list marks the step done.
 
 ### Manage a module's tenants, keys and settings from Cerberus
 

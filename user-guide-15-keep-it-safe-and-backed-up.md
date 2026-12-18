@@ -7,6 +7,7 @@
 - When personal information may have been exposed, changed or lost.
 - When someone reports a security weakness, or an update fixes one.
 - To understand signing in, and the lock that covers the screen when you step away.
+- To bring back the data of a product you removed for good.
 
 ### What is backed up, stage by stage
 
@@ -206,10 +207,60 @@ removing `cmia` also takes effect at the next install.
 **How to check it worked.** Leave a page alone past the time: the lock covers it, and your current
 code brings back the page as you left it.
 
+### Bring back a removed product's data
+
+When you removed a product for good ([chapter 14](user-guide-14-work-with-other-modules-and-sites.md#remove-a-product-for-good)), its data was kept in
+an archive on each server. Use this to look something up in it, or to bring the product back.
+
+**What you need:**
+
+- the archive, still on that server, or a copy of it you put back there (the project's settings say
+  where each one is);
+- `ARCHIVE_KEY` in your settings file: without it the archive can't be opened;
+- the product's passwords kept in your settings file (their names start with the stage, such as
+  `BETA__`): its database opens only with the password it was made with.
+
+**What to tell Claude:**
+
+> Bring back the billing portal's data on beta from its archive.
+
+To look only, say so: *"…into a copy I can look at"*.
+
+**What you will see.** Claude shows which archive it will use and what is in it, and asks before it
+starts. Then, on that server:
+
+- the archive is checked first; a damaged archive stops it;
+- each of the product's data stores comes back from the archive, and Claude checks that it holds as
+  many files and bytes as when it was archived;
+- its file storage comes back the same way, and is then copied into the storage again;
+- a restore never writes into a store that already holds something, and never changes the archive, so
+  you can restore again as often as you need.
+
+**To bring the product itself back,** ask for that:
+
+> Bring the billing portal back into the project, with its data on beta.
+
+Claude puts its folder back from the project's history, restores its data under its own names
+**before** the stage is installed, and then asks you to switch it on and install that stage. The
+install finds the kept passwords, so its database opens with them. Keys you removed from the settings
+file (chapter 14) must be entered again: its setup steps say where each one comes from.
+
+**How to check it worked.** Claude reports each part restored with its count of files and bytes, the
+same as the archive. For a product brought back, its pages show its old records.
+
+**Good to know:**
+
+- **Restore on the server that holds the archive.** To restore on another server, copy the archive
+  there first (into the same folder); the key and the passwords come from your settings file.
+- **Keep the archive** after a restore: it is still the copy of record until you are sure.
+- **Billing records** were never in the archive: Cerberus kept them (chapter 14).
+
 ### Good to know
 
 The technical details (what the capture tool copies and how to restore it, the Inbox backup's
 settings, the sign-in and lock settings) are in [Builders: operations](builders/operations.md).
+Bringing back a removed product's data, step by step underneath, is in
+[Builders: modules](builders/modules.md#bringing-a-removed-products-data-back-underneath).
 
 ---
 

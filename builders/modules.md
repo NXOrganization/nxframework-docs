@@ -191,6 +191,47 @@ another module still uses is refused. Its Cerberus entity is retired by Cerberus
 install (the record reaches it as `CERBERUS_RETIRED_ENTITIES`): deleted when it holds no billing records,
 otherwise kept with them, its channels cleared, and reported for the owner to reconcile.
 
+`apply --remove-keys` never deletes the passwords its data needs (the record's `storeSecrets`, under any
+prefix): a pinned one lives only in `secrets.env`. Its other keys go with
+`keys --key <key>` (read-only: each `KEY` line, each `KEPT` password, each environment still `WAITING`,
+then `READY`, `NOT READY` or `NOTHING to remove`) and `keys --key <key> --confirm <key>`, which refuses
+while any environment with a target is not yet `host cleaned` (and `bucket removed` when it had a
+bucket), removes the listed lines, and ticks the line in `TO_DO.md`. `ARCHIVE_KEY` is never one of them.
+
+## Bringing a removed product's data back, underneath
+
+The archive is the way back. On the host that holds it (`hosts.<env>` in the record names the folder,
+under `BACKUP_DIR/removed`), as root:
+
+1. **The key file:** `ARCHIVE_KEY` from `secrets.env` into a file only root can read, sent for the run
+   and removed after (as `remove-data.ps1` does).
+2. **A volume:** `RD_ARCHIVE_ROOT=<the folder holding the archive> bash remove-data.sh restore <archive dir> <keyfile> <volume> <new volume>`.
+   `<volume>` is the name in `MANIFEST` (the `platform.json` name); `<new volume>` is the host name to
+   create, used as given. It checks `SHA256SUMS` first, refuses a volume that exists and is not empty,
+   and compares the restored file count and bytes with `MANIFEST` (`RESTORED <volume> into <new> (files
+   <n> bytes <b>)`).
+   - **To look only:** any new name, then a throwaway container on it. A database keeps the password it
+     was made with: the kept `<ENV>__<NAME>` line in `secrets.env` (its `storeSecrets` name).
+   - **To bring the product back:** its folder from history (`git checkout <lastCommit> -- <folder>`,
+     plus `Cerberus/rates.d/<key>.json` if it had one), its line back in `workspace.json` `modules` and
+     in the other modules' pairs the removal took out (its `TO_DO.md` section lists them). Restore each
+     volume under its own host name (`<project>-<name>`, the `MANIFEST` host name) **before** the install,
+     which would otherwise create it empty. The install then reads the kept `<ENV>__<NAME>` password
+     (`apply_env_overrides`: it replaces `<NAME>` for that environment, and a pinned value is used as it
+     is), so the restored database opens with it. Keys removed with `keys` are entered again. Its
+     record in `removedModules` may stay: a module registered again is never retired by Cerberus.
+3. **A bucket:** `restore` with the bucket's name (`bucket <name>` in `MANIFEST`) brings its objects back
+   as files in a new volume. Then rclone copies them into the store, with the same rclone settings as
+   the host step (remote `src`; on a provider this environment's `S3_*`; for the built-in store the pair
+   in `<home>/<project>/storage/.env`, on `<project>-shared`, at `http://storage-s3:8333`):
+   `docker run --rm --network <project>-shared --env-file <rclone env> -v <new volume>:/data:ro rclone/rclone:1.68.2 copy /data src:<bucket>`,
+   then `rclone size src:<bucket>` against `MANIFEST`, then `docker volume rm <new volume>`. For the
+   built-in store, a bucket brought back with its product is listed again by the install
+   (`STORAGE_BUCKETS`).
+
+A restore never changes the archive. Neither restore step is a `deploy.ps1` command: Claude runs them
+on the host when asked (USER_GUIDE chapter 15).
+
 ## A second site, underneath
 
 - **`devsite sync`** pulls the repo (`--ff-only`; it never merges or overwrites your changes), the
