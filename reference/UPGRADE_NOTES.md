@@ -9,6 +9,24 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-17 — No shared notes with HIPAA or CMIA
+
+- **Who:** a product or module that uses the record kits' **notes** (`createNotes`), in a project
+  whose `workspace.json` `compliance` holds `hipaa` or `cmia`. Other projects need nothing beyond
+  re-copying the kit (the drift test names it); their notes behave as before.
+- **What changed:** with `hipaa` or `cmia`, the install writes `NOTES_PRIVATE_ONLY=1` into the
+  product's and every module's `.env` (from `workspace.json`, through `deploy.ps1`; a `secrets.env`
+  line never changes it). `createNotes` has a new option, `privateOnly`: a new note is private,
+  `visibility: "team"` is refused with 400 `shared_notes_off`, no note is made shared, and the
+  page hides its "Who sees it" choice. Team notes written before stay as they are. A system note
+  (`addSystemNote`) is private to the user of the ctx it is given (`forUser`), who may also change
+  it (record-features).
+- **Do:** re-copy `kits/record-kits/notes/server/notes.js` and `notes/ui/cc-notes.js` (the drift
+  test names them), and pass `privateOnly: process.env.NOTES_PRIVATE_ONLY === '1'` to `createNotes`.
+  A caller of `addSystemNote` gives the ctx of the user the note is for. Then `/install`.
+- **Check:** the app's `.env` has `NOTES_PRIVATE_ONLY=1`; the notes page shows no "Who sees it"
+  choice; a second user does not see the first one's new note.
+
 ## 2026-12-11 — The imaging service signs its answers; callers verify them
 
 - **Who:** a project with the optional imaging module (`IMAGING=on`) and every module that calls it

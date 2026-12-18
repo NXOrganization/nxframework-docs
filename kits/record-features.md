@@ -20,6 +20,12 @@ notes); every edit keeps the earlier version; deleted notes are kept, hidden. No
 text — nothing in a note can run as code. Notes written by the system (an email, an integration)
 land in the same feed.
 
+**With HIPAA or CMIA there are no shared notes.** When your project's compliance includes `hipaa`
+or `cmia`, every note is seen only by the person who wrote it: the page offers no "Who sees it"
+choice, and a note can't be made shared. Notes the system writes (an email, an integration) go to
+the one person they are for. Shared notes written before the setting stay as they were. Adding or
+removing `hipaa` or `cmia` takes effect at the next install.
+
 ## Documents
 
 The record's folders and files — see [Documents](kits/documents.md).

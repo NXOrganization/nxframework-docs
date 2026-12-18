@@ -141,6 +141,7 @@ Run all of it before calling a change done.
   machine with Docker (in WSL on Windows). It runs a real round trip on throwaway `mdtest-*`
   containers and refuses to start if any exists, so a local install on the same engine is safe.
 - **Secrets profiles** (when `apply_env_overrides` or `secrets-profile.ps1` changed): `bash Installer/test/secrets-profiles.test.sh`.
+- **Compliance switches** (when `Get-SessionIdleMax` / `Get-NotesPrivateOnly`, their resolvers or the env writers changed): `bash Installer/test/session-idle.test.sh`, `bash Installer/test/notes-private.test.sh`, and `bash Installer/test/ps-tools.test.sh`.
 - **Router module list** (when install.bat's §7·router write or `up` block changed): `bash Installer/test/router-modules-restart.test.sh`
   (runs install.bat's own blocks against a fake docker: a changed `modules.json` restarts the router, an unchanged one or a failed `up` does not).
 - **Espanso kit** (when `kits/espanso-kit/` changed): `npm ci && npm test` in it; after a rebuild,

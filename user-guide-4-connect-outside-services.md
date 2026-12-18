@@ -343,9 +343,11 @@ evidence an auditor will want.
     may touch patient health information (PHI). AWS, Azure and Google Cloud offer one. **Check
     DigitalOcean's current position on BAAs before any PHI goes there.** A Linux box of your own
     has none, so you own every safeguard;
-  - PHI never goes through Cloudflare Workers or mail.
+  - PHI never goes through Cloudflare Workers or mail;
+  - notes on a record are seen only by the person who wrote it: there are no shared notes.
 - **CMIA** (California medical information): breach notice within 15 business days (California
-  Health & Safety Code §1280.15); patient health information disclosed only as CMIA permits.
+  Health & Safety Code §1280.15); patient health information disclosed only as CMIA permits. Notes
+  on a record are seen only by the person who wrote it, as with HIPAA.
 - **FERPA** (US student records):
   - act as a "school official" under a written agreement with each school or district (a
     legitimate educational interest, under the school's direct control);
