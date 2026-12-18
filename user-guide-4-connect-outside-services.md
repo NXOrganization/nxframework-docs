@@ -171,16 +171,21 @@ holds the registration.
 1. **Add the domain to Cloudflare** and point the registrar's nameservers at Cloudflare. At the
    registrar, turn **Auto-Renew** on and **Registrar Lock** on.
 2. **Address records.** For each stage's domain, two records pointing at that server's IP address:
-   one for the domain itself and one for every name under it (`A @` and `A *`). *Proxied* gives
-   protection against floods of traffic and hides the server's address, but the server must then
-   have a valid certificate. *DNS only* keeps the free certificate check (Let's Encrypt) simple.
+   one for the domain itself and one for every name under it (`A @` and `A *`). Start them as
+   *DNS only* (the plain setting): the first install then gets its free certificate (Let's
+   Encrypt) without trouble. For beta and production, switch them to *Proxied* once that
+   certificate is there (step 11): all traffic then passes through Cloudflare, which hides the
+   server's address and keeps scripts out.
 3. **Encryption mode:** set SSL to **"Full (strict)"**. The platform's front door speaks
    **TLS 1.3 only** (the newest version of the encryption behind the padlock), with *post-quantum*
    protection (ML-KEM) whenever the other side supports it, as NSA's December 2026 advisory asks.
    Cloudflare does both towards your server on its own, so there is nothing to switch on. Anything
    that reaches your server directly, without Cloudflare, must support TLS 1.3.
 4. **Turnstile**, Cloudflare's check that a visitor is a person: add a site whose hostnames include
-   each stage's main domain, and put its keys in the `TURNSTILE_` settings.
+   each stage's main domain, and put its keys in the `TURNSTILE_` settings. Every sign-in page, every
+   sign-up form and the landing page's *Request access* box use it, so most people never see a
+   puzzle and scripts cannot sign in. On your own computer the platform uses Cloudflare's test keys
+   instead, so nothing is needed there.
 5. **The Workers Paid plan** on your Cloudflare account. Cloudflare's Email Sending requires it.
 6. **Mail tokens and the account ID**, in the `MAIL` section of the settings file. Make each token
    under **Account API Tokens → Create Token → Custom token**, with only the rights shown:
@@ -209,9 +214,28 @@ holds the registration.
    changing it later sets up a second, empty Inbox.
 10. For each stage that sends mail through Cloudflare, set `<PFX>_MAIL_SEND_DRIVER=cloudflare`.
 
+11. **Keep scripts out (beta and production)**, after each stage's first install. Some tools copy a
+    person's sign-in from their browser and then pull data from your product's behind-the-scenes
+    connections (its *API*, the addresses the pages fetch their data from) with a script. Three
+    things stop them, all done in Cloudflare and in your settings file:
+    - **Cloudflare in front of everything:** the address records switched to *Proxied*, encryption
+      on "Full (strict)", and your server set to answer only Cloudflare (`EDGE_ONLY=on` for that
+      stage, then reinstall). Nobody can then reach the server around Cloudflare.
+    - **Bot protection:** Cloudflare's **Pro** plan or higher, with *Super Bot Fight Mode* (or, on
+      the Enterprise plan, *Bot Management*). The Free plan's *Bot Fight Mode* is not used: it would
+      also block Stripe's payment notices. A short list of addresses that programs are meant to
+      call (payment notices, certificate renewals, health checks) is let through, and those
+      addresses never accept a person's sign-in.
+    - **Limits on how fast anyone can go:** Cloudflare limits each internet address on the sign-in
+      pages and the API, and each site limits each signed-in person as well as each address, per
+      minute and per hour. Someone who goes past a limit is asked to wait a moment, and a person
+      who keeps going past the hourly limit is reported to your Support desk.
+
 **What to tell Claude:**
 
 > Walk me through setting up my domain and email in Cloudflare, one step at a time.
+
+> Put Cloudflare's protection in front of the beta sites.
 
 **What you will see.** Claude takes you through the Cloudflare checklist,
 [reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md): each step click by click, with the
@@ -219,7 +243,9 @@ risky steps marked, how to undo each one, cautions about a fallback mail server,
 of where you are.
 
 **How to check it worked.** The checklist's *quick status checks*: for example, mail sent to
-`support@` arrives in the Inbox, and mail you send shows as passing DKIM and DMARC.
+`support@` arrives in the Inbox, and mail you send shows as passing DKIM and DMARC. For step 11,
+the checklist's last step: each site still signs you in, a test payment notice from Stripe still
+arrives, and the server's own address no longer answers on its own.
 
 **Showing a local install to someone** elsewhere needs none of this (no Cloudflare account, no
 domain): it uses a temporary Cloudflare link, see [chapter 12](user-guide-12-show-it-to-someone.md).

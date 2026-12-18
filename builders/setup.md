@@ -166,13 +166,22 @@ clones the repo once and works in each module's folder (`GITHUB_REPO`, `<KEY>_RE
   real domain.
 - The nameservers are Cloudflare; the registrar only holds the registration (Auto-Renew on,
   Registrar Lock on).
-- **DNS:** `A @` and `A *` → the host IP, for each environment's domain. Proxied gives DDoS
-  protection and hides the IP, but the origin must then serve a valid certificate; DNS-only keeps
-  Let's Encrypt's HTTP-01 check simple.
+- **DNS:** `A @` and `A *` → the host IP, for each environment's domain. DNS only until the first
+  install has issued the certificate (HTTP-01); then **Proxied** on every server stage, with
+  "Always Use HTTPS" off (port 80 answers the ACME challenge and redirects by itself).
 - **TLS:** SSL "Full (strict)". The router speaks TLS 1.3 only, with post-quantum hybrid key
   exchange (ML-KEM) whenever the other side supports it. Cloudflare does both towards the origin on
   its own. Anything that reaches the server directly must support TLS 1.3.
-- **Turnstile:** a site whose hostnames include each apex; its keys go to `TURNSTILE_*`.
+- **Turnstile:** a site whose hostnames include each apex; its keys go to `TURNSTILE_*`. The
+  same widget guards every module's sign-in, setup-email and sign-up routes (action `sign_in` /
+  `sign_up`) and the landing's Request access (`request_access`); the Installer gives each module
+  the pair, and the local target gets Cloudflare's test keys with `TURNSTILE_ALLOW_ANY_HOSTNAME=on`.
+- **In front of a server stage:** the origin firewalled to Cloudflare's ranges (`EDGE_ONLY=on`);
+  Super Bot Fight Mode (Pro+) or Bot Management (Enterprise), never Free's Bot Fight Mode; one
+  skip rule for the declared machine paths (`platform.json` `edge.machinePaths`, which refuse a
+  session cookie), printed by `deploy.ps1 edge-rules <env>`; per-IP rate limiting rules on sign-in
+  and `/api/`. Behind them, each module limits per IP and per user (a minute and an hour window).
+  Clicks: [reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md), phase E.
 - **Workers Paid plan:** required by Email Sending.
 - **Mail keys**, in the `# ── MAIL` section of `secrets.env` (tokens from *Account API Tokens →
   Create Token → Custom token*; copy each token's secret, not its ID, without "Bearer"):

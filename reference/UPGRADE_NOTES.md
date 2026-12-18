@@ -9,6 +9,36 @@ it names.
 and in its final report. Newest first. Each entry says who is affected, what to change and how to
 check it.
 
+## 2026-12-18 — A person check on sign-in and sign-up; per-user API limits; Cloudflare in front
+
+- **Who:** every product or module of yours that a person signs in to, or that has an API, and every
+  project with a beta or production stage on a server.
+- **What changed:** three platform rules (sign-in, API rate limits, Cloudflare in front), made to
+  stop tools that copy a person's sign-in from their browser and pull data through the API with a
+  script:
+  - **Sign-in, the "email me the authenticator setup" request and every sign-up form** send a
+    Cloudflare Turnstile token with the form; the server checks it before it reads the account
+    (success, hostname and action all required). A failed check is 403 `Could not confirm you are a
+    person. Try again.`, never counted against the account's lockout; Cloudflare unreachable is
+    503 (fail closed). The keys are the platform's `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`,
+    which the install writes into each module's `.env` (a registered module asks with
+    `"turnstile": true` in `platform.json`); a local install gets Cloudflare's test keys.
+  - **Every API route** is limited per IP before sign-in and **per signed-in user** after it, each
+    with a minute and an hour window; background requests (`X-NX-Background: 1`) have their own
+    bucket.
+  - **A route that programs call** (a provider's webhook, a signed call, a token API) is declared in
+    `platform.json` `edge.machinePaths` and **refuses a session cookie**: these are the only routes
+    Cloudflare's bot protection lets through.
+- **Do:** ask Claude to apply the sign-in, API rate-limit and Cloudflare rules in each of your
+  modules' sessions. The Installer's part (the keys in each module's `.env`, `EDGE_ONLY`,
+  `deploy.ps1 edge-rules`) comes with the framework update that brings it; until the keys are
+  there, the check works locally with the test keys and refuses sign-in on a server, so update
+  the framework before you deploy the change. Then do phase E of the Cloudflare checklist
+  ([reference/CLOUDFLARE_SETUP.md](reference/CLOUDFLARE_SETUP.md)) for each server stage.
+- **Check:** sign-in works in a browser; a sign-in posted without a token gets 403; a script that
+  replays an API call with a copied cookie is blocked by Cloudflare; Stripe's test webhook still
+  arrives.
+
 ## 2026-12-17 — No shared notes with HIPAA or CMIA
 
 - **Who:** a product or module that uses the record kits' **notes** (`createNotes`), in a project

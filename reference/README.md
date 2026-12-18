@@ -1,6 +1,6 @@
 # reference
 
-- [Cloudflare + registrar setup: the platform mail domain (nxframework.com)](reference/CLOUDFLARE_SETUP.md)
+- [Cloudflare + registrar setup: the platform domain (nxframework.com)](reference/CLOUDFLARE_SETUP.md)
 - [Controls map: SOC 2 and ISO 27001](reference/CONTROLS_MAP.md)
 - [devsite.bat reference](reference/DEVSITE_REFERENCE.md)
 - [Fork Playbook — Hand the platform to a new organization](reference/FORK_PLAYBOOK.md)

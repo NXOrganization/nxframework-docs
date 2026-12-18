@@ -1,6 +1,7 @@
-# Cloudflare + registrar setup: the platform mail domain (nxframework.com)
+# Cloudflare + registrar setup: the platform domain (nxframework.com)
 
-A click-by-click checklist for the dashboards, for the **single platform domain**. What is needed and in which order is in
+A click-by-click checklist for the dashboards, for the **single platform domain**: its mail (phases A to D) and the
+protection in front of its sites (phase E). What is needed and in which order is in
 [chapter 4](user-guide-4-connect-outside-services.md#your-domain-cloudflare-and-email) of the user guide; this page is the clicks behind it. The mail run order is
 `DESIGN_SEND_DRIVERS.md` §4 (the bridge) and `ORANGE_INBOX_RUN.md` (the Inbox), both in `mail/_my_stuff/documentation/`; they use this checklist's steps.
 
@@ -109,6 +110,62 @@ A click-by-click checklist for the dashboards, for the **single platform domain*
 
 **Don't route or certify `mail.<DOMAIN>`** if it points at an outside mail provider: its HTTP-01 answer would fail the
 whole certificate lineage. `inbox.nxframework.com` is a **Worker custom domain** only, never a box vhost or certificate SAN.
+
+## Phase E: Cloudflare in front of the sites 🔴 (beta and production; alpha when it runs on a server)
+
+This keeps scripts out: they cannot get past the sign-in check, and they cannot use a person's copied sign-in on the
+API. Do it once per stage's domain, after that stage's first install has its certificate.
+
+- [ ] **E1. Plan.** The zone is on **Pro or higher** (*Overview → Plan*). Do not use the Free plan's **Bot Fight
+  Mode**: it cannot be turned off for Stripe's webhooks or certificate renewals. If it is on, turn it off
+  (*Security → Bots*).
+- [ ] **E2. Certificate first** 🟢. The stage's install has run with the records **DNS only** and issued its certificate
+  (the install says so; `https://<domain>` shows a valid padlock).
+- [ ] **E3. Proxy every name** 🔴. *DNS → Records*: `A @` and `A *` → **Proxied** (orange cloud). Leave `mail.` DNS only
+  if it points at an outside mailbox.
+- [ ] **E4. Encryption** 🟢. *SSL/TLS → Overview* → **Full (strict)**. *SSL/TLS → Edge Certificates* → **Always Use
+  HTTPS: Off** (the server redirects to HTTPS itself and must answer certificate renewals over plain HTTP).
+- [ ] **E5. Turnstile** 🟢. *Turnstile* → the platform's widget → **Hostnames** include this stage's domain (the names
+  under it are covered). Its keys are the `TURNSTILE_*` settings; sign-in, sign-up and Request access all use it.
+- [ ] **E6. Bot protection** 🔴. *Security → Bots*:
+  - **Pro / Business, Super Bot Fight Mode:** Definitely automated **Block**; Likely automated (Business)
+    **Managed Challenge**; Verified bots **Allow**; Static resource protection **Off**; JavaScript detections **On**.
+  - **Enterprise, Bot Management:** JavaScript detections **On**; then two custom rules in E8.
+- [ ] **E7. The skip rule for machine paths** 🔴. *Security → WAF → Custom rules → Create rule*, name
+  `nx machine paths`, action **Skip → All Super Bot Fight Mode rules**, placed first. Paste the expression
+  `deploy.ps1 edge-rules <env>` prints, once your framework version has it. Until then, this one, with your domain:
+  ```
+  starts_with(http.request.uri.path, "/.well-known/acme-challenge/")
+  or (http.request.method eq "GET" and http.request.uri.path eq "/health")
+  or (http.host eq "cerberus.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/webhooks/stripe/"))
+  or (http.host eq "support.nxframework.com" and http.request.method eq "POST" and starts_with(http.request.uri.path, "/api/v1/"))
+  ```
+  Add the product's webhook and `/api/mcp` routes when it uses the voice, sms, mail or MCP kits. Never skip a whole
+  host.
+- [ ] **E8. Enterprise only: the bot-score rules** 🔴. Two more custom rules after E7, over every name except the
+  machine paths: **Block** when `(starts_with(http.request.uri.path, "/api/") or http.request.method eq "POST") and
+  cf.bot_management.score lt 30 and not cf.bot_management.verified_bot`; **Managed Challenge** a page load
+  (`http.request.method eq "GET"`) with the same score test.
+- [ ] **E9. Rate limiting rules** 🔴. *Security → WAF → Rate limiting rules*, counted **per IP**, as many as the plan
+  allows, in this order:
+  1. `nx sign-in`: `POST` to the sign-in, setup-email and sign-up routes (`deploy.ps1 edge-rules` lists them):
+     **10 per minute → Block 10 minutes** (Free: 5 per 10 seconds → Block 10 seconds).
+  2. `nx api`: `starts_with(http.request.uri.path, "/api/")` on the product and module names: **600 per minute → Block 1
+     minute**.
+  3. Enterprise with Advanced Rate Limiting: `nx api session`, `/api/` counted by the session cookie, 120 per minute.
+- [ ] **E10. Lock the server to Cloudflare** 🔴. In `Installer/secrets.env`, `EDGE_ONLY=on` for this stage, then
+  `/install <env>`: the server's firewall then accepts web traffic only from Cloudflare (SSH is unchanged). The install
+  refuses while the domain still points straight at the server (E3 not done). If your framework version does not know
+  `EDGE_ONLY` yet, skip this step and come back after a framework update.
+- [ ] **E11. Check** 🟢.
+  - `curl -sI https://<domain>` shows `server: cloudflare`; the server's own IP on port 443 does not answer.
+  - Sign in to each site in a browser: it works, with no puzzle for most people.
+  - Stripe → *Developers → Webhooks* → **Send test webhook**: it arrives (the Cerberus console's ledger or its log).
+  - *Security → Events*: the skip rule matches only the machine paths; blocked bots appear under Super Bot Fight Mode.
+
+**Rollback (E):** first `EDGE_ONLY=off` + `/install <env>` (otherwise the server stays closed to direct traffic), then
+set the records back to **DNS only**, disable the custom and rate limiting rules, and set Super Bot Fight Mode's actions
+to **Allow**.
 
 ---
 
